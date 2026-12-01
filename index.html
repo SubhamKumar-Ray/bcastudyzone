@@ -37,11 +37,11 @@
     </script>
 
     <!-- CSS Links -->
-    <link rel="stylesheet" href="CSS/style.css?v=3.0">
+    <link rel="stylesheet" href="CSS/style.css?v=4.0">
 	<!-- 🌟 NAYA PROFILE CSS -->
-<link rel="stylesheet" href="CSS/style1.css?v=1.0">
-    <link rel="stylesheet" href="CSS/styles.css?v=3.0">
-    <link rel="stylesheet" href="CSS/footer.css?v=3.0">
+<link rel="stylesheet" href="CSS/style1.css?v=4.0">
+    <link rel="stylesheet" href="CSS/styles.css?v=4.0">
+    <link rel="stylesheet" href="CSS/footer.css?v=4.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     
     <!-- Scripts -->
@@ -728,43 +728,114 @@ document.addEventListener("DOMContentLoaded", () => {
 		<!-- 🔔 Notification Sound -->
 		<audio id="notifySound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
 
-		<!-- 🔔 Popup Alert -->
-			<div id="noticePopup">
-				<div class="popup-box">
-					<h3>🚨 New VBU Update</h3>
-					<p>Latest notice has been updated. Check now!</p>
-					<p id="popupText"></p>
-					<button onclick="closePopup()">OK</button>
+		<!-- 🔔 VIP UNIVERSITY NOTICE POPUP -->
+		<div id="noticePopup">
+			<div class="popup-box vbu-vip-popup">
+				<div class="vbu-popup-top">
+					<div class="vbu-popup-title-wrap">
+						<span class="vbu-popup-bell">🚨</span>
+						<div>
+							<h3>VBU Official Exam &amp; Notice Alert</h3>
+							<p>Latest Vinoba Bhave University Circulars</p>
+						</div>
+					</div>
+					<button type="button" class="vbu-popup-x" onclick="closePopup()">&times;</button>
+				</div>
+
+				<div id="popupText" class="vbu-popup-body"></div>
+
+				<div class="vbu-popup-actions">
+					<a href="#notice" onclick="closePopup()" class="vbu-popup-board-btn">
+						<i class="fas fa-list-ul"></i> View Notice Board
+					</a>
+					<button type="button" onclick="closePopup()" class="vbu-popup-ok-btn">
+						Got It / Close
+					</button>
 				</div>
 			</div>
+		</div>
 	
+		<!-- ================= 🏛️ OFFICIAL UNIVERSITY NOTICE BULLETIN BOARD ================= -->
 		<section id="notice" class="notice-section">
-			<div class="notice-box">
-				<h2 class="notice-title">🚨 VBU Latest Updates 🚨</h2>
-					<ul id="noticeList">
+			<div class="vbu-bulletin-board">
+				
+				<!-- Top Navy Institutional Header -->
+				<div class="vbu-board-header">
+					<div class="vbu-board-title-group">
+						<span class="vbu-board-icon">🏛️</span>
+						<div>
+							<h2 class="notice-title">VBU Official Notice Board</h2>
+							<span class="vbu-board-sub">Vinoba Bhave University • Exam, Result &amp; Academic Circulars</span>
+						</div>
+					</div>
+					<div class="vbu-live-pill">
+						<span class="vbu-pulse-dot"></span> LIVE UPDATES
+					</div>
+				</div>
 
-						<!-- Notice 8 -->
-						<li class="important new" data-popup="yes" data-date="2026-12-09">
-							<span>BCA Semester-II DateSheet Programme 2025-2028 (Computer Application)</span>
-							<a href="https://www.vbu.ac.in/ftpwebapps/vbu/resources/vbu_web/notice/notice6315.pdf" class="notice-link">Download Date Sheet</a>
+				<!-- Notice Scroll Container -->
+				<div class="notice-box-scroll">
+					<ul id="noticeList" class="vbu-notice-list">
+
+						<!-- Notice 8: Exam Date Range (04 Dec to 09 Dec 2026) -->
+						<li class="important new" data-popup="yes" data-start-date="2026-12-04" data-date="2026-12-09" data-range="04–09" data-month="DEC">
+							<div class="vbu-date-badge vbu-range-badge">
+								<span class="vbu-day">04–09</span>
+								<span class="vbu-month">DEC</span>
+							</div>
+							<div class="vbu-notice-body">
+								<span class="vbu-exam-pill">📅 EXAM: 04 DEC – 09 DEC 2026</span>
+								<span class="vbu-notice-text">BCA Semester-II Examination DateSheet Programme (04 Dec to 09 Dec 2026) – Session 2025-2028</span>
+							</div>
+							<a href="https://www.vbu.ac.in/ftpwebapps/vbu/resources/vbu_web/notice/notice6315.pdf" target="_blank" class="notice-link">Download DateSheet</a>
 						</li>
+
 						<!-- Notice 9 -->
-						<li class="important new" data-popup="yes" data-date="2026-09-30">
-							<span>🎉 BCA Semester-1 Result Declared (Session 2025-2028) - Check Your Marks Now!</span>
-							<a href="https://www.vbu.ac.in/ftpwebapps/vbu/resources/vbu_web/result/result5354.pdf" target="_blank" class="notice-link">View Result</a>
+						<!-- BCA Semester-3 Result (25 Nov 2026) -->
+						<li class="important new" data-popup="yes" data-date="2026-11-25">
+							<div class="vbu-date-badge">
+								<span class="vbu-day">25</span>
+								<span class="vbu-month">NOV</span>
+							</div>
+							<div class="vbu-notice-body">
+								<span class="vbu-notice-text">🎉 BCA Semester-3 Result Declared (Session 2024-2027) - Check Your Marks Now!</span>
+							</div>
+							<a href="https://www.vbu.ac.in/ftpwebapps/vbu/resources/vbu_web/result/result8786.pdf" target="_blank" class="notice-link">View Result</a>
 						</li>
+
 						<!-- Notice 10 -->
 						<li class="important new" data-popup="yes" data-date="2026-10-23">
-							<span>📝 BCA Semester-II Examination Form Fill-up Notice Released (Session 2025-2028) – Apply Online Now!</span>
-							<a href="https://www.vbuuniv.in/login" target="_blank" class="notice-link">View Notice</a>
+							<div class="vbu-date-badge">
+								<span class="vbu-day">23</span>
+								<span class="vbu-month">OCT</span>
+							</div>
+							<div class="vbu-notice-body">
+								<span class="vbu-notice-text">📝 BCA Semester-II Examination Form Fill-up Notice Released (Session 2025-2028) – Apply Online Now!</span>
+							</div>
+							<a href="https://www.vbuuniv.in/login" target="_blank" class="notice-link">Apply Now</a>
 						</li>
+
 						<!-- Notice 11 -->
-						<li class="important new" data-popup="yes" data-date="2026-08-010">
-							<span>🎫 BCA Semester-VI Admit Card Released (Session 2023-2026) – Download Now!</span>
-							<a href="https://www.vbuuniv.in/login" target="_blank" class="notice-link">Download Admit Card</a>
+						<li class="important new" data-popup="yes" data-date="2026-08-10">
+							<div class="vbu-date-badge">
+								<span class="vbu-day">10</span>
+								<span class="vbu-month">AUG</span>
+							</div>
+							<div class="vbu-notice-body">
+								<span class="vbu-notice-text">🎫 BCA Semester-VI Admit Card Released (Session 2023-2026) – Download Now!</span>
+							</div>
+							<a href="https://www.vbuuniv.in/login" target="_blank" class="notice-link">Admit Card</a>
 						</li>
-						
+
 					</ul>
+				</div>
+
+				<!-- Bottom Official Portal Strip -->
+				<div class="vbu-board-footer">
+					<span>📌 Hover or touch to pause scrolling</span>
+					<a href="https://www.vbu.ac.in/" target="_blank">Visit Official VBU Website <i class="fas fa-arrow-right"></i></a>
+				</div>
+
 			</div>
 		</section>
 		<!-- ================= QUICK ACCESS START (SMOOTH SCROLLING) ================= -->
@@ -1868,7 +1939,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         </div>
                     </div>
                     <p class="inst-footer-addr">
-                        Hazaribagh, Jharkhand - 825301, INDIA<br>
+                        Makdiha, Giridih, Jharkhand - 815314, INDIA<br>
                         Complete VBU BCA Notes, PYQs &amp; Coding Solutions.
                     </p>
                     <ul class="inst-footer-contact-list">
@@ -1928,7 +1999,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="inst-container inst-footer-bottom-inner">
                     <p>&#169; Copyright 2026 <strong>BCA Study Zone</strong> • All Rights Reserved | Developed by <a href="https://subhamkumar-ray.github.io/bcastudyzone/" target="_blank">Subham Kumar Ray</a></p>
                     <p class="inst-version-tag" onclick="openAdminControlPanel()" title="Click for Admin Control">
-                        version 5.0.0 ⚙️ | Last update: 21-November-2026
+                        version 5.0.0 ⚙️ | Last update: 01-December-2026
                     </p>
                 </div>
             </div>
@@ -1937,11 +2008,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         <!-- ---------------- Java Script file --------------------------  -->
         <!-- index.html के सबसे नीचे जहाँ स्क्रिप्ट बंद होती हैं -->
-<script src="JS/script.js?v=3.0"></script>
+<script src="JS/script.js?v=4.0"></script>
 <!-- 🌟 NAYA PROFILE SCRIPT -->
-<script src="JS/script1.js?v=1.0"></script>
-<script src="JS/dark.js?v=3.0"></script>
-<script src="JS/Sheet.js?v=3.0"></script>
+<script src="JS/script1.js?v=4.0"></script>
+<script src="JS/script1.js?v=4.0"></script>
+<script src="JS/dark.js?v=4.0"></script>
+<script src="JS/Sheet.js?v=4.0"></script>
 </div> <!-- mainPage end -->
 <div id="successModal">
     <div class="modal-box">
@@ -2014,77 +2086,146 @@ noticeList.addEventListener("mouseleave", () => {
 
 </script>-->
 <script>
+document.addEventListener("DOMContentLoaded", function() {
+    const noticeBox = document.querySelector(".notice-box-scroll");
+    const noticeList = document.getElementById("noticeList");
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-let noticeBox = document.querySelector(".notice-box");
-let noticeList = document.getElementById("noticeList");
+    if (!noticeList) return;
 
+    // 1. Format Date Badges (Supports Range like 04-09 DEC & Single Date)
+    noticeList.querySelectorAll("li[data-date]").forEach(item => {
+        const customRange = item.getAttribute("data-range");
+        const customMonth = item.getAttribute("data-month");
+        const raw = item.getAttribute("data-date");
+        const parts = raw ? raw.split("-") : [];
 
-// ================= SORT NOTICE =================
+        const dayEl = item.querySelector(".vbu-day");
+        const monEl = item.querySelector(".vbu-month");
 
-function sortNotices() {
-
-    let notices = Array.from(noticeList.querySelectorAll("li"));
-
-    notices.sort((a, b) => {
-
-        let dateA = new Date(a.getAttribute("data-date"));
-        let dateB = new Date(b.getAttribute("data-date"));
-
-        return dateB - dateA; // New notice top me
+        if (customRange && customMonth) {
+            if (dayEl) dayEl.innerText = customRange;
+            if (monEl) monEl.innerText = customMonth;
+        } else if (parts.length === 3) {
+            const mIdx = parseInt(parts[1], 10) - 1;
+            const dayStr = parts[2].padStart(2, "0").slice(-2);
+            if (dayEl) dayEl.innerText = dayStr;
+            if (monEl && months[mIdx]) monEl.innerText = months[mIdx];
+        }
     });
 
-    notices.forEach(notice => {
-        noticeList.appendChild(notice);
-    });
-}
+    // 2. Sort Notices (Newest on Top)
+    const notices = Array.from(noticeList.querySelectorAll("li"));
+    notices.sort((a, b) => new Date(b.getAttribute("data-date")) - new Date(a.getAttribute("data-date")));
+    notices.forEach(n => noticeList.appendChild(n));
 
-sortNotices();
+    // 3. Tag & Expiry Check (Keep active until end date passes)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
+    noticeList.querySelectorAll("li").forEach(item => {
+        const endDateStr = item.getAttribute("data-date");
+        if (!endDateStr) return;
 
-// ================= AUTO SCROLL =================
+        const endDate = new Date(endDateStr);
+        endDate.setHours(23, 59, 59, 999);
 
-let speed = 0.5;
-
-function scrollLoop() {
-
-    noticeBox.scrollTop += speed;
-
-    if (
-        noticeBox.scrollTop >=
-        noticeList.scrollHeight - noticeBox.clientHeight
-    ) {
-        noticeBox.scrollTop = 0;
-    }
-
-    requestAnimationFrame(scrollLoop);
-}
-
-scrollLoop();
-
-
-// ================= REMOVE NEW TAG AFTER 1 DAY =================
-
-document.querySelectorAll("#noticeList li").forEach(item => {
-
-    let date = item.getAttribute("data-date");
-
-    if (date) {
-
-        let noticeDate = new Date(date);
-        let today = new Date();
-
-        let diffTime = today - noticeDate;
-        let diffDays = diffTime / (1000 * 60 * 60 * 24);
-
-        if (diffDays >= 1) {
+        // Agar exam/notice ki last date abhi baaki hai toh NEW badge active rahega
+        if (today > endDate) {
             item.classList.remove("important");
             item.classList.remove("new");
         }
-    }
+    });
 
+    // 4. Smooth Auto Scroll with Pause on Hover / Touch
+    let isPaused = false;
+    if (noticeBox) {
+        noticeBox.addEventListener("mouseenter", () => { isPaused = true; });
+        noticeBox.addEventListener("mouseleave", () => { isPaused = false; });
+        noticeBox.addEventListener("touchstart", () => { isPaused = true; }, { passive: true });
+        noticeBox.addEventListener("touchend", () => { setTimeout(() => { isPaused = false; }, 1500); }, { passive: true });
+
+        function scrollLoop() {
+            if (!isPaused && noticeList.scrollHeight > noticeBox.clientHeight) {
+                noticeBox.scrollTop += 0.45;
+                if (noticeBox.scrollTop >= noticeList.scrollHeight - noticeBox.clientHeight) {
+                    noticeBox.scrollTop = 0;
+                }
+            }
+            requestAnimationFrame(scrollLoop);
+        }
+        requestAnimationFrame(scrollLoop);
+    }
 });
 
+// 5. VIP VBU NOTICE POPUP CONTROLLER (Full Text + Exam Date Pill + Direct Link)
+/*function triggerVbuNoticePopupMetrics() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const popupText = document.getElementById("popupText");
+    const popupModal = document.getElementById("noticePopup");
+    if (!popupText || !popupModal) return;
+
+    popupText.innerHTML = "";
+    const accentColors = ["#1e2a78", "#b91c1c", "#059669", "#d97706"];
+    let idx = 0;
+
+    document.querySelectorAll("#noticeList li[data-popup='yes']").forEach(item => {
+        const endDate = new Date(item.dataset.date);
+        endDate.setHours(23, 59, 59, 999);
+
+        // Jab tak exam ki last date (09 Dec) khatam nahi hoti, popup active rahega
+        if (today <= endDate) {
+            const textEl = item.querySelector(".vbu-notice-text");
+            const examPillEl = item.querySelector(".vbu-exam-pill");
+            const linkEl = item.querySelector("a.notice-link");
+
+            const noticeTitle = textEl ? textEl.innerText.trim() : "";
+            const examBadgeHtml = examPillEl
+                ? `<span class="vbu-popup-date-tag">${examPillEl.innerText.trim()}</span>`
+                : `<span class="vbu-popup-date-tag">📅 Valid Till: ${item.dataset.date}</span>`;
+
+            const href = linkEl ? linkEl.getAttribute("href") : "";
+            const btnLabel = linkEl ? linkEl.innerText.trim() : "Open Notice";
+            const actionBtnHtml = href
+                ? `<a href="${href}" target="_blank" class="vbu-popup-item-btn">${btnLabel} <i class="fas fa-external-link-alt"></i></a>`
+                : ``;
+
+            const card = document.createElement("div");
+            card.className = "popup-item vbu-popup-card-item";
+            card.style.borderLeft = "5px solid " + accentColors[idx % accentColors.length];
+            card.innerHTML = `
+                <div class="vbu-popup-item-top">${examBadgeHtml}</div>
+                <div class="vbu-popup-item-title">${noticeTitle}</div>
+                ${actionBtnHtml}
+            `;
+
+            popupText.appendChild(card);
+            idx++;
+        }
+    });
+
+    if (popupText.innerHTML.trim() !== "") {
+        popupModal.style.display = "flex";
+    }
+}
+
+function closePopup() {
+    const popupModal = document.getElementById("noticePopup");
+    if (popupModal) popupModal.style.display = "none";
+}*/
+function triggerVbuNoticePopupMetrics() {
+    return;
+}
+
+function closePopup() {
+    const popupModal = document.getElementById("noticePopup");
+    if (popupModal) popupModal.style.display = "none";
+}
 </script>
+
+
 <script>
 
 document.querySelectorAll("#noticeList li").forEach(item => {
@@ -2151,48 +2292,6 @@ checkNoticeBoxEmpty();
 
 });
 
-</script>
-<script>
-// ✅ FIXED NON-AUTOMATIC NOTICE CONTROLLER
-function triggerVbuNoticePopupMetrics() {
-    let today = new Date();
-    today.setHours(0,0,0,0);
-
-    let popupText = document.getElementById("popupText");
-    if(!popupText) return;
-    
-    popupText.innerHTML = "";
-    let colors = ["#ff4d4d", "#00c853", "#2962ff", "#ff9800", "#9c27b0"];
-    let i = 0;
-
-    document.querySelectorAll("#noticeList li[data-popup='yes']").forEach(item => {
-        let noticeDate = new Date(item.dataset.date);
-        noticeDate.setHours(0,0,0,0);
-
-        // Check if notice is active for today
-        if(today <= noticeDate){
-            let div = document.createElement("div");
-            div.className = "popup-item";
-            div.innerHTML = item.querySelector("span").innerText;
-
-            let color = colors[i % colors.length];
-            div.style.borderLeft = "6px solid " + color;
-            div.style.color = "#111";
-
-            popupText.appendChild(div);
-            i++;
-        }
-    });
-
-    if(popupText.innerHTML !== ""){
-        document.getElementById("noticePopup").style.display = "flex";
-    }
-}
-
-// ✅ CLOSE NOTICE POPUP FUNCTION
-function closePopup(){
-    document.getElementById("noticePopup").style.display = "none";
-}
 </script>
 
 								<!-- SLIDE IMAGE -->
