@@ -1568,518 +1568,534 @@ circle:first-child{
     font-weight: 600;
     cursor: pointer;
 }
-/* 🔔 POPUP */
-
-#noticePopup{
-
+/* =========================================================================
+   🚨 VIP UNIVERSITY NOTICE POPUP & EXAM DATE RANGE BADGES
+========================================================================= */
+#noticePopup {
     position: fixed;
-
-    top: 0;
-    left: 0;
-
-    width: 100%;
-    height: 100%;
-
-    background: rgba(0,0,0,0.6);
-
+    inset: 0;
+    background: rgba(3, 7, 18, 0.78);
+    backdrop-filter: blur(6px);
     display: none;
-
     justify-content: center;
-
     align-items: center;
-
-    z-index: 99999;
+    padding: 16px;
+    z-index: 999999;
+    box-sizing: border-box;
 }
 
-/* BOX */
-#popupText{
-    font-size: 1.4rem;
-    line-height: 1.6;
-    color: #111;
-}
-
-.popup-box{
-
-    width: 90%;
-    max-width: 600px;   /* pehle 320px tha */
-
-    max-height: 80vh;   /* screen ke andar rahe */
-
-    overflow-y: auto;   /* agar text zyada ho to scroll */
-
-    background: white;
-
-    padding: 30px;
-
+.popup-box.vbu-vip-popup {
+    width: 100%;
+    max-width: 540px;
+    max-height: 86vh;
+    background: #ffffff;
     border-radius: 18px;
-
-    text-align: left;   /* better readability */
-
-    animation: popupShow 0.4s ease;
-
-    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-}
-
-.popup-box h3{
-    text-align: center;
-    font-size: 2rem;   /* halka bada */
-    margin-bottom: 10px;
-    color: #e11d48;
-}
-
-.popup-box p{
-    text-align: center;
-    font-size: 1.3rem;  /* halka bada */
-    color: #333;
-    margin-bottom: 20px;
-}
-.popup-item{
-    padding: 10px 0;
-    margin: 8px 0;
-    border-left: 6px solid transparent;
-    padding-left: 10px;
-}
-
-/* ANIMATION */
-
-@keyframes popupShow{
-
-    from{
-        transform: scale(0.7);
-        opacity: 0;
-    }
-
-    to{
-        transform: scale(1);
-        opacity: 1;
-    }
-}
-
-/* BUTTON */
-
-.popup-box button{
-    margin-top: 20px;
-    padding: 10px 25px;
-    border: none;
-    border-radius: 8px;
-    background: red;
-    color: white;
-    cursor: pointer;
-    font-size: 1.2rem;
-}
-/* ================= GLASSMORPHISM NOTICE BOX ================= */
-
-.notice-section{
-    margin-top:90px;      /* Desktop */
-    margin-bottom:20px;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-}
-@media(max-width:768px){
-
-    .notice-section{
-
-        margin-top:80px;
-        margin-bottom:15px;
-
-    }
-
-}
-
-/* MAIN BOX */
-.notice-box{
-
-    width: 90%;
-    max-width: 850px;
-    height: 260px;
-
-    position: relative;
+    padding: 0;
     overflow: hidden;
-
-    padding: 18px;
-
-    border-radius: 25px;
-
-    background: rgba(255,255,255,0.12);
-
-    backdrop-filter: blur(14px);
-
-    border: 1px solid rgba(255,255,255,0.2);
-
-    box-shadow:
-    0 8px 32px rgba(31,38,135,0.25);
-
-    transition: 0.4s ease;
-}
-
-/* RGB LIGHT BORDER */
-/*.notice-box::before{
-
-    content: "";
-
-    position: absolute;
-
-    inset: -2px;
-
-    border-radius: 25px;
-
-    background: linear-gradient(
-        45deg,
-        red,
-        orange,
-        yellow,
-        lime,
-        cyan,
-        blue,
-        violet,
-        red
-    );
-
-    background-size: 400%;
-
-    z-index: -1;
-
-    animation: borderMove 6s linear infinite;
-
-    filter: blur(12px);
-
-    opacity: 0.9;
-}*/
-/* LIGHT SOFT KARNE KE LIYE YE CHANGE KARO */
-
-.notice-box::before{
-
-    content: "";
-
-    position: absolute;
-
-    inset: -1px;
-
-    border-radius: 25px;
-
-    background: linear-gradient(
-        45deg,
-        #ff4d4d,
-        #ffcc00,
-        #00cfff,
-        #7dff7d,
-        #ff4d4d
-    );
-
-    background-size: 300%;
-
-    z-index: -1;
-
-    animation: borderMove 8s linear infinite;
-
-    filter: blur(6px);   /* pahale 12px tha */
-
-    opacity: 0.45;       /* pahale 0.9 tha */
-}
-
-/* BORDER ANIMATION */
-@keyframes borderMove{
-
-    0%{
-        background-position: 0%;
-    }
-
-    100%{
-        background-position: 400%;
-    }
-}
-
-/* HOVER EFFECT */
-.notice-box:hover{
-
-    transform: translateY(-5px);
-
-    box-shadow:
-    0 15px 40px rgba(0,0,0,0.2);
-}
-
-/* TITLE */
-.notice-title{
-
-    font-size: 2.4rem;
-
-    font-weight: 700;
-
-    text-align: center;
-
-    margin-bottom: 18px;
-
-    color: #fff;
-
-    letter-spacing: 1px;
-
-    text-shadow:
-    0 0 10px rgba(255,255,255,0.8);
-}
-
-/* NOTICE LIST */
-#noticeList{
-
-    height: 185px;
-
-    overflow-y: auto;
-
-    padding-right: 6px;
-
-    scroll-behavior: smooth;
-}
-
-/* SCROLLBAR */
-#noticeList::-webkit-scrollbar{
-    width: 6px;
-}
-
-#noticeList::-webkit-scrollbar-thumb{
-
-    background: linear-gradient(
-        red,
-        yellow,
-        cyan,
-        blue
-    );
-
-    border-radius: 20px;
-}
-
-/* NOTICE ITEM */
-#noticeList li{
-
-    list-style: none;
-
+    border: 2px solid #1e2a78;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
+    animation: popupShow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
+    flex-direction: column;
+}
+
+.vbu-popup-top {
+    background: linear-gradient(90deg, #1e2a78 0%, #17205e 100%);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 10px;
+    border-bottom: 4px solid #b91c1c;
+}
+
+.vbu-popup-title-wrap {
+    display: flex;
     align-items: center;
-
-    margin: 10px 0;
-
-    padding: 13px 15px;
-
-    border-radius: 15px;
-
-    background: rgba(255,255,255,0.12);
-
-    backdrop-filter: blur(8px);
-
-    border: 1px solid rgba(255,255,255,0.15);
-
-    color: #fff;
-
-    font-size: 1.45rem;
-
-    transition: 0.3s ease;
+    gap: 10px;
+    text-align: left;
 }
 
-/* HOVER */
-#noticeList li:hover{
-
-    transform: translateX(5px) scale(1.02);
-
-    background: rgba(255,255,255,0.2);
-
-    box-shadow:
-    0 0 15px rgba(255,255,255,0.2);
-}
-
-/* IMPORTANT */
-#noticeList li.important{
-
-    background: linear-gradient(
-        90deg,
-        rgba(255,193,7,0.8),
-        rgba(255,87,34,0.8)
-    );
-
-    color: #111;
-
-    font-weight: bold;
-
-    border-left: 5px solid #fff;
-
-    animation: flash 1.2s infinite;
-}
-
-/* FLASH */
-@keyframes flash{
-
-    0%{
-        opacity: 1;
-    }
-
-    50%{
-        opacity: 0.75;
-    }
-
-    100%{
-        opacity: 1;
-    }
-}
-
-/* NEW TAG */
-#noticeList li.new::after{
-
-    content: "NEW";
-
-    background: #ff1744;
-
-    color: #fff;
-
-    font-size: 10px;
-
-    padding: 4px 9px;
-
-    border-radius: 20px;
-
-    margin-left: 10px;
-
-    box-shadow:
-    0 0 10px #ff1744;
-}
-
-/* BUTTON */
-.notice-link{
-
-    text-decoration: none;
-
-    background: linear-gradient(
-        45deg,
-        #00c853,
-        #64dd17
-    );
-
-    color: white;
-
-    padding: 7px 14px;
-
+.vbu-popup-bell {
+    font-size: 2.2rem;
+    background: rgba(255, 255, 255, 0.14);
+    width: 40px;
+    height: 40px;
     border-radius: 10px;
-
-    font-size: 1.2rem;
-
-    transition: 0.3s;
-}
-
-/* BUTTON HOVER */
-.notice-link:hover{
-
-    transform: scale(1.08);
-
-    box-shadow:
-    0 0 15px lime;
-}
-
-/* COMING SOON */
-.notice-link[href=""]{
-
-    background: linear-gradient(
-        45deg,
-        #ff9800,
-        #ff5722
-    );
-
-    pointer-events: none;
-}
-
-/* DARK MODE */
-.dark-mode .notice-box{
-
-    background: rgba(15,23,42,0.5);
-}
-/* HEADER */
-
-.notice-header{
-
     display: flex;
-
     align-items: center;
-
     justify-content: center;
-
-    gap: 15px;
-
-    flex-wrap: wrap;
-
-    margin-bottom: 15px;
 }
 
-/* TITLE */
-
-.notice-title{
-
-    margin: 0;
-
-    font-size: 2.4rem;
-
-    color: red;
+.vbu-popup-top h3 {
+    margin: 0 !important;
+    font-size: 1.75rem !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    text-align: left !important;
 }
 
-/* VOICE AREA */
+.vbu-popup-top p {
+    margin: 2px 0 0 0 !important;
+    font-size: 1.15rem !important;
+    color: #cbd5e1 !important;
+    text-align: left !important;
+}
 
-.voice-notice{
-
+.vbu-popup-x {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    font-size: 1.8rem;
+    font-weight: 700;
+    cursor: pointer;
     display: flex;
-
     align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    padding: 0 !important;
+}
 
+.vbu-popup-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vbu-popup-card-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    text-align: left;
+    margin: 0 !important;
+}
+
+.vbu-popup-date-tag,
+.vbu-exam-pill {
+    display: inline-block;
+    background: #fef2f2;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+}
+
+.vbu-popup-item-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.45;
+    margin: 6px 0 10px 0;
+}
+
+.vbu-popup-item-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: linear-gradient(135deg, #1e2a78, #2563eb);
+    color: #ffffff !important;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.vbu-popup-actions {
+    padding: 12px 18px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
     gap: 10px;
 }
 
-/* SPEAKER */
+.vbu-popup-board-btn {
+    padding: 9px 15px;
+    background: #eff6ff;
+    color: #1e2a78 !important;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
 
-.speaker-btn{
-
-    width: 40px;
-    height: 40px;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    border-radius: 50%;
-
-    background: #2563eb;
-
-    color: white;
-
+.vbu-popup-ok-btn {
+    margin: 0 !important;
+    padding: 9px 20px !important;
+    background: linear-gradient(135deg, #b91c1c, #dc2626) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
     cursor: pointer;
-
-    font-size: 1.7rem;
 }
 
-/* TEXT */
+/* Range Date Box (04-09 DEC) ke liye thoda wide badge */
+.vbu-date-badge.vbu-range-badge {
+    min-width: 64px;
+    padding: 0 5px;
+}
 
-.voice-text{
+.vbu-date-badge.vbu-range-badge .vbu-day {
+    font-size: 1.38rem;
+}
+/* =========================================================================
+   🏛️ OFFICIAL UNIVERSITY NOTICE BULLETIN BOARD (ROYAL NAVY + CRISP WHITE)
+========================================================================= */
+.notice-section {
+    margin: 28px auto 26px auto !important;
+    padding: 0 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+}
 
-    font-size: 1.3rem;
+.vbu-bulletin-board {
+    width: 100%;
+    max-width: 920px;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.09);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+}
 
-    color: white;
+.vbu-bulletin-board:hover {
+    box-shadow: 0 18px 42px rgba(30, 42, 120, 0.14);
+}
 
+/* Top Royal Navy Header */
+.vbu-board-header {
+    background: linear-gradient(90deg, #1e2a78 0%, #17205e 100%);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 4px solid #b91c1c;
+}
+
+.vbu-board-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+}
+
+.vbu-board-icon {
+    font-size: 2.5rem;
+    background: rgba(255, 255, 255, 0.12);
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.vbu-board-header .notice-title {
+    margin: 0 !important;
+    font-size: 2rem !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    letter-spacing: 0.3px;
+    text-shadow: none !important;
+}
+
+.vbu-board-sub {
+    display: block;
+    font-size: 1.15rem;
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+/* Live Pulsing Badge */
+.vbu-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 800;
+    padding: 5px 13px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+}
+
+.vbu-pulse-dot {
+    width: 8px;
+    height: 8px;
+    background: #00ff88;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00ff88;
+    animation: vbuDotPulse 1.4s infinite;
+}
+
+@keyframes vbuDotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.5; }
+}
+
+/* Scrollable Notice Container */
+.notice-box-scroll {
+    height: 245px;
+    overflow-y: auto;
+    padding: 12px 16px;
+    background: #f8fafc;
+    scroll-behavior: smooth;
+}
+
+.notice-box-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.notice-box-scroll::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 10px;
+}
+
+.vbu-notice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+}
+
+/* Individual Notice Row Card */
+#noticeList.vbu-notice-list li {
+    list-style: none;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    margin: 0 !important;
+    padding: 11px 14px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid #1e2a78 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    animation: none !important; /* Purana blinking animation hataya */
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+#noticeList.vbu-notice-list li:hover {
+    transform: translateX(4px) !important;
+    border-color: #2563eb !important;
+    border-left-color: #b91c1c !important;
+    box-shadow: 0 6px 16px rgba(30, 42, 120, 0.1) !important;
+}
+
+/* Left Calendar Date Box */
+.vbu-date-badge {
+    min-width: 52px;
+    height: 52px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    flex-shrink: 0;
+}
+
+.vbu-date-badge .vbu-day {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #b91c1c !important;
+}
+
+.vbu-date-badge .vbu-month {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e2a78 !important;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* Middle Notice Text */
+.vbu-notice-body {
+    flex: 1;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.vbu-notice-text {
+    font-size: 1.4rem;
     font-weight: 600;
-}
-/* NOT AVAILABLE SESSION */
-.not-available a{
-    color:#999;
-    cursor:not-allowed;
-    pointer-events:none;
+    color: #0f172a !important;
+    line-height: 1.45;
 }
 
+/* Clean NEW Pill Tag */
+#noticeList.vbu-notice-list li.new .vbu-notice-body::after {
+    content: "NEW";
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
 
-/* STATUS BADGE */
-.status-badge{
-    background:#ffe5e5;
-    color:#d60000;
-    padding:3px 8px;
-    border-radius:5px;
-    font-size:12px;
-    margin-left:8px;
-    font-weight:600;
+/* Action Button */
+#noticeList.vbu-notice-list .notice-link {
+    background: linear-gradient(135deg, #1e2a78, #2563eb) !important;
+    color: #ffffff !important;
+    padding: 8px 15px !important;
+    border-radius: 8px !important;
+    font-size: 1.2rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+#noticeList.vbu-notice-list .notice-link:hover {
+    background: linear-gradient(135deg, #b91c1c, #dc2626) !important;
+    transform: scale(1.04);
+}
+
+#noticeList.vbu-notice-list .notice-link[href=""] {
+    background: #94a3b8 !important;
+    pointer-events: none;
+}
+
+/* Footer Strip */
+.vbu-board-footer {
+    background: #f1f5f9;
+    border-top: 1px solid #e2e8f0;
+    padding: 9px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1.15rem;
+    color: #475569;
+    font-weight: 500;
+}
+
+.vbu-board-footer a {
+    color: #1e2a78;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.vbu-board-footer a:hover {
+    color: #b91c1c;
+    text-decoration: underline;
+}
+
+/* Dark Mode Support */
+.dark-mode .vbu-bulletin-board {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+.dark-mode .notice-box-scroll {
+    background: #0f172a;
+}
+
+.dark-mode #noticeList.vbu-notice-list li {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    border-left-color: #38bdf8 !important;
+}
+
+.dark-mode .vbu-notice-text {
+    color: #f8fafc !important;
+}
+
+.dark-mode .vbu-date-badge {
+    background: rgba(220, 38, 38, 0.16);
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+.dark-mode .vbu-date-badge .vbu-day {
+    color: #f87171 !important;
+}
+
+.dark-mode .vbu-date-badge .vbu-month {
+    color: #38bdf8 !important;
+}
+
+.dark-mode .vbu-board-footer {
+    background: #182032;
+    border-top-color: #334155;
+    color: #94a3b8;
+}
+
+.dark-mode .vbu-board-footer a {
+    color: #38bdf8;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+    .vbu-board-header {
+        padding: 12px 14px;
+    }
+    .vbu-board-header .notice-title {
+        font-size: 1.65rem !important;
+    }
+    .vbu-board-sub {
+        display: none;
+    }
+    .vbu-live-pill {
+        font-size: 0.95rem;
+        padding: 4px 10px;
+    }
+    #noticeList.vbu-notice-list li {
+        padding: 10px !important;
+        gap: 10px !important;
+    }
+    .vbu-date-badge {
+        min-width: 44px;
+        height: 46px;
+    }
+    .vbu-date-badge .vbu-day {
+        font-size: 1.45rem;
+    }
+    .vbu-notice-text {
+        font-size: 1.22rem;
+    }
+    #noticeList.vbu-notice-list .notice-link {
+        padding: 6px 10px !important;
+        font-size: 1.05rem !important;
+    }
+    .vbu-board-footer span {
+        display: none;
+    }
+    .vbu-board-footer {
+        justify-content: center;
+    }
 }
 /* WhatsApp */
 .whatsapp-float{
