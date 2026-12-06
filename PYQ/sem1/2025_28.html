@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!--<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,5 +7,246 @@
 </head>
 <body>
     <embed src="https://drive.google.com/file/d/1pz0KHIai3i1ZZYcBnYVJycPg3uLrjIcm/preview" width="100%" height="700" type="">
+</body>
+</html>-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semester 1 (2025-28) • BCA Study Zone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: #0b1120;
+            color: #f8fafc;
+        }
+
+        /* Top Clean Header */
+        .top-bar {
+            height: 52px;
+            padding: 0 16px;
+            background: #0f172a;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+            z-index: 20;
+        }
+
+        .doc-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .doc-pill {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(37, 99, 235, 0.18);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .doc-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f1f5f9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .doc-brand {
+            font-size: 12px;
+            font-weight: 500;
+            color: #94a3b8;
+            white-space: nowrap;
+        }
+
+        /* Viewer Area */
+        .viewer-wrap {
+            position: relative;
+            width: 100%;
+            height: calc(100dvh - 52px);
+            background: #111827;
+        }
+
+        /* Professional Loading Screen */
+        .loading-screen {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top, #172554 0%, #0b1120 65%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            z-index: 10;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .loading-screen.done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-orbit {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid rgba(148, 163, 184, 0.15);
+            border-top-color: #38bdf8;
+            border-right-color: #6366f1;
+            animation: orbitSpin 0.9s linear infinite;
+        }
+
+        .loader-core {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #38bdf8;
+            font-size: 16px;
+        }
+
+        @keyframes orbitSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e2e8f0;
+            letter-spacing: 0.2px;
+        }
+
+        .loading-sub {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: -10px;
+        }
+
+        .loading-bar {
+            width: 190px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.18);
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            width: 45%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            animation: barSlide 1.2s ease-in-out infinite;
+        }
+
+        @keyframes barSlide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(260%); }
+        }
+
+        /* Document Frame */
+        .doc-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #ffffff;
+        }
+
+        @media (max-width: 520px) {
+            .top-bar {
+                padding: 0 12px;
+            }
+            .doc-title {
+                font-size: 13px;
+            }
+            .doc-brand {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="doc-meta">
+            <span class="doc-pill">PYQ</span>
+            <h1 class="doc-title">Semester 1 (2025-28)</h1>
+        </div>
+        <span class="doc-brand">BCA Study Zone</span>
+    </header>
+
+    <main class="viewer-wrap">
+        <div class="loading-screen" id="loadingScreen">
+            <div class="loader-orbit">
+                <div class="loader-ring"></div>
+                <div class="loader-core">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+            </div>
+            <div class="loading-label">Loading Question Paper...</div>
+            <div class="loading-sub">BCA Study Zone • Semester 1 (2025-28)</div>
+            <div class="loading-bar">
+                <div class="loading-bar-fill"></div>
+            </div>
+        </div>
+
+        <iframe
+            class="doc-frame"
+            src="https://drive.google.com/file/d/1pz0KHIai3i1ZZYcBnYVJycPg3uLrjIcm/preview"
+            allow="autoplay"
+            onload="finishLoading()">
+        </iframe>
+    </main>
+
+    <script>
+        function finishLoading() {
+            const screen = document.getElementById("loadingScreen");
+            if (screen) {
+                screen.classList.add("done");
+            }
+        }
+
+        setTimeout(finishLoading, 4500);
+    </script>
+
 </body>
 </html>
