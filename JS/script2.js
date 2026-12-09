@@ -651,7 +651,7 @@ const BSZ_UPI_CONFIG = {
     upiId: "sshubhamkumarray542-3@oksbi",
     payeeName: "BCA Study Zone",
     qrImagePath: "Gallary/qr.jpeg",
-    botToken: "9052097399:AAE7ddq9DKmU9AmB_-3CTLa1XlwrnkLhD_Q",
+    botToken: "9052097399:AAHKs-XLwKGorpmBS3ZiPhT4ypd21Zzl5qM",
     chatId: "1814896362"
 };
 
