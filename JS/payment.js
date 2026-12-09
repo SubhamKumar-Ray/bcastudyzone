@@ -5,6 +5,7 @@
 const BSZ_PAYMENT_CONFIG = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbycE0yWUoJOAVFh5IIep98wPjmviJq258qUccDErPIoXxVUsAqBNbujuJz6ZbaR8eEMEw/exec",
   SECRET_KEY: "BSZ_PAY_SECURE_2026",
+  FIREBASE_BASE_URL: "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app",
   FIREBASE_USERS_URL: "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers",
   FIREBASE_ORDERS_URL: "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/paymentOrders",
 
@@ -174,14 +175,14 @@ function compressPaymentScreenshot(file) {
     reader.onload = function (ev) {
       const img = new Image();
       img.onload = function () {
-        const maxW = 600;
+        const maxW = 560;
         const scale = img.width > maxW ? (maxW / img.width) : 1;
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.62));
+        resolve(canvas.toDataURL("image/jpeg", 0.6));
       };
       img.onerror = () => resolve(ev.target.result);
       img.src = ev.target.result;
@@ -342,7 +343,12 @@ function openBszUpiPaymentModal(item) {
             });
             clearTimeout(timeoutId);
 
-            const result = await res.json();
+            if (!res.ok) {
+              throw new Error("HTTP Status " + res.status);
+            }
+
+            const rawText = await res.text();
+            const result = JSON.parse(rawText);
 
             if (!result.ok) {
               submitBtn.disabled = false;
@@ -368,11 +374,27 @@ function openBszUpiPaymentModal(item) {
 
           } catch (netErr) {
             clearTimeout(timeoutId);
+
+            try {
+              const uCheckRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_BASE_URL}/usedUtrs/${utr}.json`, { cache: "no-store" });
+              const uCheckData = await uCheckRes.json();
+
+              if (uCheckData && uCheckData.orderId) {
+                submitBtn.style.display = "none";
+                statusBox.style.display = "block";
+                statusBox.innerHTML =
+                  `⏳ <b>Payment Submitted! Waiting for Admin Approval...</b><br>` +
+                  `<span style="color:#cbd5e1; font-size:1.05rem;">Telegram par request bhej di gayi hai. Approve hote hi PDF khul jayega.</span>`;
+                startPaymentUnlockPolling(item, uCheckData.orderId, statusBox);
+                return;
+              }
+            } catch (fbErr) {}
+
             submitBtn.disabled = false;
             submitBtn.innerText = "Submit Payment & Auto-Unlock 🚀";
             const reasonText = (netErr && netErr.name === "AbortError")
-              ? "Server response me der ho rahi hai (timeout). Kripya 5 second baad dobara try karein."
-              : "Webhook/Server se response nahi mila. Kripya Apps Script deployment aur webhook check karein.";
+              ? "Server response me der ho rahi hai (timeout). Kripya thodi der baad dobara try karein."
+              : ("Webhook/Server se response nahi mila: " + (netErr && netErr.message ? netErr.message : String(netErr)));
             alert("⚠️ " + reasonText);
           }
         });
