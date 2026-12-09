@@ -642,6 +642,7 @@ setInterval(function () {
 
 
 
+
 // =========================================================================
 // 💳 PER-NOTE ₹15 UPI + REQUIRED SCREENSHOT + UTR & ₹15 AMOUNT CHECK
 // =========================================================================
@@ -651,8 +652,7 @@ const BSZ_UPI_CONFIG = {
     upiId: "sshubhamkumarray542-3@oksbi",
     payeeName: "BCA Study Zone",
     qrImagePath: "Gallary/qr.jpeg",
-    botToken: "9052097399:AAHKs-XLwKGorpmBS3ZiPhT4ypd21Zzl5qM",
-    chatId: "1814896362"
+    proxyUrl: "https://script.google.com/macros/s/AKfycbyExCVO9Dbv3s7jfzd9rh2U5Plp4Z_mqHrT-6yy6rN6I0dhhLI-qPsM2S6zyAHGHhff/exec"
 };
 
 const BSZ_PAID_NOTES_MAP = {
@@ -813,6 +813,12 @@ function extractExplicitAmounts(rawText, requiredAmount) {
     const text = (rawText || "").replace(/,/g, "");
     const amounts = [];
 
+    // Direct 15 or 15.00 token check (avoids misreading '₹' symbol as '2')
+    const has15 = /(?:^|[^0-9A-Za-z])15(?:\.00?)?(?=$|[^0-9A-Za-z])/.test(text);
+    if (has15) {
+        amounts.push(requiredAmount);
+    }
+
     const currencyRegex = /(?:₹|RS\.?|INR)\s*([0-9]+(?:\.[0-9]{1,2})?)/gi;
     let match;
     while ((match = currencyRegex.exec(text)) !== null) {
@@ -822,18 +828,13 @@ function extractExplicitAmounts(rawText, requiredAmount) {
         }
     }
 
-    // If '15' or '15.00' appears on its own line or right before 'Notes', count it as requiredAmount
-    const standalone15Regex = /(?:^|[\s\n\r])(?:15(?:\.00?)?)(?=$|[\s\n\r]|Notes)/gi;
-    if (standalone15Regex.test(text)) {
-        amounts.push(requiredAmount);
-    }
-
-    // Check small standalone numbers (like '1', '2', '5', '10') right before 'Notes'
-    const beforeNotesRegex = /\b([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:\n|\r)?\s*Notes\b/gi;
-    while ((match = beforeNotesRegex.exec(text)) !== null) {
-        const val = parseFloat(match[1]);
-        if (!isNaN(val) && val > 0 && val < 1000) {
-            amounts.push(val);
+    if (!has15) {
+        const beforeNotesRegex = /\b([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:\n|\r)?\s*Notes\b/gi;
+        while ((match = beforeNotesRegex.exec(text)) !== null) {
+            const val = parseFloat(match[1]);
+            if (!isNaN(val) && val > 0 && val < 1000) {
+                amounts.push(val);
+            }
         }
     }
 
@@ -915,8 +916,24 @@ async function verifyUtrAndAmountInScreenshot(file, expectedUtr, requiredAmount)
     return { ok: true, manualAuditNeeded: false };
 }
 
-function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAuditNeeded) {
-    if (!BSZ_UPI_CONFIG.botToken || !BSZ_UPI_CONFIG.chatId) return;
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const result = String(reader.result || "");
+            const commaIdx = result.indexOf(",");
+            resolve({
+                mimeType: file.type || "image/jpeg",
+                base64: commaIdx >= 0 ? result.slice(commaIdx + 1) : result
+            });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+async function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAuditNeeded) {
+    if (!BSZ_UPI_CONFIG.proxyUrl || BSZ_UPI_CONFIG.proxyUrl.startsWith("PASTE_")) return;
 
     const studentUid = localStorage.getItem("student_portal_uid") || "N/A";
     const studentName = localStorage.getItem("student_tracked_name") || "Student";
@@ -943,28 +960,18 @@ function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAu
         `🕒 *Time:* ${timeNow}\n` +
         `⚠️ *Action:* Cross-check UPI history; ban UID if fake.`;
 
+    const payload = { caption };
     if (screenshotFile) {
-        const formData = new FormData();
-        formData.append("chat_id", BSZ_UPI_CONFIG.chatId);
-        formData.append("photo", screenshotFile);
-        formData.append("caption", caption);
-        formData.append("parse_mode", "Markdown");
-
-        fetch(`https://api.telegram.org/bot${BSZ_UPI_CONFIG.botToken}/sendPhoto`, {
-            method: "POST",
-            body: formData
-        }).catch(() => {});
-    } else {
-        fetch(`https://api.telegram.org/bot${BSZ_UPI_CONFIG.botToken}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                chat_id: BSZ_UPI_CONFIG.chatId,
-                text: caption,
-                parse_mode: "Markdown"
-            })
-        }).catch(() => {});
+        const encoded = await fileToBase64(screenshotFile);
+        payload.photoBase64 = encoded.base64;
+        payload.mimeType = encoded.mimeType;
     }
+
+    fetch(BSZ_UPI_CONFIG.proxyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+    }).catch(() => {});
 }
 
 function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
