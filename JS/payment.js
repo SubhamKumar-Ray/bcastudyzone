@@ -26,6 +26,7 @@ const BSZ_PAYMENT_CONFIG = {
 
 window.BSZ_UNLOCKED_NOTES_CACHE = {};
 let bszPaymentPollTimer = null;
+let bszLastUnlockedSyncAt = 0;
 
 function getNoteItemKeyFromUrl(url) {
   if (!url) return "";
@@ -49,12 +50,19 @@ function getPaidItemPrice(url) {
   return 0;
 }
 
-window.syncStudentUnlockedNotes = async function () {
+window.syncStudentUnlockedNotes = async function (forceSync = false) {
   const uid = localStorage.getItem("student_portal_uid");
   if (!uid) return {};
+
+  const now = Date.now();
+  if (!forceSync && now - bszLastUnlockedSyncAt < 60000 && Object.keys(window.BSZ_UNLOCKED_NOTES_CACHE).length > 0) {
+    return window.BSZ_UNLOCKED_NOTES_CACHE;
+  }
+
   try {
-    const res = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_USERS_URL}/${uid}/unlockedNotes.json`, { cache: "no-store" });
+    const res = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_USERS_URL}/${uid}/unlockedNotes.json`);
     const data = await res.json();
+    bszLastUnlockedSyncAt = Date.now();
     window.BSZ_UNLOCKED_NOTES_CACHE = (data && typeof data === "object") ? data : {};
     return window.BSZ_UNLOCKED_NOTES_CACHE;
   } catch (e) {
@@ -109,7 +117,7 @@ async function handlePaidResourceAccess(targetUrl, cleanTitle) {
     return;
   }
 
-  const unlockedMap = await window.syncStudentUnlockedNotes();
+  const unlockedMap = await window.syncStudentUnlockedNotes(false);
   if (unlockedMap[itemKey] === true) {
     openUnlockedTargetDirectly(targetUrl, cleanTitle);
     return;
@@ -175,14 +183,14 @@ function compressPaymentScreenshot(file) {
     reader.onload = function (ev) {
       const img = new Image();
       img.onload = function () {
-        const maxW = 560;
+        const maxW = 540;
         const scale = img.width > maxW ? (maxW / img.width) : 1;
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.6));
+        resolve(canvas.toDataURL("image/jpeg", 0.58));
       };
       img.onerror = () => resolve(ev.target.result);
       img.src = ev.target.result;
@@ -199,7 +207,7 @@ function startPaymentUnlockPolling(item, orderId, statusBox) {
 
   bszPaymentPollTimer = setInterval(async () => {
     try {
-      const uRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_USERS_URL}/${item.uid}/unlockedNotes/${item.itemKey}.json`, { cache: "no-store" });
+      const uRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_USERS_URL}/${item.uid}/unlockedNotes/${item.itemKey}.json`);
       const isUnlockedNow = await uRes.json();
 
       if (isUnlockedNow === true) {
@@ -212,7 +220,7 @@ function startPaymentUnlockPolling(item, orderId, statusBox) {
       }
 
       if (orderId) {
-        const oRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_ORDERS_URL}/${orderId}/status.json`, { cache: "no-store" });
+        const oRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_ORDERS_URL}/${orderId}/status.json`);
         const orderStatus = await oRes.json();
         if (orderStatus === "rejected") {
           clearInterval(bszPaymentPollTimer);
@@ -225,7 +233,7 @@ function startPaymentUnlockPolling(item, orderId, statusBox) {
         }
       }
     } catch (pollErr) {}
-  }, 3000);
+  }, 7000);
 }
 
 function openBszUpiPaymentModal(item) {
@@ -376,7 +384,7 @@ function openBszUpiPaymentModal(item) {
             clearTimeout(timeoutId);
 
             try {
-              const uCheckRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_BASE_URL}/usedUtrs/${utr}.json`, { cache: "no-store" });
+              const uCheckRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_BASE_URL}/usedUtrs/${utr}.json`);
               const uCheckData = await uCheckRes.json();
 
               if (uCheckData && uCheckData.orderId) {
@@ -410,5 +418,7 @@ function openBszUpiPaymentModal(item) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  window.syncStudentUnlockedNotes();
+  if (localStorage.getItem("student_portal_uid")) {
+    window.syncStudentUnlockedNotes(false);
+  }
 });
