@@ -1,13 +1,10 @@
 // =========================================================================
-// 💳 BCA STUDY ZONE — UPI QR + 12-DIGIT UTR + AUTO-UNLOCK ENGINE (JS/payment.js)
+// 💳 BCA STUDY ZONE — SIMPLE UPI QR + TELEGRAM ALERT + DIRECT PDF OPEN
 // =========================================================================
 
 const BSZ_PAYMENT_CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbycE0yWUoJOAVFh5IIep98wPjmviJq258qUccDErPIoXxVUsAqBNbujuJz6ZbaR8eEMEw/exec",
-  SECRET_KEY: "BSZ_PAY_SECURE_2026",
-  FIREBASE_BASE_URL: "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app",
-  FIREBASE_USERS_URL: "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers",
-  FIREBASE_ORDERS_URL: "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/paymentOrders",
+  BOT_TOKEN: "9052097399:AAE7ddq9DKmU9AmB_-3CTLa1XlwrnkLhD_Q",
+  ADMIN_CHAT_ID: "1814896362",
 
   OWNER_UPI_ID: "sshubhamkumarray542-3@oksbi",
   QR_IMAGE_PATH: "Gallary/qr.jpeg",
@@ -23,10 +20,6 @@ const BSZ_PAYMENT_CONFIG = {
     "C3002": 15
   }
 };
-
-window.BSZ_UNLOCKED_NOTES_CACHE = {};
-let bszPaymentPollTimer = null;
-let bszLastUnlockedSyncAt = 0;
 
 function getNoteItemKeyFromUrl(url) {
   if (!url) return "";
@@ -50,26 +43,6 @@ function getPaidItemPrice(url) {
   return 0;
 }
 
-window.syncStudentUnlockedNotes = async function (forceSync = false) {
-  const uid = localStorage.getItem("student_portal_uid");
-  if (!uid) return {};
-
-  const now = Date.now();
-  if (!forceSync && now - bszLastUnlockedSyncAt < 60000 && Object.keys(window.BSZ_UNLOCKED_NOTES_CACHE).length > 0) {
-    return window.BSZ_UNLOCKED_NOTES_CACHE;
-  }
-
-  try {
-    const res = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_USERS_URL}/${uid}/unlockedNotes.json`);
-    const data = await res.json();
-    bszLastUnlockedSyncAt = Date.now();
-    window.BSZ_UNLOCKED_NOTES_CACHE = (data && typeof data === "object") ? data : {};
-    return window.BSZ_UNLOCKED_NOTES_CACHE;
-  } catch (e) {
-    return window.BSZ_UNLOCKED_NOTES_CACHE;
-  }
-};
-
 function hideReaderOverlayIfOpen() {
   const overlay = document.getElementById("bszResourceReaderOverlay");
   const frame = document.getElementById("bszResourceReaderFrame");
@@ -87,7 +60,7 @@ function openUnlockedTargetDirectly(targetUrl, title) {
   }
 }
 
-async function handlePaidResourceAccess(targetUrl, cleanTitle) {
+function handlePaidResourceAccess(targetUrl, cleanTitle) {
   const price = getPaidItemPrice(targetUrl);
   if (price <= 0) {
     openUnlockedTargetDirectly(targetUrl, cleanTitle);
@@ -97,32 +70,7 @@ async function handlePaidResourceAccess(targetUrl, cleanTitle) {
   const itemKey = getNoteItemKeyFromUrl(targetUrl);
   hideReaderOverlayIfOpen();
 
-  const uid = localStorage.getItem("student_portal_uid");
-  const isVerified = localStorage.getItem("student_verified_profile") === "true";
-
-  if (!isVerified || !uid) {
-    Swal.fire({
-      icon: "warning",
-      title: "Student Verification Required",
-      text: "Paid notes unlock karne ke liye pehle apna Student Portal registration complete karein.",
-      confirmButtonColor: "#009dff",
-      background: "#0b1329",
-      color: "#ffffff"
-    });
-    return;
-  }
-
-  if (window.BSZ_UNLOCKED_NOTES_CACHE[itemKey] === true) {
-    openUnlockedTargetDirectly(targetUrl, cleanTitle);
-    return;
-  }
-
-  const unlockedMap = await window.syncStudentUnlockedNotes(false);
-  if (unlockedMap[itemKey] === true) {
-    openUnlockedTargetDirectly(targetUrl, cleanTitle);
-    return;
-  }
-
+  const uid = localStorage.getItem("student_portal_uid") || ("GUEST-" + Date.now().toString().slice(-6));
   openBszUpiPaymentModal({
     uid: uid,
     itemKey: itemKey,
@@ -139,10 +87,8 @@ async function handlePaidResourceAccess(targetUrl, cleanTitle) {
       window.openBszResourceReader = function (url, title) {
         if (getPaidItemPrice(url) > 0) {
           const itemKey = getNoteItemKeyFromUrl(url);
-          if (window.BSZ_UNLOCKED_NOTES_CACHE[itemKey] !== true) {
-            handlePaidResourceAccess(url, title || itemKey);
-            return;
-          }
+          handlePaidResourceAccess(url, title || itemKey);
+          return;
         }
         return window.__bszRawOpenResourceReader.apply(this, arguments);
       };
@@ -177,71 +123,59 @@ document.addEventListener("click", function (e) {
   handlePaidResourceAccess(href, cleanTitle);
 }, true);
 
-function compressPaymentScreenshot(file) {
+function compressScreenshotBlob(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = function (ev) {
       const img = new Image();
       img.onload = function () {
-        const maxW = 540;
+        const maxW = 640;
         const scale = img.width > maxW ? (maxW / img.width) : 1;
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.58));
+        canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.7);
       };
-      img.onerror = () => resolve(ev.target.result);
+      img.onerror = () => resolve(file);
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   });
 }
 
-function startPaymentUnlockPolling(item, orderId, statusBox) {
-  if (bszPaymentPollTimer) {
-    clearInterval(bszPaymentPollTimer);
-    bszPaymentPollTimer = null;
-  }
+async function sendPaymentAlertToTelegram(captionText, file) {
+  const baseApi = `https://api.telegram.org/bot${BSZ_PAYMENT_CONFIG.BOT_TOKEN}`;
+  const compressedBlob = await compressScreenshotBlob(file);
 
-  bszPaymentPollTimer = setInterval(async () => {
-    try {
-      const uRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_USERS_URL}/${item.uid}/unlockedNotes/${item.itemKey}.json`);
-      const isUnlockedNow = await uRes.json();
+  try {
+    const formData = new FormData();
+    formData.append("chat_id", BSZ_PAYMENT_CONFIG.ADMIN_CHAT_ID);
+    formData.append("caption", captionText);
+    formData.append("photo", compressedBlob, "payment_proof.jpg");
 
-      if (isUnlockedNow === true) {
-        clearInterval(bszPaymentPollTimer);
-        bszPaymentPollTimer = null;
-        window.BSZ_UNLOCKED_NOTES_CACHE[item.itemKey] = true;
-        Swal.close();
-        openUnlockedTargetDirectly(item.targetUrl, item.title);
-        return;
-      }
+    const pRes = await fetch(`${baseApi}/sendPhoto`, {
+      method: "POST",
+      body: formData
+    });
+    const pJson = await pRes.json();
+    if (pJson && pJson.ok) return true;
+  } catch (e) {}
 
-      if (orderId) {
-        const oRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_ORDERS_URL}/${orderId}/status.json`);
-        const orderStatus = await oRes.json();
-        if (orderStatus === "rejected") {
-          clearInterval(bszPaymentPollTimer);
-          bszPaymentPollTimer = null;
-          if (statusBox) {
-            statusBox.style.borderColor = "#ff3838";
-            statusBox.style.color = "#ff6b6b";
-            statusBox.innerHTML = "❌ <b>Payment Rejected!</b> Galat UTR ya screenshot ke karan payment reject ho gaya hai.";
-          }
-        }
-      }
-    } catch (pollErr) {}
-  }, 7000);
+  const mRes = await fetch(`${baseApi}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: BSZ_PAYMENT_CONFIG.ADMIN_CHAT_ID,
+      text: captionText
+    })
+  });
+  const mJson = await mRes.json();
+  return Boolean(mJson && mJson.ok);
 }
 
 function openBszUpiPaymentModal(item) {
-  if (bszPaymentPollTimer) {
-    clearInterval(bszPaymentPollTimer);
-    bszPaymentPollTimer = null;
-  }
-
   hideReaderOverlayIfOpen();
 
   Swal.fire({
@@ -281,10 +215,8 @@ function openBszUpiPaymentModal(item) {
         </div>
 
         <button type="button" id="bsz-pay-submit-btn" style="width:100%; padding:11px; border:none; border-radius:8px; background:linear-gradient(135deg,#00f7ff,#10b981); color:#000; font-size:1.25rem; font-weight:800; cursor:pointer;">
-          Submit Payment &amp; Auto-Unlock 🚀
+          Submit Payment &amp; Open PDF 🚀
         </button>
-
-        <div id="bsz-pay-status-box" style="display:none; margin-top:10px; padding:10px; border-radius:8px; background:rgba(255,215,0,0.12); border:1px solid #ffd700; color:#ffd700; font-size:1.15rem; font-weight:600;"></div>
       </div>
     `,
     showConfirmButton: false,
@@ -296,7 +228,6 @@ function openBszUpiPaymentModal(item) {
       const submitBtn = document.getElementById("bsz-pay-submit-btn");
       const utrInput = document.getElementById("bsz-pay-utr");
       const fileInput = document.getElementById("bsz-pay-screenshot");
-      const statusBox = document.getElementById("bsz-pay-status-box");
 
       if (utrInput) {
         utrInput.addEventListener("input", () => {
@@ -320,105 +251,34 @@ function openBszUpiPaymentModal(item) {
           }
 
           submitBtn.disabled = true;
-          submitBtn.innerText = "⏳ Sending to Admin Telegram...";
+          submitBtn.innerText = "⏳ Sending to Telegram...";
 
-          const screenshotBase64 = await compressPaymentScreenshot(file);
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 20000);
+          const studentName = localStorage.getItem("student_tracked_name") || "Student";
+          const portalId = localStorage.getItem("student_portal_student_id") || item.uid;
+          const semester = localStorage.getItem("student_tracked_sem") || "N/A";
+          const mobile = localStorage.getItem("student_tracked_mobile") || "N/A";
+          const nowStr = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
-          const payload = {
-            action: "submit_payment",
-            secret: BSZ_PAYMENT_CONFIG.SECRET_KEY,
-            uid: item.uid,
-            portalId: localStorage.getItem("student_portal_student_id") || ("BSZ-" + item.uid.slice(-6)),
-            studentName: localStorage.getItem("student_tracked_name") || "Student",
-            college: localStorage.getItem("student_tracked_college") || "N/A",
-            semester: localStorage.getItem("student_tracked_sem") || "N/A",
-            mobile: localStorage.getItem("student_tracked_mobile") || "N/A",
-            noteKey: item.itemKey,
-            noteTitle: item.title,
-            amount: item.price,
-            utr: utr,
-            screenshotBase64: screenshotBase64
-          };
+          const captionText =
+            `💳 NEW NOTES PAYMENT\n\n` +
+            `👤 Student: ${studentName} (${portalId})\n` +
+            `📚 Semester: ${semester} | 📱 +91${mobile}\n` +
+            `📘 Note: ${item.title} (${item.itemKey})\n` +
+            `💵 Amount: ₹${item.price}\n` +
+            `🔢 UTR: ${utr}\n` +
+            `🕒 Time: ${nowStr}`;
 
           try {
-            const res = await fetch(BSZ_PAYMENT_CONFIG.APPS_SCRIPT_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify(payload),
-              signal: controller.signal
-            });
-            clearTimeout(timeoutId);
-
-            if (!res.ok) {
-              throw new Error("HTTP Status " + res.status);
-            }
-
-            const rawText = await res.text();
-            const result = JSON.parse(rawText);
-
-            if (!result.ok) {
-              submitBtn.disabled = false;
-              submitBtn.innerText = "Submit Payment & Auto-Unlock 🚀";
-              alert("❌ " + (result.error || "Submission failed."));
-              return;
-            }
-
-            if (result.alreadyUnlocked) {
-              window.BSZ_UNLOCKED_NOTES_CACHE[item.itemKey] = true;
-              Swal.close();
-              openUnlockedTargetDirectly(item.targetUrl, item.title);
-              return;
-            }
-
-            submitBtn.style.display = "none";
-            statusBox.style.display = "block";
-            statusBox.innerHTML =
-              `⏳ <b>Payment Submitted! Waiting for Admin Approval...</b><br>` +
-              `<span style="color:#cbd5e1; font-size:1.05rem;">Jaise hi Admin Telegram se Approve karenge, aapka PDF apne aap khul jayega. Is window ko band na karein.</span>`;
-
-            startPaymentUnlockPolling(item, result.orderId, statusBox);
-
-          } catch (netErr) {
-            clearTimeout(timeoutId);
-
-            try {
-              const uCheckRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_BASE_URL}/usedUtrs/${utr}.json`);
-              const uCheckData = await uCheckRes.json();
-
-              if (uCheckData && uCheckData.orderId) {
-                submitBtn.style.display = "none";
-                statusBox.style.display = "block";
-                statusBox.innerHTML =
-                  `⏳ <b>Payment Submitted! Waiting for Admin Approval...</b><br>` +
-                  `<span style="color:#cbd5e1; font-size:1.05rem;">Telegram par request bhej di gayi hai. Approve hote hi PDF khul jayega.</span>`;
-                startPaymentUnlockPolling(item, uCheckData.orderId, statusBox);
-                return;
-              }
-            } catch (fbErr) {}
-
+            await sendPaymentAlertToTelegram(captionText, file);
+            Swal.close();
+            openUnlockedTargetDirectly(item.targetUrl, item.title);
+          } catch (err) {
             submitBtn.disabled = false;
-            submitBtn.innerText = "Submit Payment & Auto-Unlock 🚀";
-            const reasonText = (netErr && netErr.name === "AbortError")
-              ? "Server response me der ho rahi hai (timeout). Kripya thodi der baad dobara try karein."
-              : ("Webhook/Server se response nahi mila: " + (netErr && netErr.message ? netErr.message : String(netErr)));
-            alert("⚠️ " + reasonText);
+            submitBtn.innerText = "Submit Payment & Open PDF 🚀";
+            alert("⚠️ Telegram par message bhejne mein dikkat aayi: " + (err && err.message ? err.message : String(err)));
           }
         });
-      }
-    },
-    willClose: () => {
-      if (bszPaymentPollTimer) {
-        clearInterval(bszPaymentPollTimer);
-        bszPaymentPollTimer = null;
       }
     }
   });
 }
-
-document.addEventListener("DOMContentLoaded", function () {
-  if (localStorage.getItem("student_portal_uid")) {
-    window.syncStudentUnlockedNotes(false);
-  }
-});
