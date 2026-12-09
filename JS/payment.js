@@ -3,19 +3,16 @@
 // =========================================================================
 
 const BSZ_PAYMENT_CONFIG = {
-  // Google Apps Script Web App URL
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbycE0yWUoJOAVFh5IIep98wPjmviJq258qUccDErPIoXxVUsAqBNbujuJz6ZbaR8eEMEw/exec",
   SECRET_KEY: "BSZ_PAY_SECURE_2026",
   FIREBASE_USERS_URL: "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers",
   FIREBASE_ORDERS_URL: "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/paymentOrders",
 
-  // Aapki UPI ID aur Gallary folder me rakhi QR image
   OWNER_UPI_ID: "sshubhamkumarray542-3@oksbi",
   QR_IMAGE_PATH: "Gallary/qr.jpeg",
   DEFAULT_PRICE: 15,
 
-  // PAID_MODE: "SELECTED" (sirf PAID_ITEMS wale paid) ya "ALL_NOTES" (sabhi Notes paid)
-  // PAID_ITEMS me aap kisi bhi subject code ya PDF file name ka price set/change/hata sakte hain
+  // "SELECTED" = sirf PAID_ITEMS wale paid | "ALL_NOTES" = Notes/ folder ke sabhi items paid
   PAID_MODE: "SELECTED",
   PAID_ITEMS: {
     "C1005": 15,
@@ -29,20 +26,19 @@ const BSZ_PAYMENT_CONFIG = {
 window.BSZ_UNLOCKED_NOTES_CACHE = {};
 let bszPaymentPollTimer = null;
 
-// 1. URL se unique item key nikalna (e.g., "Notes/sem3/C3001.html" -> "C3001")
 function getNoteItemKeyFromUrl(url) {
   if (!url) return "";
   const cleanUrl = url.split("?")[0].split("#")[0];
   const fileName = cleanUrl.substring(cleanUrl.lastIndexOf("/") + 1);
-  return fileName.replace(/\.html$/i, "").replace(/[\.\#\$\[\]\/]/g, "_");
+  return fileName.replace(/\.(html|pdf)$/i, "").replace(/[\.\#\$\[\]\/]/g, "_");
 }
 
-// 2. Check karna ki item paid hai ya nahi aur price kya hai
 function getPaidItemPrice(url) {
   if (!url) return 0;
   const itemKey = getNoteItemKeyFromUrl(url);
+  const cleanUrl = url.split("?")[0].split("#")[0];
 
-  if (BSZ_PAYMENT_CONFIG.PAID_MODE === "ALL_NOTES" && url.startsWith("Notes/")) {
+  if (BSZ_PAYMENT_CONFIG.PAID_MODE === "ALL_NOTES" && cleanUrl.startsWith("Notes/")) {
     return BSZ_PAYMENT_CONFIG.PAID_ITEMS[itemKey] || BSZ_PAYMENT_CONFIG.DEFAULT_PRICE;
   }
 
@@ -52,7 +48,6 @@ function getPaidItemPrice(url) {
   return 0;
 }
 
-// 3. Firebase se current student ke unlocked notes sync karna
 window.syncStudentUnlockedNotes = async function () {
   const uid = localStorage.getItem("student_portal_uid");
   if (!uid) return {};
@@ -66,8 +61,94 @@ window.syncStudentUnlockedNotes = async function () {
   }
 };
 
-// 4. Paid links par click intercept karna
-document.addEventListener("click", async function (e) {
+function hideReaderOverlayIfOpen() {
+  const overlay = document.getElementById("bszResourceReaderOverlay");
+  const frame = document.getElementById("bszResourceReaderFrame");
+  if (overlay) overlay.style.display = "none";
+  if (frame) frame.src = "";
+}
+
+function openUnlockedTargetDirectly(targetUrl, title) {
+  if (typeof window.__bszRawOpenResourceReader === "function") {
+    window.__bszRawOpenResourceReader(targetUrl, title);
+  } else if (typeof window.openBszResourceReader === "function") {
+    window.openBszResourceReader(targetUrl, title);
+  } else {
+    window.open(targetUrl, "_blank");
+  }
+}
+
+async function handlePaidResourceAccess(targetUrl, cleanTitle) {
+  const price = getPaidItemPrice(targetUrl);
+  if (price <= 0) {
+    openUnlockedTargetDirectly(targetUrl, cleanTitle);
+    return;
+  }
+
+  const itemKey = getNoteItemKeyFromUrl(targetUrl);
+  hideReaderOverlayIfOpen();
+
+  const uid = localStorage.getItem("student_portal_uid");
+  const isVerified = localStorage.getItem("student_verified_profile") === "true";
+
+  if (!isVerified || !uid) {
+    Swal.fire({
+      icon: "warning",
+      title: "Student Verification Required",
+      text: "Paid notes unlock karne ke liye pehle apna Student Portal registration complete karein.",
+      confirmButtonColor: "#009dff",
+      background: "#0b1329",
+      color: "#ffffff"
+    });
+    return;
+  }
+
+  // Pehle local cache check karein
+  if (window.BSZ_UNLOCKED_NOTES_CACHE[itemKey] === true) {
+    openUnlockedTargetDirectly(targetUrl, cleanTitle);
+    return;
+  }
+
+  // Live Firebase check karein
+  const unlockedMap = await window.syncStudentUnlockedNotes();
+  if (unlockedMap[itemKey] === true) {
+    openUnlockedTargetDirectly(targetUrl, cleanTitle);
+    return;
+  }
+
+  // Locked hai -> Payment Modal samne kholein
+  openBszUpiPaymentModal({
+    uid: uid,
+    itemKey: itemKey,
+    title: cleanTitle,
+    price: price,
+    targetUrl: targetUrl
+  });
+}
+
+// Guard openBszResourceReader so paid resources never open directly
+(function guardReaderForPaidItems() {
+  const attachGuard = () => {
+    if (typeof window.openBszResourceReader === "function" && !window.__bszRawOpenResourceReader) {
+      window.__bszRawOpenResourceReader = window.openBszResourceReader;
+      window.openBszResourceReader = function (url, title) {
+        if (getPaidItemPrice(url) > 0) {
+          const itemKey = getNoteItemKeyFromUrl(url);
+          if (window.BSZ_UNLOCKED_NOTES_CACHE[itemKey] !== true) {
+            handlePaidResourceAccess(url, title || itemKey);
+            return;
+          }
+        }
+        return window.__bszRawOpenResourceReader.apply(this, arguments);
+      };
+    }
+  };
+  attachGuard();
+  document.addEventListener("DOMContentLoaded", attachGuard);
+})();
+
+// Capture-phase link interceptor
+document.addEventListener("click", function (e) {
   const anchor = e.target.closest("a");
   if (!anchor) return;
 
@@ -83,57 +164,15 @@ document.addEventListener("click", async function (e) {
   const price = getPaidItemPrice(href);
   if (price <= 0) return;
 
-  const itemKey = getNoteItemKeyFromUrl(href);
-  const cleanTitle = anchor.innerText.replace("✓", "").replace(/₹\d+/g, "").trim() || itemKey;
-
-  if (window.BSZ_UNLOCKED_NOTES_CACHE[itemKey] === true) {
-    return;
-  }
-
   e.preventDefault();
   e.stopPropagation();
   e.stopImmediatePropagation();
 
-  const uid = localStorage.getItem("student_portal_uid");
-  const isVerified = localStorage.getItem("student_verified_profile") === "true";
-
-  if (!isVerified || !uid) {
-    Swal.fire({
-      icon: "warning",
-      title: "Student Verification Required",
-      text: "Notes unlock karne ke liye pehle apna Student Portal registration complete karein.",
-      confirmButtonColor: "#009dff",
-      background: "#0b1329",
-      color: "#ffffff"
-    });
-    return;
-  }
-
-  const unlockedMap = await window.syncStudentUnlockedNotes();
-  if (unlockedMap[itemKey] === true) {
-    openUnlockedTargetDirectly(href, cleanTitle);
-    return;
-  }
-
-  openBszUpiPaymentModal({
-    uid: uid,
-    itemKey: itemKey,
-    title: cleanTitle,
-    price: price,
-    targetUrl: href
-  });
+  const itemKey = getNoteItemKeyFromUrl(href);
+  const cleanTitle = anchor.innerText.replace("✓", "").replace(/₹\d+/g, "").trim() || itemKey;
+  handlePaidResourceAccess(href, cleanTitle);
 }, true);
 
-// 5. Unlocked PDF / HTML open karna
-function openUnlockedTargetDirectly(targetUrl, title) {
-  if (typeof window.openBszResourceReader === "function") {
-    window.openBszResourceReader(targetUrl, title);
-  } else {
-    window.open(targetUrl, "_blank");
-  }
-}
-
-// 6. Screenshot image compress karna taaki fast upload ho
 function compressPaymentScreenshot(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -156,12 +195,13 @@ function compressPaymentScreenshot(file) {
   });
 }
 
-// 7. QR + UPI ID + 12-Digit UTR + Screenshot Popup & Auto-Unlock Watcher
 function openBszUpiPaymentModal(item) {
   if (bszPaymentPollTimer) {
     clearInterval(bszPaymentPollTimer);
     bszPaymentPollTimer = null;
   }
+
+  hideReaderOverlayIfOpen();
 
   Swal.fire({
     title: `<span style="color:#00f7ff; font-size:1.55rem; font-weight:800;">🔓 Unlock Study Material (₹${item.price})</span>`,
@@ -333,7 +373,6 @@ function openBszUpiPaymentModal(item) {
   });
 }
 
-// Page load par current student ke unlocked notes cache kar lena
 document.addEventListener("DOMContentLoaded", function () {
   window.syncStudentUnlockedNotes();
 });
