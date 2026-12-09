@@ -644,7 +644,7 @@ setInterval(function () {
 
 
 // =========================================================================
-// 💳 PER-NOTE ₹15 UPI + REQUIRED SCREENSHOT + UTR & ₹15 AMOUNT CHECK
+// 📷 PER-NOTE ₹15 QR SCANNER + REQUIRED SCREENSHOT + UTR & ₹15 AMOUNT CHECK
 // =========================================================================
 
 const BSZ_UPI_CONFIG = {
@@ -736,6 +736,20 @@ function clearInPopupAlert() {
     }
 }
 
+window.copyBszUpiId = function () {
+    const upi = BSZ_UPI_CONFIG.upiId;
+    const statusEl = document.getElementById("bsz-copy-status");
+    const done = () => {
+        if (statusEl) {
+            statusEl.innerText = "✓ UPI ID copied";
+            setTimeout(() => { if (statusEl) statusEl.innerText = ""; }, 2000);
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(upi).then(done).catch(() => {});
+    }
+};
+
 function loadTesseractIfNeeded() {
     if (typeof Tesseract !== "undefined" && typeof Tesseract.recognize === "function") {
         return Promise.resolve(true);
@@ -813,7 +827,6 @@ function extractExplicitAmounts(rawText, requiredAmount) {
     const text = (rawText || "").replace(/,/g, "");
     const amounts = [];
 
-    // Direct 15 or 15.00 token check (avoids misreading '₹' symbol as '2')
     const has15 = /(?:^|[^0-9A-Za-z])15(?:\.00?)?(?=$|[^0-9A-Za-z])/.test(text);
     if (has15) {
         amounts.push(requiredAmount);
@@ -967,35 +980,42 @@ async function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, ma
         payload.mimeType = encoded.mimeType;
     }
 
-    fetch(BSZ_UPI_CONFIG.proxyUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-    }).catch(() => {});
+    try {
+        const res = await fetch(BSZ_UPI_CONFIG.proxyUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        console.log("TG Proxy Response:", text);
+    } catch (err) {
+        console.error("TG Proxy Error:", err);
+    }
 }
 
 function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
-    const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(BSZ_UPI_CONFIG.upiId)}&pn=${encodeURIComponent(BSZ_UPI_CONFIG.payeeName)}&am=${BSZ_UPI_CONFIG.amount}&cu=INR&tn=${encodeURIComponent(meta.title)}`;
-
     if (typeof Swal === "undefined") {
         alert("Please open this portal in a browser supporting SweetAlert2 to upload payment screenshot.");
         return;
     }
 
     Swal.fire({
-        title: `<span style="color:#00f7ff; font-size:1.5rem; font-weight:800;">₹${BSZ_UPI_CONFIG.amount} Note Unlock</span>`,
+        title: `<span style="color:#00f7ff; font-size:1.5rem; font-weight:800;">₹${BSZ_UPI_CONFIG.amount} Scan & Unlock Note</span>`,
         html: `
             <div style="text-align:left; font-size:1.15rem; line-height:1.5; color:#e2e8f0;">
                 <p style="margin:0 0 6px 0;"><b>Selected Note:</b> ${meta.title}</p>
                 <p style="margin:0 0 6px 0;"><b>Minimum Amount:</b> <span style="color:#00ff88; font-weight:800;">₹${BSZ_UPI_CONFIG.amount}</span> (Sirf is note ke liye)</p>
-                <p style="margin:0 0 10px 0;"><b>UPI ID:</b> <code style="color:#ffd700;">${BSZ_UPI_CONFIG.upiId}</code></p>
-                <div style="text-align:center; margin-bottom:10px;">
-                    <img src="${BSZ_UPI_CONFIG.qrImagePath}" alt="UPI QR Code" style="max-width:165px; width:100%; border-radius:10px; border:2px solid #00f7ff; background:#fff; padding:4px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                    <span><b>UPI ID:</b> <code style="color:#ffd700;">${BSZ_UPI_CONFIG.upiId}</code></span>
+                    <button type="button" onclick="copyBszUpiId()" style="padding:4px 10px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#00f7ff; font-size:0.95rem; font-weight:700; cursor:pointer;">Copy ID</button>
                 </div>
+                <div id="bsz-copy-status" style="font-size:0.95rem; color:#00ff88; margin-bottom:8px;"></div>
+
                 <div style="text-align:center; margin-bottom:12px;">
-                    <a href="${upiIntentUrl}" style="display:inline-block; padding:8px 14px; background:#16a34a; color:#fff; border-radius:8px; text-decoration:none; font-weight:700;">
-                        Pay ₹${BSZ_UPI_CONFIG.amount} via UPI App
-                    </a>
+                    <img src="${BSZ_UPI_CONFIG.qrImagePath}" alt="QR Scanner" style="max-width:210px; width:100%; border-radius:12px; border:2px solid #00f7ff; background:#fff; padding:6px;">
+                    <div style="margin-top:6px; font-size:1.05rem; color:#cbd5e1;">
+                        Kisi bhi UPI app se QR scan karke ₹${BSZ_UPI_CONFIG.amount} bhejein. Agar kisi app mein direct transfer decline ho toh QR scan ya dusra UPI app use karein.
+                    </div>
                 </div>
 
                 <label style="display:block; margin-bottom:5px; color:#cbd5e1; font-weight:600;">UTR / UPI Transaction ID (Required):</label>
