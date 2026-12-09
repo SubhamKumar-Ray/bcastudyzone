@@ -608,6 +608,53 @@ function showPDF(){
     color:#666;
     font-weight:600;
 }
+.whatsapp-float{
+    position:fixed;
+    width:60px;
+    height:60px;
+    bottom:20px;
+    left:20px;
+    background:#25D366;
+    color:#fff;
+    border-radius:50%;
+    text-align:center;
+    font-size:30px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-decoration:none;
+    box-shadow:0 5px 15px rgba(0,0,0,.3);
+    z-index:999;
+    transition:.3s;
+}
+
+.whatsapp-float:hover{
+    transform:scale(1.1);
+}
+
+.message-float{
+    position:fixed;
+    width:60px;
+    height:60px;
+    bottom:20px;      /* same level */
+    left:90px;        /* WhatsApp ke bagal me */
+    background:#007bff;
+    color:#fff;
+    border-radius:50%;
+    text-align:center;
+    font-size:30px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-decoration:none;
+    box-shadow:0 5px 15px rgba(0,0,0,.3);
+    z-index:999;
+    transition:.3s;
+}
+
+.message-float:hover{
+    transform:scale(1.1);
+}
     </style>
 </head>
 
@@ -699,10 +746,10 @@ function showPDF(){
         <span>Environmental Science</span>
     </a>
 
-    <a href="C2003.html" class="note-card">
+  <!--  <a href="C2003.html" class="note-card">
         <i class="fas fa-book"></i>
         <span>Database Management System</span>
-    </a>
+    </a>-->
 
     <a href="C2005.html" class="note-card">
         <i class="fas fa-book"></i>
@@ -743,6 +790,15 @@ function showPDF(){
    class="floating-download">
     <i class="fas fa-download"></i>
 </a>
+<a href="https://wa.me/+917061637118"
+   class="whatsapp-float"
+   target="_blank">
+    <i class="fab fa-whatsapp"></i>
+</a>
+<!--<a href="#about-contact"
+   class="message-float">
+    <i class="fas fa-comment-dots"></i>
+</a>-->
 </body>
 </html>
 
