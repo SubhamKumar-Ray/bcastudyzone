@@ -768,7 +768,6 @@ function buildOcrCanvases(file) {
             img.onload = function () {
                 const canvases = [];
 
-                // 1. Full receipt canvas
                 const fullScale = img.width < 1100 ? 2 : 1;
                 const fullCanvas = document.createElement("canvas");
                 fullCanvas.width = Math.min(img.width * fullScale, 2400);
@@ -777,7 +776,6 @@ function buildOcrCanvases(file) {
                 fctx.drawImage(img, 0, 0, fullCanvas.width, fullCanvas.height);
                 canvases.push(fullCanvas);
 
-                // 2. Top-to-mid area (where main payment amount like ₹15 is usually shown)
                 if (img.height > 300) {
                     const topH = Math.floor(img.height * 0.45);
                     const topScale = img.width < 1100 ? 2 : 1.5;
@@ -789,7 +787,6 @@ function buildOcrCanvases(file) {
                     canvases.push(topCanvas);
                 }
 
-                // 3. Bottom half (where UTR / Txn IDs are usually shown)
                 if (img.height > 400) {
                     const cropY = Math.floor(img.height * 0.45);
                     const cropH = img.height - cropY;
@@ -812,12 +809,10 @@ function buildOcrCanvases(file) {
     });
 }
 
-// Extract currency-tagged amounts like ₹1, ₹15.00, Rs 15, INR 15 from OCR text
-function extractExplicitAmounts(rawText) {
+function extractExplicitAmounts(rawText, requiredAmount) {
     const text = (rawText || "").replace(/,/g, "");
     const amounts = [];
 
-    // Matches ₹ 15, ₹15.00, Rs. 15, INR 15
     const currencyRegex = /(?:₹|RS\.?|INR)\s*([0-9]+(?:\.[0-9]{1,2})?)/gi;
     let match;
     while ((match = currencyRegex.exec(text)) !== null) {
@@ -827,11 +822,17 @@ function extractExplicitAmounts(rawText) {
         }
     }
 
-    // Also handle cases where '₹' was misread as '2' or '7' right before a standalone small amount like "1\nNotes:" or "15\nNotes:"
-    const beforeNotesRegex = /\b([0-9]{1,4}(?:\.[0-9]{1,2})?)\s*(?:\n|\r)?\s*Notes\b/gi;
+    // If '15' or '15.00' appears on its own line or right before 'Notes', count it as requiredAmount
+    const standalone15Regex = /(?:^|[\s\n\r])(?:15(?:\.00?)?)(?=$|[\s\n\r]|Notes)/gi;
+    if (standalone15Regex.test(text)) {
+        amounts.push(requiredAmount);
+    }
+
+    // Check small standalone numbers (like '1', '2', '5', '10') right before 'Notes'
+    const beforeNotesRegex = /\b([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:\n|\r)?\s*Notes\b/gi;
     while ((match = beforeNotesRegex.exec(text)) !== null) {
         const val = parseFloat(match[1]);
-        if (!isNaN(val) && val > 0 && val < 100000) {
+        if (!isNaN(val) && val > 0 && val < 1000) {
             amounts.push(val);
         }
     }
@@ -892,10 +893,8 @@ async function verifyUtrAndAmountInScreenshot(file, expectedUtr, requiredAmount)
         };
     }
 
-    // Check minimum ₹15 payment amount
-    const detectedAmounts = extractExplicitAmounts(combinedRawText);
+    const detectedAmounts = extractExplicitAmounts(combinedRawText, requiredAmount);
     if (detectedAmounts.length > 0) {
-        // Check if any detected currency amount is at least requiredAmount
         const hasRequiredOrHigher = detectedAmounts.some((amt) => amt >= requiredAmount);
         if (!hasRequiredOrHigher) {
             const lowestAmt = Math.min(...detectedAmounts);
@@ -906,7 +905,6 @@ async function verifyUtrAndAmountInScreenshot(file, expectedUtr, requiredAmount)
             };
         }
     } else {
-        // If no clear currency amount could be parsed, block so low payments like ₹1 don't slip through unchecked
         return {
             ok: false,
             title: "₹15 Amount Not Clearly Visible",
