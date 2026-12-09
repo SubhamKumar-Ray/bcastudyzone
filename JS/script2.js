@@ -644,7 +644,7 @@ setInterval(function () {
 
 
 // =========================================================================
-// 📷 PER-NOTE ₹15 QR SCANNER + REQUIRED SCREENSHOT + UTR & ₹15 AMOUNT CHECK
+// 📷 PER-NOTE ₹15 QR SCANNER + REQUIRED SCREENSHOT + UTR UNLOCK ENGINE
 // =========================================================================
 
 const BSZ_UPI_CONFIG = {
@@ -717,11 +717,11 @@ function showInPopupAlert(titleText, detailText) {
     const box = document.getElementById("bsz-ocr-alert-box");
     if (!box) return;
     box.innerHTML = `
-        <div style="display:flex; align-items:flex-start; gap:10px;">
-            <span style="font-size:1.3rem; line-height:1.2;">⚠️</span>
+        <div style="display:flex; align-items:flex-start; gap:8px;">
+            <span style="font-size:1.2rem; line-height:1.2;">⚠️</span>
             <div>
-                <div style="font-weight:800; color:#fecaca; font-size:1.12rem; margin-bottom:2px;">${titleText}</div>
-                <div style="color:#fee2e2; font-size:1.05rem; line-height:1.45;">${detailText}</div>
+                <div style="font-weight:800; color:#fecaca; font-size:1.05rem; margin-bottom:2px;">${titleText}</div>
+                <div style="color:#fee2e2; font-size:1rem; line-height:1.4;">${detailText}</div>
             </div>
         </div>
     `;
@@ -790,17 +790,6 @@ function buildOcrCanvases(file) {
                 fctx.drawImage(img, 0, 0, fullCanvas.width, fullCanvas.height);
                 canvases.push(fullCanvas);
 
-                if (img.height > 300) {
-                    const topH = Math.floor(img.height * 0.45);
-                    const topScale = img.width < 1100 ? 2 : 1.5;
-                    const topCanvas = document.createElement("canvas");
-                    topCanvas.width = Math.min(img.width * topScale, 2400);
-                    topCanvas.height = Math.min(topH * topScale, 2000);
-                    const tctx = topCanvas.getContext("2d");
-                    tctx.drawImage(img, 0, 0, img.width, topH, 0, 0, topCanvas.width, topCanvas.height);
-                    canvases.push(topCanvas);
-                }
-
                 if (img.height > 400) {
                     const cropY = Math.floor(img.height * 0.45);
                     const cropH = img.height - cropY;
@@ -823,38 +812,7 @@ function buildOcrCanvases(file) {
     });
 }
 
-function extractExplicitAmounts(rawText, requiredAmount) {
-    const text = (rawText || "").replace(/,/g, "");
-    const amounts = [];
-
-    const has15 = /(?:^|[^0-9A-Za-z])15(?:\.00?)?(?=$|[^0-9A-Za-z])/.test(text);
-    if (has15) {
-        amounts.push(requiredAmount);
-    }
-
-    const currencyRegex = /(?:₹|RS\.?|INR)\s*([0-9]+(?:\.[0-9]{1,2})?)/gi;
-    let match;
-    while ((match = currencyRegex.exec(text)) !== null) {
-        const val = parseFloat(match[1]);
-        if (!isNaN(val) && val > 0 && val < 100000) {
-            amounts.push(val);
-        }
-    }
-
-    if (!has15) {
-        const beforeNotesRegex = /\b([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:\n|\r)?\s*Notes\b/gi;
-        while ((match = beforeNotesRegex.exec(text)) !== null) {
-            const val = parseFloat(match[1]);
-            if (!isNaN(val) && val > 0 && val < 1000) {
-                amounts.push(val);
-            }
-        }
-    }
-
-    return amounts;
-}
-
-async function verifyUtrAndAmountInScreenshot(file, expectedUtr, requiredAmount) {
+async function verifyUtrPresentInScreenshot(file, expectedUtr) {
     const ready = await loadTesseractIfNeeded();
     if (!ready || typeof Tesseract === "undefined" || typeof Tesseract.recognize !== "function") {
         return {
@@ -867,15 +825,12 @@ async function verifyUtrAndAmountInScreenshot(file, expectedUtr, requiredAmount)
     const fuzzyExpected = normalizeFuzzyOcr(expectedUtr);
     const canvases = await buildOcrCanvases(file);
 
-    let combinedRawText = "";
     let combinedStrict = "";
     let combinedFuzzy = "";
-    let utrFound = false;
 
     for (let i = 0; i < canvases.length; i++) {
         const res = await Tesseract.recognize(canvases[i], "eng");
         const txt = (res && res.data && res.data.text) ? res.data.text : "";
-        combinedRawText += "\n" + txt;
         combinedStrict += " " + normalizeStrict(txt);
         combinedFuzzy += " " + normalizeFuzzyOcr(txt);
 
@@ -883,7 +838,7 @@ async function verifyUtrAndAmountInScreenshot(file, expectedUtr, requiredAmount)
             (strictExpected && normalizeStrict(txt).includes(strictExpected)) ||
             (fuzzyExpected && normalizeFuzzyOcr(txt).includes(fuzzyExpected))
         ) {
-            utrFound = true;
+            return { ok: true, manualAuditNeeded: false };
         }
     }
 
@@ -896,37 +851,17 @@ async function verifyUtrAndAmountInScreenshot(file, expectedUtr, requiredAmount)
     }
 
     if (
-        !utrFound &&
-        !(strictExpected && combinedStrict.includes(strictExpected)) &&
-        !(fuzzyExpected && combinedFuzzy.includes(fuzzyExpected))
+        (strictExpected && combinedStrict.includes(strictExpected)) ||
+        (fuzzyExpected && combinedFuzzy.includes(fuzzyExpected))
     ) {
-        return {
-            ok: false,
-            title: "UTR Mismatch Detected",
-            error: `Photo mein UTR "${expectedUtr}" nahi mila. Jo UTR aapne likha hai, wahi screenshot mein dikhna chahiye.`
-        };
+        return { ok: true, manualAuditNeeded: false };
     }
 
-    const detectedAmounts = extractExplicitAmounts(combinedRawText, requiredAmount);
-    if (detectedAmounts.length > 0) {
-        const hasRequiredOrHigher = detectedAmounts.some((amt) => amt >= requiredAmount);
-        if (!hasRequiredOrHigher) {
-            const lowestAmt = Math.min(...detectedAmounts);
-            return {
-                ok: false,
-                title: "Insufficient Payment Amount",
-                error: `Screenshot mein ₹${lowestAmt} ka payment dikh raha hai, jo ₹${requiredAmount} se kam hai. Kam se kam ₹${requiredAmount} ka payment karke screenshot lagayein.`
-            };
-        }
-    } else {
-        return {
-            ok: false,
-            title: "₹15 Amount Not Clearly Visible",
-            error: `Screenshot mein ₹${requiredAmount} ki amount clear nahi dikh rahi. Kripya ₹${requiredAmount} payment ka saaf screenshot upload karein.`
-        };
-    }
-
-    return { ok: true, manualAuditNeeded: false };
+    return {
+        ok: false,
+        title: "UTR Mismatch Detected",
+        error: `Photo mein UTR "${expectedUtr}" nahi mila. Jo UTR aapne likha hai, wahi screenshot mein dikhna chahiye.`
+    };
 }
 
 function fileToBase64(file) {
@@ -956,17 +891,17 @@ async function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, ma
     const storageKey = getPaidNoteStorageKey(notePath);
     const verifyStatusText = manualAuditNeeded
         ? "OCR Fallback (Manual Statement Check Needed)"
-        : "UTR & >=₹15 Verified in Screenshot";
+        : "UTR Matched in Screenshot";
 
     const caption =
-        `💳 *₹15 SINGLE NOTE PAYMENT PROOF SUBMITTED* 💳\n\n` +
+        `💳 *₹15 SINGLE NOTE QR PAYMENT PROOF SUBMITTED* 💳\n\n` +
         `🆔 *UID:* \`${studentUid}\`\n` +
         `👤 *Student:* ${studentName}\n` +
         `🏫 *College:* ${studentCollege}\n` +
         `📚 *Profile Sem:* ${studentSem}\n` +
         `📘 *Note:* ${meta.title} (Sem ${meta.sem})\n` +
         `📄 *File:* \`${notePath}\`\n` +
-        `💰 *Required Amount:* ₹${BSZ_UPI_CONFIG.amount}\n` +
+        `💰 *Amount:* ₹${BSZ_UPI_CONFIG.amount}\n` +
         `📥 *Payee UPI:* \`${BSZ_UPI_CONFIG.upiId}\`\n` +
         `🧾 *UTR / Txn ID:* \`${meta.utr}\` (${verifyStatusText})\n` +
         `🔑 *Unlocked Key:* \`${storageKey}=true\`\n` +
@@ -1000,34 +935,39 @@ function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
     }
 
     Swal.fire({
-        title: `<span style="color:#00f7ff; font-size:1.5rem; font-weight:800;">₹${BSZ_UPI_CONFIG.amount} Scan & Unlock Note</span>`,
+        width: "min(94vw, 520px)",
+        padding: "1rem",
+        title: `<span style="color:#00f7ff; font-size:1.35rem; font-weight:800;">₹${BSZ_UPI_CONFIG.amount} Scan & Unlock Note</span>`,
         html: `
-            <div style="text-align:left; font-size:1.15rem; line-height:1.5; color:#e2e8f0;">
-                <p style="margin:0 0 6px 0;"><b>Selected Note:</b> ${meta.title}</p>
-                <p style="margin:0 0 6px 0;"><b>Minimum Amount:</b> <span style="color:#00ff88; font-weight:800;">₹${BSZ_UPI_CONFIG.amount}</span> (Sirf is note ke liye)</p>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <div style="text-align:left; font-size:1.02rem; line-height:1.45; color:#e2e8f0;">
+                <p style="margin:0 0 4px 0;"><b>Selected Note:</b> ${meta.title}</p>
+                <p style="margin:0 0 6px 0;">
+                    <b>Amount:</b> <span style="color:#00ff88; font-weight:800;">₹${BSZ_UPI_CONFIG.amount}</span>
+                    <span style="color:#cbd5e1; font-size:1.08rem; font-weight:700;">(केवल इसी नोट के लिए)</span>
+                </p>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
                     <span><b>UPI ID:</b> <code style="color:#ffd700;">${BSZ_UPI_CONFIG.upiId}</code></span>
-                    <button type="button" onclick="copyBszUpiId()" style="padding:4px 10px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#00f7ff; font-size:0.95rem; font-weight:700; cursor:pointer;">Copy ID</button>
+                    <button type="button" onclick="copyBszUpiId()" style="padding:3px 9px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#00f7ff; font-size:0.9rem; font-weight:700; cursor:pointer;">Copy ID</button>
                 </div>
-                <div id="bsz-copy-status" style="font-size:0.95rem; color:#00ff88; margin-bottom:8px;"></div>
+                <div id="bsz-copy-status" style="font-size:0.9rem; color:#00ff88; margin-bottom:6px;"></div>
 
-                <div style="text-align:center; margin-bottom:12px;">
-                    <img src="${BSZ_UPI_CONFIG.qrImagePath}" alt="QR Scanner" style="max-width:210px; width:100%; border-radius:12px; border:2px solid #00f7ff; background:#fff; padding:6px;">
-                    <div style="margin-top:6px; font-size:1.05rem; color:#cbd5e1;">
-                        Kisi bhi UPI app se QR scan karke ₹${BSZ_UPI_CONFIG.amount} bhejein. Agar kisi app mein direct transfer decline ho toh QR scan ya dusra UPI app use karein.
+                <div style="text-align:center; margin-bottom:10px;">
+                    <img src="${BSZ_UPI_CONFIG.qrImagePath}" alt="QR Scanner" style="max-width:195px; width:100%; height:auto; display:block; margin:0 auto; border-radius:10px; border:2px solid #00f7ff; background:#fff; padding:4px;">
+                    <div style="margin-top:6px; font-size:1.12rem; font-weight:700; color:#f8fafc; line-height:1.45;">
+                        किसी भी UPI ऐप से QR स्कैन करके ₹${BSZ_UPI_CONFIG.amount} भेजें। यदि किसी ऐप में सीधा ट्रांसफर डिक्लाइन हो, तो QR स्कैन करें या दूसरा UPI ऐप उपयोग करें।
                     </div>
                 </div>
 
-                <label style="display:block; margin-bottom:5px; color:#cbd5e1; font-weight:600;">UTR / UPI Transaction ID (Required):</label>
-                <input type="text" id="bsz-utr-input" autocomplete="off" placeholder="Payment ke baad mila UTR / Ref ID likhein" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.15rem; box-sizing:border-box; margin-bottom:10px;">
+                <label style="display:block; margin-bottom:4px; color:#cbd5e1; font-weight:600;">UTR / Transaction ID (Required):</label>
+                <input type="text" id="bsz-utr-input" autocomplete="off" placeholder="Payment ke baad mila UTR / Ref ID likhein" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.02rem; box-sizing:border-box; margin-bottom:8px;">
 
-                <label style="display:block; margin-bottom:5px; color:#cbd5e1; font-weight:600;">Payment Screenshot (Required):</label>
-                <input type="file" id="bsz-payment-screenshot" accept="image/*" style="width:100%; padding:8px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:1.05rem; box-sizing:border-box;">
+                <label style="display:block; margin-bottom:4px; color:#cbd5e1; font-weight:600;">Payment Screenshot (Required):</label>
+                <input type="file" id="bsz-payment-screenshot" accept="image/*" style="width:100%; padding:6px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:0.98rem; box-sizing:border-box;">
 
-                <div id="bsz-ocr-alert-box" style="display:none; margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(220,38,38,0.18); border:1px solid #f87171;"></div>
+                <div id="bsz-ocr-alert-box" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(220,38,38,0.18); border:1px solid #f87171;"></div>
 
-                <p style="margin:8px 0 0 0; font-size:1.05rem; color:#fbbf24;">
-                    ⚠️ Screenshot mein ₹${BSZ_UPI_CONFIG.amount} (ya usse zyada) ka payment aur wahi UTR/Txn ID saaf dikhna chahiye.
+                <p style="margin:8px 0 0 0; font-size:1.1rem; font-weight:700; color:#fbbf24; line-height:1.45;">
+                    ⚠️ स्क्रीनशॉट में वही UTR या ट्रांज़ैक्शन आईडी स्पष्ट दिखना चाहिए जो आपने ऊपर दर्ज किया है। गलत या नकली प्रमाण देने पर खाता ब्लॉक किया जा सकता है।
                 </p>
             </div>
         `,
@@ -1038,7 +978,7 @@ function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
             if (fileInput) fileInput.addEventListener("change", clearInPopupAlert);
         },
         showCancelButton: true,
-        confirmButtonText: "Verify UTR & ₹15 Unlock",
+        confirmButtonText: "Verify UTR & Unlock Note",
         cancelButtonText: "Cancel",
         confirmButtonColor: "#0284c7",
         cancelButtonColor: "#475569",
@@ -1080,15 +1020,15 @@ function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
 
             Swal.showLoading();
             try {
-                const checkRes = await verifyUtrAndAmountInScreenshot(fileObj, utrVal, BSZ_UPI_CONFIG.amount);
+                const ocrCheck = await verifyUtrPresentInScreenshot(fileObj, utrVal);
                 Swal.hideLoading();
 
-                if (!checkRes.ok) {
-                    showInPopupAlert(checkRes.title || "Verification Failed", checkRes.error);
-                    Swal.showValidationMessage(checkRes.error);
+                if (!ocrCheck.ok) {
+                    showInPopupAlert(ocrCheck.title || "UTR Not Found in Photo", ocrCheck.error);
+                    Swal.showValidationMessage(ocrCheck.error);
                     return false;
                 }
-                return { utr: utrVal, file: fileObj, manualAuditNeeded: Boolean(checkRes.manualAuditNeeded) };
+                return { utr: utrVal, file: fileObj, manualAuditNeeded: Boolean(ocrCheck.manualAuditNeeded) };
             } catch (err) {
                 Swal.hideLoading();
                 const fallbackMsg = "Screenshot scan karne mein problem aayi. Clear receipt image ke saath dobara try karein.";
