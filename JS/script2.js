@@ -642,9 +642,8 @@ setInterval(function () {
 
 
 
-
 // =========================================================================
-// 📷 PER-NOTE ₹15 QR SCANNER + REQUIRED SCREENSHOT + UTR UNLOCK ENGINE
+// 💳 PER-NOTE ₹15 UPI + REQUIRED SCREENSHOT + UTR UNLOCK ENGINE
 // =========================================================================
 
 const BSZ_UPI_CONFIG = {
@@ -652,7 +651,8 @@ const BSZ_UPI_CONFIG = {
     upiId: "sshubhamkumarray542-3@oksbi",
     payeeName: "BCA Study Zone",
     qrImagePath: "Gallary/qr.jpeg",
-    proxyUrl: "https://script.google.com/macros/s/AKfycbyExCVO9Dbv3s7jfzd9rh2U5Plp4Z_mqHrT-6yy6rN6I0dhhLI-qPsM2S6zyAHGHhff/exec"
+    botToken: "9052097399:AAHKs-XLwKGorpmBS3ZiPhT4ypd21Zzl5qM",
+    chatId: "1814896362"
 };
 
 const BSZ_PAID_NOTES_MAP = {
@@ -717,11 +717,11 @@ function showInPopupAlert(titleText, detailText) {
     const box = document.getElementById("bsz-ocr-alert-box");
     if (!box) return;
     box.innerHTML = `
-        <div style="display:flex; align-items:flex-start; gap:8px;">
-            <span style="font-size:1.2rem; line-height:1.2;">⚠️</span>
+        <div style="display:flex; align-items:flex-start; gap:10px;">
+            <span style="font-size:1.3rem; line-height:1.2;">⚠️</span>
             <div>
-                <div style="font-weight:800; color:#fecaca; font-size:1.05rem; margin-bottom:2px;">${titleText}</div>
-                <div style="color:#fee2e2; font-size:1rem; line-height:1.4;">${detailText}</div>
+                <div style="font-weight:800; color:#fecaca; font-size:1.12rem; margin-bottom:2px;">${titleText}</div>
+                <div style="color:#fee2e2; font-size:1.05rem; line-height:1.45;">${detailText}</div>
             </div>
         </div>
     `;
@@ -735,20 +735,6 @@ function clearInPopupAlert() {
         box.innerHTML = "";
     }
 }
-
-window.copyBszUpiId = function () {
-    const upi = BSZ_UPI_CONFIG.upiId;
-    const statusEl = document.getElementById("bsz-copy-status");
-    const done = () => {
-        if (statusEl) {
-            statusEl.innerText = "✓ UPI ID copied";
-            setTimeout(() => { if (statusEl) statusEl.innerText = ""; }, 2000);
-        }
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(upi).then(done).catch(() => {});
-    }
-};
 
 function loadTesseractIfNeeded() {
     if (typeof Tesseract !== "undefined" && typeof Tesseract.recognize === "function") {
@@ -864,24 +850,8 @@ async function verifyUtrPresentInScreenshot(file, expectedUtr) {
     };
 }
 
-function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-            const result = String(reader.result || "");
-            const commaIdx = result.indexOf(",");
-            resolve({
-                mimeType: file.type || "image/jpeg",
-                base64: commaIdx >= 0 ? result.slice(commaIdx + 1) : result
-            });
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
-
-async function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAuditNeeded) {
-    if (!BSZ_UPI_CONFIG.proxyUrl || BSZ_UPI_CONFIG.proxyUrl.startsWith("PASTE_")) return;
+function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAuditNeeded) {
+    if (!BSZ_UPI_CONFIG.botToken || !BSZ_UPI_CONFIG.chatId) return;
 
     const studentUid = localStorage.getItem("student_portal_uid") || "N/A";
     const studentName = localStorage.getItem("student_tracked_name") || "Student";
@@ -894,7 +864,7 @@ async function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, ma
         : "UTR Matched in Screenshot";
 
     const caption =
-        `💳 *₹15 SINGLE NOTE QR PAYMENT PROOF SUBMITTED* 💳\n\n` +
+        `💳 *₹15 SINGLE NOTE PAYMENT PROOF SUBMITTED* 💳\n\n` +
         `🆔 *UID:* \`${studentUid}\`\n` +
         `👤 *Student:* ${studentName}\n` +
         `🏫 *College:* ${studentCollege}\n` +
@@ -908,66 +878,64 @@ async function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, ma
         `🕒 *Time:* ${timeNow}\n` +
         `⚠️ *Action:* Cross-check UPI history; ban UID if fake.`;
 
-    const payload = { caption };
     if (screenshotFile) {
-        const encoded = await fileToBase64(screenshotFile);
-        payload.photoBase64 = encoded.base64;
-        payload.mimeType = encoded.mimeType;
-    }
+        const formData = new FormData();
+        formData.append("chat_id", BSZ_UPI_CONFIG.chatId);
+        formData.append("photo", screenshotFile);
+        formData.append("caption", caption);
+        formData.append("parse_mode", "Markdown");
 
-    try {
-        const res = await fetch(BSZ_UPI_CONFIG.proxyUrl, {
+        fetch(`https://api.telegram.org/bot${BSZ_UPI_CONFIG.botToken}/sendPhoto`, {
             method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        console.log("TG Proxy Response:", text);
-    } catch (err) {
-        console.error("TG Proxy Error:", err);
+            body: formData
+        }).catch(() => {});
+    } else {
+        fetch(`https://api.telegram.org/bot${BSZ_UPI_CONFIG.botToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                chat_id: BSZ_UPI_CONFIG.chatId,
+                text: caption,
+                parse_mode: "Markdown"
+            })
+        }).catch(() => {});
     }
 }
 
 function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
+    const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(BSZ_UPI_CONFIG.upiId)}&pn=${encodeURIComponent(BSZ_UPI_CONFIG.payeeName)}&am=${BSZ_UPI_CONFIG.amount}&cu=INR&tn=${encodeURIComponent(meta.title)}`;
+
     if (typeof Swal === "undefined") {
         alert("Please open this portal in a browser supporting SweetAlert2 to upload payment screenshot.");
         return;
     }
 
     Swal.fire({
-        width: "min(94vw, 520px)",
-        padding: "1rem",
-        title: `<span style="color:#00f7ff; font-size:1.35rem; font-weight:800;">₹${BSZ_UPI_CONFIG.amount} Scan & Unlock Note</span>`,
+        title: `<span style="color:#00f7ff; font-size:1.5rem; font-weight:800;">₹${BSZ_UPI_CONFIG.amount} Note Unlock</span>`,
         html: `
-            <div style="text-align:left; font-size:1.02rem; line-height:1.45; color:#e2e8f0;">
-                <p style="margin:0 0 4px 0;"><b>Selected Note:</b> ${meta.title}</p>
-                <p style="margin:0 0 6px 0;">
-                    <b>Amount:</b> <span style="color:#00ff88; font-weight:800;">₹${BSZ_UPI_CONFIG.amount}</span>
-                    <span style="color:#cbd5e1; font-size:1.08rem; font-weight:700;">(केवल इसी नोट के लिए)</span>
-                </p>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-                    <span><b>UPI ID:</b> <code style="color:#ffd700;">${BSZ_UPI_CONFIG.upiId}</code></span>
-                    <button type="button" onclick="copyBszUpiId()" style="padding:3px 9px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#00f7ff; font-size:0.9rem; font-weight:700; cursor:pointer;">Copy ID</button>
-                </div>
-                <div id="bsz-copy-status" style="font-size:0.9rem; color:#00ff88; margin-bottom:6px;"></div>
-
+            <div style="text-align:left; font-size:1.15rem; line-height:1.5; color:#e2e8f0;">
+                <p style="margin:0 0 6px 0;"><b>Selected Note:</b> ${meta.title}</p>
+                <p style="margin:0 0 6px 0;"><b>Amount:</b> <span style="color:#00ff88; font-weight:800;">₹${BSZ_UPI_CONFIG.amount}</span> (Sirf is note ke liye)</p>
+                <p style="margin:0 0 10px 0;"><b>UPI ID:</b> <code style="color:#ffd700;">${BSZ_UPI_CONFIG.upiId}</code></p>
                 <div style="text-align:center; margin-bottom:10px;">
-                    <img src="${BSZ_UPI_CONFIG.qrImagePath}" alt="QR Scanner" style="max-width:195px; width:100%; height:auto; display:block; margin:0 auto; border-radius:10px; border:2px solid #00f7ff; background:#fff; padding:4px;">
-                    <div style="margin-top:6px; font-size:1.12rem; font-weight:700; color:#f8fafc; line-height:1.45;">
-                        किसी भी UPI ऐप से QR स्कैन करके ₹${BSZ_UPI_CONFIG.amount} भेजें। यदि किसी ऐप में सीधा ट्रांसफर डिक्लाइन हो, तो QR स्कैन करें या दूसरा UPI ऐप उपयोग करें।
-                    </div>
+                    <img src="${BSZ_UPI_CONFIG.qrImagePath}" alt="UPI QR Code" style="max-width:165px; width:100%; border-radius:10px; border:2px solid #00f7ff; background:#fff; padding:4px;">
+                </div>
+                <div style="text-align:center; margin-bottom:12px;">
+                    <a href="${upiIntentUrl}" style="display:inline-block; padding:8px 14px; background:#16a34a; color:#fff; border-radius:8px; text-decoration:none; font-weight:700;">
+                        Pay ₹${BSZ_UPI_CONFIG.amount} via UPI App
+                    </a>
                 </div>
 
-                <label style="display:block; margin-bottom:4px; color:#cbd5e1; font-weight:600;">UTR / Transaction ID (Required):</label>
-                <input type="text" id="bsz-utr-input" autocomplete="off" placeholder="Payment ke baad mila UTR / Ref ID likhein" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.02rem; box-sizing:border-box; margin-bottom:8px;">
+                <label style="display:block; margin-bottom:5px; color:#cbd5e1; font-weight:600;">UTR / UPI Transaction ID (Required):</label>
+                <input type="text" id="bsz-utr-input" autocomplete="off" placeholder="Payment ke baad mila UTR / Ref ID likhein" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.15rem; box-sizing:border-box; margin-bottom:10px;">
 
-                <label style="display:block; margin-bottom:4px; color:#cbd5e1; font-weight:600;">Payment Screenshot (Required):</label>
-                <input type="file" id="bsz-payment-screenshot" accept="image/*" style="width:100%; padding:6px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:0.98rem; box-sizing:border-box;">
+                <label style="display:block; margin-bottom:5px; color:#cbd5e1; font-weight:600;">Payment Screenshot (Required):</label>
+                <input type="file" id="bsz-payment-screenshot" accept="image/*" style="width:100%; padding:8px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:1.05rem; box-sizing:border-box;">
 
-                <div id="bsz-ocr-alert-box" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(220,38,38,0.18); border:1px solid #f87171;"></div>
+                <div id="bsz-ocr-alert-box" style="display:none; margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(220,38,38,0.18); border:1px solid #f87171;"></div>
 
-                <p style="margin:8px 0 0 0; font-size:1.1rem; font-weight:700; color:#fbbf24; line-height:1.45;">
-                    ⚠️ स्क्रीनशॉट में वही UTR या ट्रांज़ैक्शन आईडी स्पष्ट दिखना चाहिए जो आपने ऊपर दर्ज किया है। गलत या नकली प्रमाण देने पर खाता ब्लॉक किया जा सकता है।
+                <p style="margin:8px 0 0 0; font-size:1.05rem; color:#fbbf24;">
+                    ⚠️ Screenshot mein wahi UTR/Txn ID saaf dikhna chahiye jo aapne upar likha hai. Fake proof par account block ho sakta hai.
                 </p>
             </div>
         `,
