@@ -190,7 +190,11 @@ function openPyqPopup(sem) {
                     <a href="${getWaShareLink('Semester 2 PYQ (2024-2027)', 'PYQ/sem2/2024_27.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
                 </div>
                 <div class="swal-link-container">
-					<a class="swal-link-btn swal-res-cs">2025-2028</a>
+					<a href="PYQ/sem2/2025_28.html" target="_blank" class="swal-link-btn swal-pyq-active">2025-2028</a>
+                    <a href="${getWaShareLink('Semester 2 PYQ (2025-2028)', 'PYQ/sem2/2025_28.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+                </div>
+				<div class="swal-link-container">
+					<a class="swal-link-btn swal-res-cs">2026-2029</a>
 				</div>
             `
         };
@@ -232,6 +236,9 @@ function openPyqPopup(sem) {
 					<a href="PYQ/sem3/2024_27.html" target="_blank" class="swal-link-btn swal-pyq-active">2024-2027</a>
                     <a href="${getWaShareLink('Semester 3 PYQ (2024-2027)', 'PYQ/sem3/2024_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
                 </div>
+				<div class="swal-link-container">
+					<a class="swal-link-btn swal-res-cs">2025-2028</a>
+				</div>
             `
         };
     } else if(sem === 4) {
