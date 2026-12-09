@@ -103,20 +103,17 @@ async function handlePaidResourceAccess(targetUrl, cleanTitle) {
     return;
   }
 
-  // Pehle local cache check karein
   if (window.BSZ_UNLOCKED_NOTES_CACHE[itemKey] === true) {
     openUnlockedTargetDirectly(targetUrl, cleanTitle);
     return;
   }
 
-  // Live Firebase check karein
   const unlockedMap = await window.syncStudentUnlockedNotes();
   if (unlockedMap[itemKey] === true) {
     openUnlockedTargetDirectly(targetUrl, cleanTitle);
     return;
   }
 
-  // Locked hai -> Payment Modal samne kholein
   openBszUpiPaymentModal({
     uid: uid,
     itemKey: itemKey,
@@ -126,7 +123,6 @@ async function handlePaidResourceAccess(targetUrl, cleanTitle) {
   });
 }
 
-// Guard openBszResourceReader so paid resources never open directly
 (function guardReaderForPaidItems() {
   const attachGuard = () => {
     if (typeof window.openBszResourceReader === "function" && !window.__bszRawOpenResourceReader) {
@@ -147,7 +143,6 @@ async function handlePaidResourceAccess(targetUrl, cleanTitle) {
   document.addEventListener("DOMContentLoaded", attachGuard);
 })();
 
-// Capture-phase link interceptor
 document.addEventListener("click", function (e) {
   const anchor = e.target.closest("a");
   if (!anchor) return;
@@ -179,20 +174,57 @@ function compressPaymentScreenshot(file) {
     reader.onload = function (ev) {
       const img = new Image();
       img.onload = function () {
-        const maxW = 720;
+        const maxW = 600;
         const scale = img.width > maxW ? (maxW / img.width) : 1;
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.72));
+        resolve(canvas.toDataURL("image/jpeg", 0.62));
       };
       img.onerror = () => resolve(ev.target.result);
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   });
+}
+
+function startPaymentUnlockPolling(item, orderId, statusBox) {
+  if (bszPaymentPollTimer) {
+    clearInterval(bszPaymentPollTimer);
+    bszPaymentPollTimer = null;
+  }
+
+  bszPaymentPollTimer = setInterval(async () => {
+    try {
+      const uRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_USERS_URL}/${item.uid}/unlockedNotes/${item.itemKey}.json`, { cache: "no-store" });
+      const isUnlockedNow = await uRes.json();
+
+      if (isUnlockedNow === true) {
+        clearInterval(bszPaymentPollTimer);
+        bszPaymentPollTimer = null;
+        window.BSZ_UNLOCKED_NOTES_CACHE[item.itemKey] = true;
+        Swal.close();
+        openUnlockedTargetDirectly(item.targetUrl, item.title);
+        return;
+      }
+
+      if (orderId) {
+        const oRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_ORDERS_URL}/${orderId}/status.json`, { cache: "no-store" });
+        const orderStatus = await oRes.json();
+        if (orderStatus === "rejected") {
+          clearInterval(bszPaymentPollTimer);
+          bszPaymentPollTimer = null;
+          if (statusBox) {
+            statusBox.style.borderColor = "#ff3838";
+            statusBox.style.color = "#ff6b6b";
+            statusBox.innerHTML = "❌ <b>Payment Rejected!</b> Galat UTR ya screenshot ke karan payment reject ho gaya hai.";
+          }
+        }
+      }
+    } catch (pollErr) {}
+  }, 3000);
 }
 
 function openBszUpiPaymentModal(item) {
@@ -282,6 +314,8 @@ function openBszUpiPaymentModal(item) {
           submitBtn.innerText = "⏳ Sending to Admin Telegram...";
 
           const screenshotBase64 = await compressPaymentScreenshot(file);
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 20000);
 
           const payload = {
             action: "submit_payment",
@@ -303,8 +337,11 @@ function openBszUpiPaymentModal(item) {
             const res = await fetch(BSZ_PAYMENT_CONFIG.APPS_SCRIPT_URL, {
               method: "POST",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify(payload)
+              body: JSON.stringify(payload),
+              signal: controller.signal
             });
+            clearTimeout(timeoutId);
+
             const result = await res.json();
 
             if (!result.ok) {
@@ -327,39 +364,16 @@ function openBszUpiPaymentModal(item) {
               `⏳ <b>Payment Submitted! Waiting for Admin Approval...</b><br>` +
               `<span style="color:#cbd5e1; font-size:1.05rem;">Jaise hi Admin Telegram se Approve karenge, aapka PDF apne aap khul jayega. Is window ko band na karein.</span>`;
 
-            const orderId = result.orderId;
-            bszPaymentPollTimer = setInterval(async () => {
-              try {
-                const uRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_USERS_URL}/${item.uid}/unlockedNotes/${item.itemKey}.json`, { cache: "no-store" });
-                const isUnlockedNow = await uRes.json();
-
-                if (isUnlockedNow === true) {
-                  clearInterval(bszPaymentPollTimer);
-                  bszPaymentPollTimer = null;
-                  window.BSZ_UNLOCKED_NOTES_CACHE[item.itemKey] = true;
-                  Swal.close();
-                  openUnlockedTargetDirectly(item.targetUrl, item.title);
-                  return;
-                }
-
-                if (orderId) {
-                  const oRes = await fetch(`${BSZ_PAYMENT_CONFIG.FIREBASE_ORDERS_URL}/${orderId}/status.json`, { cache: "no-store" });
-                  const orderStatus = await oRes.json();
-                  if (orderStatus === "rejected") {
-                    clearInterval(bszPaymentPollTimer);
-                    bszPaymentPollTimer = null;
-                    statusBox.style.borderColor = "#ff3838";
-                    statusBox.style.color = "#ff6b6b";
-                    statusBox.innerHTML = "❌ <b>Payment Rejected!</b> Galat UTR ya screenshot ke karan payment reject ho gaya hai.";
-                  }
-                }
-              } catch (pollErr) {}
-            }, 3000);
+            startPaymentUnlockPolling(item, result.orderId, statusBox);
 
           } catch (netErr) {
+            clearTimeout(timeoutId);
             submitBtn.disabled = false;
             submitBtn.innerText = "Submit Payment & Auto-Unlock 🚀";
-            alert("⚠️ Network error! Kripya internet check karke dobara submit karein.");
+            const reasonText = (netErr && netErr.name === "AbortError")
+              ? "Server response me der ho rahi hai (timeout). Kripya 5 second baad dobara try karein."
+              : "Webhook/Server se response nahi mila. Kripya Apps Script deployment aur webhook check karein.";
+            alert("⚠️ " + reasonText);
           }
         });
       }
