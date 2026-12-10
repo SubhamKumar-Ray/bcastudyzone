@@ -805,6 +805,8 @@ document.addEventListener("DOMContentLoaded", () => {
 							</div>
 							<a href="https://www.vbuuniv.in/login" target="_blank" class="notice-link">Apply Now</a>
 						</li>
+						
+						
 
 						<!-- Notice 11 -->
 						<li class="important new" data-popup="yes" data-date="2026-08-10">
@@ -2234,13 +2236,13 @@ document.querySelectorAll("#noticeList li").forEach(item => {
         let diffDays = diffTime / (1000 * 60 * 60 * 24);
 
         // ===== 1 Day ke baad NEW tag remove =====
-        if (diffDays >= 1) {
+        if (diffDays >= 2) {
             item.classList.remove("important");
             item.classList.remove("new");
         }
 
         // ===== 7 Day ke baad notice hide =====
-        if (diffDays >= 7) {
+        if (diffDays >= 2) {
             //item.style.display = "none";
 			//item.style.opacity = "0.5";
 			//item.classList.add("expired");
