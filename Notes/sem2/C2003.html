@@ -372,6 +372,11 @@ function showPDF(){
             margin:0;
             padding:0;
             box-sizing:border-box;
+            -webkit-user-select:none;
+            -moz-user-select:none;
+            -ms-user-select:none;
+            user-select:none;
+            -webkit-touch-callout:none;
         }
 
         body{
@@ -436,17 +441,31 @@ function showPDF(){
         }
 
         .pdf-box{
+            position:relative;
             margin-top:20px;
             border-radius:15px;
             overflow:hidden;
             border:3px solid #f1f1f1;
             box-shadow:0 8px 20px rgba(0,0,0,.15);
+            background:#f8f9fa;
         }
 
-        embed{
+        .pdf-box iframe{
             width:100%;
-            height:650px;
+            height:700px;
             border:none;
+            display:block;
+        }
+
+        .view-only-note{
+            margin-top:12px;
+            text-align:center;
+            font-size:13px;
+            color:#555;
+            background:#fff8e1;
+            border:1px solid #ffe082;
+            padding:8px 14px;
+            border-radius:10px;
         }
 
         .btn-group{
@@ -468,10 +487,6 @@ function showPDF(){
         .btn:hover{
             transform:translateY(-4px);
             box-shadow:0 8px 20px rgba(0,0,0,.2);
-        }
-
-        .download{
-            background:#28a745;
         }
 
         .preview{
@@ -514,61 +529,61 @@ function showPDF(){
         .footer1 a:hover{
             text-decoration:underline;
         }
-		/* Related Notes Section */
 
-.related-title{
-    text-align:center;
-    margin:40px 0 20px;
-    color:#222;
-    font-size:28px;
-    font-weight:600;
-}
+        /* Related Notes Section */
+        .related-title{
+            text-align:center;
+            margin:40px 0 20px;
+            color:#222;
+            font-size:28px;
+            font-weight:600;
+        }
 
-.related-notes{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:15px;
-    margin-top:20px;
-}
+        .related-notes{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:15px;
+            margin-top:20px;
+        }
 
-.note-card{
-    background:#fff;
-    border-radius:15px;
-    padding:20px;
-    text-align:center;
-    text-decoration:none;
-    color:#333;
-    font-weight:600;
-    box-shadow:0 5px 15px rgba(0,0,0,0.1);
-    transition:all .3s ease;
-    border:2px solid transparent;
-}
+        .note-card{
+            background:#fff;
+            border-radius:15px;
+            padding:20px;
+            text-align:center;
+            text-decoration:none;
+            color:#333;
+            font-weight:600;
+            box-shadow:0 5px 15px rgba(0,0,0,0.1);
+            transition:all .3s ease;
+            border:2px solid transparent;
+        }
 
-.note-card i{
-    display:block;
-    font-size:30px;
-    margin-bottom:10px;
-    color:#4facfe;
-}
+        .note-card i{
+            display:block;
+            font-size:30px;
+            margin-bottom:10px;
+            color:#4facfe;
+        }
 
-.note-card:hover{
-    transform:translateY(-5px);
-    border-color:#4facfe;
-    box-shadow:0 10px 25px rgba(0,0,0,0.15);
-}
+        .note-card:hover{
+            transform:translateY(-5px);
+            border-color:#4facfe;
+            box-shadow:0 10px 25px rgba(0,0,0,0.15);
+        }
 
-.note-card span{
-    display:block;
-    font-size:15px;
-}
+        .note-card span{
+            display:block;
+            font-size:15px;
+        }
+
         @media(max-width:768px){
-
             .container{
                 margin:15px;
                 padding:15px;
             }
 
-            embed{
+            .pdf-box iframe{
                 height:450px;
             }
 
@@ -582,86 +597,65 @@ function showPDF(){
                 flex-direction:column;
             }
         }
-		
-		.floating-download{
-    position:fixed;
-    bottom:20px;
-    right:20px;
-    width:60px;
-    height:60px;
-    background:#28a745;
-    color:#fff;
-    border-radius:50%;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    text-decoration:none;
-    font-size:24px;
-    box-shadow:0 5px 20px rgba(0,0,0,.3);
-    z-index:999;
-}
 
-.floating-download:hover{
-    transform:scale(1.1);
-}
+        .subject-code{
+            text-align:center;
+            margin-top:10px;
+            color:#666;
+            font-weight:600;
+        }
 
-		.subject-code{
-    text-align:center;
-    margin-top:10px;
-    color:#666;
-    font-weight:600;
-}
-.whatsapp-float{
-    position:fixed;
-    width:60px;
-    height:60px;
-    bottom:20px;
-    left:20px;
-    background:#25D366;
-    color:#fff;
-    border-radius:50%;
-    text-align:center;
-    font-size:30px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    text-decoration:none;
-    box-shadow:0 5px 15px rgba(0,0,0,.3);
-    z-index:999;
-    transition:.3s;
-}
+        .whatsapp-float{
+            position:fixed;
+            width:60px;
+            height:60px;
+            bottom:20px;
+            left:20px;
+            background:#25D366;
+            color:#fff;
+            border-radius:50%;
+            text-align:center;
+            font-size:30px;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            text-decoration:none;
+            box-shadow:0 5px 15px rgba(0,0,0,.3);
+            z-index:999;
+            transition:.3s;
+        }
 
-.whatsapp-float:hover{
-    transform:scale(1.1);
-}
+        .whatsapp-float:hover{
+            transform:scale(1.1);
+        }
 
-.message-float{
-    position:fixed;
-    width:60px;
-    height:60px;
-    bottom:20px;      /* same level */
-    left:90px;        /* WhatsApp ke bagal me */
-    background:#007bff;
-    color:#fff;
-    border-radius:50%;
-    text-align:center;
-    font-size:30px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    text-decoration:none;
-    box-shadow:0 5px 15px rgba(0,0,0,.3);
-    z-index:999;
-    transition:.3s;
-}
+        #bszGuardToast{
+            position:fixed;
+            top:20px;
+            left:50%;
+            transform:translateX(-50%);
+            background:#1e293b;
+            color:#fff;
+            padding:10px 18px;
+            border-radius:10px;
+            font-size:14px;
+            font-weight:500;
+            box-shadow:0 8px 25px rgba(0,0,0,.3);
+            z-index:9999;
+            display:none;
+        }
 
-.message-float:hover{
-    transform:scale(1.1);
-}
+        @media print{
+            body{
+                display:none !important;
+            }
+        }
     </style>
 </head>
 
 <body>
+
+    <div id="bszGuardToast"></div>
 
     <div class="container">
 
@@ -670,11 +664,11 @@ function showPDF(){
         </div>
 
         <h1>📘 Database Management System (DBMS) Handwritten Notes</h1>
-		<div class="subject-code">
-			Subject Code: C2003
-		</div>
+        <div class="subject-code">
+            Subject Code: C2003
+        </div>
         <p class="subtitle">
-            Access and download high-quality handwritten notes for better understanding
+            Read-only study view for BCA Semester 2 students
         </p>
 
         <!-- Info Section -->
@@ -682,14 +676,13 @@ function showPDF(){
 
             <div class="info-box">
                 <i class="fas fa-file-pdf"></i>
-                PDF Notes
+                PDF Notes (View Only)
             </div>
 
             <div class="info-box">
                 <i class="fas fa-book"></i>
                 Semester - 2
             </div>
-
 
             <div class="info-box">
                 <i class="fas fa-graduation-cap"></i>
@@ -699,69 +692,52 @@ function showPDF(){
         </div>
 
         <!-- PDF Viewer -->
-        <!--<div class="pdf-box" id="pdf-viewer">
-            <embed src="BCA-SEM-2-DBMS-AND-SQL-FULL-NOTES.pdf">
-        </div>-->
-		<iframe src="BCA-SEM-2-DBMS-AND-SQL-FULL-NOTES.pdf" width="100%" height="700px"> </iframe>
+        <div class="pdf-box" id="pdf-viewer">
+            <iframe src="BCA-SEM-2-DBMS-AND-SQL-FULL-NOTES.pdf#toolbar=0&navpanes=0" title="Database Management System (DBMS) Notes"></iframe>
+        </div>
 
+        <div class="view-only-note">
+            Note: Download options are disabled on this page. Browser-level saving/screenshots cannot be fully blocked by a webpage.
+        </div>
 
         <!-- Buttons -->
         <div class="btn-group">
 
-    <a href="BCA-SEM-2-DBMS-AND-SQL-FULL-NOTES.pdf"
-       download
-       class="btn download">
-        <i class="fas fa-download"></i>
-        Download PDF
-    </a>
+            <a href="#pdf-viewer" class="btn preview">
+                <i class="fas fa-book-open"></i>
+                Read Notes
+            </a>
 
-    <a href="#pdf-viewer"
-       class="btn preview">
-        <i class="fas fa-book-open"></i>
-        Read Notes
-    </a>
+            <a href="https://subhamkumar-ray.github.io/bcastudyzone/" class="btn home">
+                <i class="fas fa-home"></i>
+                Back To Home
+            </a>
 
-    <a href="https://subhamkumar-ray.github.io/bcastudyzone/"
-       class="btn home">
-        <i class="fas fa-home"></i>
-        Back To Home
-    </a>
+        </div>
 
-</div>
+        <!-- Other Semester 2 Notes -->
+        <h2 class="related-title">📚 Semester 2 Notes Click Now 👇</h2>
 
-<!-- Other Semester 1 Notes -->
+        <div class="related-notes">
 
-<h2 class="related-title">📚 Semester 2 Notes Click Now 👇</h2>
+            <a href="F2001.html" class="note-card">
+                <i class="fas fa-book"></i>
+                <span>Basic Mathematics-II</span>
+            </a>
 
-<div class="related-notes">
+            <a href="F2002.html" class="note-card">
+                <i class="fas fa-book"></i>
+                <span>Environmental Science</span>
+            </a>
 
-   <!-- <a href="#" class="note-card">
-        <i class="fas fa-book"></i>
-        <span>Subject 1</span>
-    </a>-->
-	<a href="F2001.html" class="note-card">
-        <i class="fas fa-book"></i>
-        <span>Basic Mathematics-II</span>
-    </a>
+            <a href="C2005.html" class="note-card">
+                <i class="fas fa-book"></i>
+                <span>Logic Design</span>
+            </a>
 
-    <a href="F2002.html" class="note-card">
-        <i class="fas fa-book"></i>
-        <span>Environmental Science</span>
-    </a>
+        </div>
 
-   <!-- <a href="C2004.html" class="note-card">
-        <i class="fas fa-book"></i>
-        <span>Object Oriented Programming using C++</span>
-    </a>-->
-
-    <a href="C2005.html" class="note-card">
-        <i class="fas fa-book"></i>
-        <span>Logic Design</span>
-    </a>
-
-</div>
-
-</div>
+    </div>
 
     <section class="footer1">
 
@@ -788,19 +764,53 @@ function showPDF(){
         </div>
 
     </section>
-	<a href="BCA-SEM-2-DBMS-AND-SQL-FULL-NOTES.pdf"
-   download
-   class="floating-download">
-    <i class="fas fa-download"></i>
-</a>
-<a href="https://wa.me/+917061637118"
-   class="whatsapp-float"
-   target="_blank">
-    <i class="fab fa-whatsapp"></i>
-</a>
-<!--<a href="#about-contact"
-   class="message-float">
-    <i class="fas fa-comment-dots"></i>
-</a>-->
+
+    <a href="https://wa.me/+917061637118" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        (function () {
+            const toastEl = document.getElementById("bszGuardToast");
+            let toastTimer = null;
+
+            function showGuardMessage(msg) {
+                if (!toastEl) return;
+                toastEl.textContent = msg;
+                toastEl.style.display = "block";
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.style.display = "none";
+                }, 2500);
+            }
+
+            document.addEventListener("contextmenu", function (e) {
+                e.preventDefault();
+                showGuardMessage("Right-click is disabled on this notes page.");
+            });
+
+            document.addEventListener("dragstart", function (e) {
+                e.preventDefault();
+            });
+
+            document.addEventListener("keydown", function (e) {
+                const key = (e.key || "").toLowerCase();
+                const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+                if (key === "printscreen") {
+                    showGuardMessage("Screenshots are discouraged for study notes.");
+                }
+
+                if (ctrlOrMeta && ["s", "p", "u"].includes(key)) {
+                    e.preventDefault();
+                    showGuardMessage("Save and print shortcuts are disabled here.");
+                }
+
+                if (ctrlOrMeta && e.shiftKey && ["i", "j", "c"].includes(key)) {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
