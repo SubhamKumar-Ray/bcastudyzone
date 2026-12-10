@@ -656,6 +656,7 @@ const BSZ_UPI_CONFIG = {
 };
 
 const BSZ_PAID_NOTES_MAP = {
+	"Notes/sem1/F1001.html": { sem: 1, title: "Business Communication (F1001)" },
     "Notes/sem1/C1005.html": { sem: 1, title: "Programming in C (C1005)" },
     "Notes/sem2/C2003.html": { sem: 2, title: "Database Management System (C2003)" },
     "Notes/sem2/C2004.html": { sem: 2, title: "OOP Using C++ (C2004)" },
