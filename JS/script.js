@@ -2035,10 +2035,13 @@ document.addEventListener("click", function(e) {
 
 
 // =========================================================================
-// 📊 SMART FEATURE 2: 24-HOUR AUTOMATED DAILY REPORT ENGINE (12:00 AM SYNC)
+// 📊 SMART FEATURE 2: 24-HOUR AUTOMATED DAILY REPORT ENGINE (1 REPORT / DAY)
 // =========================================================================
 
 const FIREBASE_ANALYTICS_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/dailyAnalytics";
+const FIREBASE_REPORTS_SENT_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/dailyReportsSent";
+
+let isDailyReportSending = false;
 
 // Date formatted as YYYY-MM-DD
 function getFormattedDateKey(d) {
@@ -2050,7 +2053,7 @@ function getFormattedDateKey(d) {
 function trackDailyAnalyticsEvent(eventType, itemName) {
     const todayKey = getFormattedDateKey();
     const cleanItemKey = itemName ? itemName.replace(/[\.\#\$\[\]\/]/g, "_") : "general";
-    
+
     fetch(`${FIREBASE_ANALYTICS_URL}/${todayKey}/${eventType}/${cleanItemKey}.json`)
         .then(res => res.json())
         .then(currentCount => {
@@ -2064,82 +2067,123 @@ function trackDailyAnalyticsEvent(eventType, itemName) {
         .catch(() => {});
 }
 
-// 🕛 Auto-generate 24-Hour Report (Triggers at 12:00 AM Midnight)
-function processMidnightDailyAnalyticsReport() {
+// 🕛 Auto-generate 24-Hour Report (Strictly 1 Time Per Day via Firebase Lock)
+async function processMidnightDailyAnalyticsReport() {
+    if (isDailyReportSending) return;
+
     const now = new Date();
-    const todayKey = getFormattedDateKey(now);
 
     // Kal ka date key (Yesterday)
     const yesterday = new Date(now);
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayKey = getFormattedDateKey(yesterday);
 
-    // Check agar kal ka report ja chuka hai ya nahi
-    const lastSentReportDate = localStorage.getItem("bca_last_sent_report_date");
+    // 1. Local browser fast check
+    if (localStorage.getItem("bca_last_sent_report_date") === yesterdayKey) {
+        return;
+    }
 
-    if (lastSentReportDate !== yesterdayKey) {
-        // Firebase se yesterday ka data fetch karein
-        fetch(`${FIREBASE_ANALYTICS_URL}/${yesterdayKey}.json`)
-            .then(res => res.json())
-            .then(data => {
-                if (!data) {
-                    // Agar kal koi activity nahi thi
-                    localStorage.setItem("bca_last_sent_report_date", yesterdayKey);
-                    return;
+    isDailyReportSending = true;
+
+    try {
+        // 2. Firebase central check: Agar kisi bhi device se report pehle ja chuki hai toh ruk jaye
+        const lockRes = await fetch(`${FIREBASE_REPORTS_SENT_URL}/${yesterdayKey}.json`, {
+            cache: "no-store"
+        });
+        const lockData = await lockRes.json();
+
+        if (lockData && lockData.sent === true) {
+            localStorage.setItem("bca_last_sent_report_date", yesterdayKey);
+            return;
+        }
+
+        // 3. Firebase se yesterday ka data fetch karein
+        const dataRes = await fetch(`${FIREBASE_ANALYTICS_URL}/${yesterdayKey}.json`, {
+            cache: "no-store"
+        });
+        const data = await dataRes.json();
+
+        if (!data) {
+            // Agar kal koi activity nahi thi toh lock save karein taaki baar-baar check na ho
+            await fetch(`${FIREBASE_REPORTS_SENT_URL}/${yesterdayKey}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    sent: true,
+                    noActivity: true,
+                    checkedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+                })
+            });
+            localStorage.setItem("bca_last_sent_report_date", yesterdayKey);
+            return;
+        }
+
+        let totalNotesViews = 0;
+        let topNoteName = "None";
+        let topNoteCount = 0;
+
+        if (data.notes_views) {
+            for (let note in data.notes_views) {
+                const count = data.notes_views[note];
+                totalNotesViews += count;
+                if (count > topNoteCount) {
+                    topNoteCount = count;
+                    topNoteName = note;
                 }
+            }
+        }
 
-                let totalNotesViews = 0;
-                let topNoteName = "None";
-                let topNoteCount = 0;
+        let totalPyqViews = 0;
+        if (data.pyq_views) {
+            for (let pyq in data.pyq_views) {
+                totalPyqViews += data.pyq_views[pyq];
+            }
+        }
 
-                if (data.notes_views) {
-                    for (let note in data.notes_views) {
-                        const count = data.notes_views[note];
-                        totalNotesViews += count;
-                        if (count > topNoteCount) {
-                            topNoteCount = count;
-                            topNoteName = note;
-                        }
-                    }
-                }
+        const dailySummaryTelegramText =
+            `📊 *BCA STUDY ZONE - 24 HOURS DAILY REPORT* 📊\n\n` +
+            `📅 *Report Date:* ${yesterdayKey}\n` +
+            `⏱️ *Time Window:* Full 24 Hours (12:00 AM to 11:59 PM)\n\n` +
+            `📘 *Total Notes Opened:* ${totalNotesViews}\n` +
+            `🔥 *Most Read Note:* ${topNoteName} (${topNoteCount} views)\n` +
+            `📄 *Total PYQs Accessed:* ${totalPyqViews}\n\n` +
+            `✅ *System Status:* All Cloud Database Matrix Synced Successfully.`;
 
-                let totalPyqViews = 0;
-                if (data.pyq_views) {
-                    for (let pyq in data.pyq_views) {
-                        totalPyqViews += data.pyq_views[pyq];
-                    }
-                }
-
-                const dailySummaryTelegramText = 
-                    `📊 *BCA STUDY ZONE - 24 HOURS DAILY REPORT* 📊\n\n` +
-                    `📅 *Report Date:* ${yesterdayKey}\n` +
-                    `⏱️ *Time Window:* Full 24 Hours (12:00 AM to 11:59 PM)\n\n` +
-                    `📘 *Total Notes Opened:* ${totalNotesViews}\n` +
-                    `🔥 *Most Read Note:* ${topNoteName} (${topNoteCount} views)\n` +
-                    `📄 *Total PYQs Accessed:* ${totalPyqViews}\n\n` +
-                    `✅ *System Status:* All Cloud Database Matrix Synced Successfully.`;
-
-                fetch(`https://api.telegram.org/bot${TELEGRAM_ALERT_TOKEN}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        chat_id: TELEGRAM_ALERT_CHAT_ID,
-                        text: dailySummaryTelegramText,
-                        parse_mode: 'Markdown'
-                    })
-                }).then(() => {
-                    // Lock taaki kal ka report dubara send na ho
-                    localStorage.setItem("bca_last_sent_report_date", yesterdayKey);
-                });
+        // 4. Telegram par report bhejein
+        const tgRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_ALERT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: TELEGRAM_ALERT_CHAT_ID,
+                text: dailySummaryTelegramText,
+                parse_mode: 'Markdown'
             })
-            .catch(() => {});
+        });
+
+        // 5. Lock taaki kal ki report dubara send na ho
+        if (tgRes.ok) {
+            await fetch(`${FIREBASE_REPORTS_SENT_URL}/${yesterdayKey}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    sent: true,
+                    sentAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+                    notesOpened: totalNotesViews,
+                    pyqsAccessed: totalPyqViews
+                })
+            });
+            localStorage.setItem("bca_last_sent_report_date", yesterdayKey);
+        }
+    } catch (err) {
+        console.log("Daily report error:", err);
+    } finally {
+        isDailyReportSending = false;
     }
 }
 
-// Har 1 minute me auto-check karega (Jaise hi 12:00 AM honge, report send ho jayegi)
+// Har 1 minute me auto-check karega (Firebase lock ke kaaran din me 1 hi baar report jayegi)
 setInterval(processMidnightDailyAnalyticsReport, 60000);
 document.addEventListener("DOMContentLoaded", processMidnightDailyAnalyticsReport);
-
 
 
 
