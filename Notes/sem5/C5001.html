@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!--<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,8 +6,488 @@
     <title>C5001 - Internet Concept and Web Design</title>
 <!--     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9801877867978314"
      crossorigin="anonymous"></script> -->
-</head>
+<!--</head>
 <body>
-    <embed src="https://drive.google.com/file/d/1oa-6lvSchFrJs4i3lBwyjo1psoiXKLtO/preview" width="100%" height="700">
+   <!-- <embed src="https://drive.google.com/file/d/18TeigHLVKO3nHPo0hNs5oXvZpuRTiw0F/preview" width="100%" height="700">-->
+   	<!--	<embed src="https://drive.google.com/file/d/1oa-6lvSchFrJs4i3lBwyjo1psoiXKLtO/preview"  width="100%" height="700">
+</body>
+</html>-->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C5001 - Internet Concept and Web Design</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            -webkit-user-select:none;
+            -moz-user-select:none;
+            -ms-user-select:none;
+            user-select:none;
+            -webkit-touch-callout:none;
+        }
+
+        body{
+            font-family:'Poppins',sans-serif;
+            background:linear-gradient(135deg,#4facfe,#00f2fe);
+            min-height:100vh;
+        }
+
+        .container{
+            max-width:1000px;
+            margin:30px auto;
+            background:#fff;
+            border-radius:20px;
+            padding:25px;
+            box-shadow:0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .badge{
+            background:#ff9800;
+            color:#fff;
+            width:max-content;
+            margin:auto;
+            padding:8px 18px;
+            border-radius:30px;
+            font-size:14px;
+            font-weight:600;
+        }
+
+        h1{
+            text-align:center;
+            margin-top:15px;
+            color:#222;
+        }
+
+        .subject-code{
+            text-align:center;
+            margin-top:10px;
+            color:#666;
+            font-weight:600;
+        }
+
+        .subtitle{
+            text-align:center;
+            color:#666;
+            margin-top:10px;
+            margin-bottom:20px;
+        }
+
+        .note-info{
+            display:flex;
+            justify-content:center;
+            gap:15px;
+            flex-wrap:wrap;
+            margin:20px 0;
+        }
+
+        .info-box{
+            background:#f8f9fa;
+            padding:12px 18px;
+            border-radius:12px;
+            box-shadow:0 3px 10px rgba(0,0,0,.1);
+            font-size:14px;
+            font-weight:500;
+        }
+
+        .info-box i{
+            color:#ff5722;
+            margin-right:8px;
+        }
+
+        .pdf-box{
+            position:relative;
+            margin-top:20px;
+            border-radius:15px;
+            overflow:hidden;
+            border:3px solid #f1f1f1;
+            box-shadow:0 8px 20px rgba(0,0,0,.15);
+            background:#f8f9fa;
+        }
+
+        .pdf-box iframe{
+            width:100%;
+            height:700px;
+            border:none;
+            display:block;
+        }
+
+        /* Covers Google Drive Preview top-right pop-out icon */
+        .drive-popout-shield{
+            position:absolute;
+            top:0;
+            right:0;
+            width:72px;
+            height:58px;
+            background:transparent;
+            z-index:20;
+            cursor:not-allowed;
+        }
+
+        .view-only-note{
+            margin-top:12px;
+            text-align:center;
+            font-size:13px;
+            color:#555;
+            background:#fff8e1;
+            border:1px solid #ffe082;
+            padding:8px 14px;
+            border-radius:10px;
+        }
+
+        .btn-group{
+            text-align:center;
+            margin-top:25px;
+        }
+
+        .btn{
+            display:inline-block;
+            padding:12px 25px;
+            margin:10px;
+            border-radius:50px;
+            text-decoration:none;
+            color:#fff;
+            font-weight:600;
+            transition:all .3s ease;
+        }
+
+        .btn:hover{
+            transform:translateY(-4px);
+            box-shadow:0 8px 20px rgba(0,0,0,.2);
+        }
+
+        .preview{
+            background:#6f42c1;
+        }
+
+        .home{
+            background:#ff5722;
+        }
+
+        .related-title{
+            text-align:center;
+            margin:40px 0 20px;
+            color:#222;
+            font-size:28px;
+            font-weight:600;
+        }
+
+        .related-notes{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:15px;
+            margin-top:20px;
+        }
+
+        .note-card{
+            background:#fff;
+            border-radius:15px;
+            padding:20px;
+            text-align:center;
+            text-decoration:none;
+            color:#333;
+            font-weight:600;
+            box-shadow:0 5px 15px rgba(0,0,0,0.1);
+            transition:all .3s ease;
+            border:2px solid transparent;
+        }
+
+        .note-card i{
+            display:block;
+            font-size:30px;
+            margin-bottom:10px;
+            color:#4facfe;
+        }
+
+        .note-card:hover{
+            transform:translateY(-5px);
+            border-color:#4facfe;
+            box-shadow:0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .note-card span{
+            display:block;
+            font-size:15px;
+        }
+
+        .footer1{
+            background:#f5f5f5;
+            text-align:center;
+            padding:25px 10px;
+            margin-top:40px;
+            border-top:1px solid #ddd;
+        }
+
+        .footer1 .credit{
+            color:#444;
+            line-height:1.8;
+        }
+
+        .footer1 p{
+            font-size:13px;
+            color:#777;
+        }
+
+        .footer1 span{
+            color:red;
+            font-weight:600;
+        }
+
+        .footer1 a{
+            color:red;
+            text-decoration:none;
+            font-weight:500;
+        }
+
+        .footer1 a:hover{
+            text-decoration:underline;
+        }
+
+        .whatsapp-float{
+            position:fixed;
+            width:60px;
+            height:60px;
+            bottom:20px;
+            left:20px;
+            background:#25D366;
+            color:#fff;
+            border-radius:50%;
+            text-align:center;
+            font-size:30px;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            text-decoration:none;
+            box-shadow:0 5px 15px rgba(0,0,0,.3);
+            z-index:999;
+            transition:.3s;
+        }
+
+        .whatsapp-float:hover{
+            transform:scale(1.1);
+        }
+
+        #bszGuardToast{
+            position:fixed;
+            top:20px;
+            left:50%;
+            transform:translateX(-50%);
+            background:#1e293b;
+            color:#fff;
+            padding:10px 18px;
+            border-radius:10px;
+            font-size:14px;
+            font-weight:500;
+            box-shadow:0 8px 25px rgba(0,0,0,.3);
+            z-index:9999;
+            display:none;
+        }
+
+        @media(max-width:768px){
+            .container{
+                margin:15px;
+                padding:15px;
+            }
+
+            .pdf-box iframe{
+                height:480px;
+            }
+
+            .btn{
+                display:block;
+                width:90%;
+                margin:10px auto;
+            }
+
+            .note-info{
+                flex-direction:column;
+            }
+        }
+
+        @media print{
+            body{
+                display:none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="bszGuardToast"></div>
+
+    <div class="container">
+
+        <div class="badge">
+            ⭐ Premium Handwritten Notes
+        </div>
+
+        <h1>📘 Internet Concept &amp; Web Design Handwritten Notes</h1>
+        <div class="subject-code">
+            Subject Code: C5001
+        </div>
+        <p class="subtitle">
+            Read-only study view for BCA Semester 5 students
+        </p>
+
+        <!-- Info Section -->
+        <div class="note-info">
+
+            <div class="info-box">
+                <i class="fas fa-file-pdf"></i>
+                PDF Notes (View Only)
+            </div>
+
+            <div class="info-box">
+                <i class="fas fa-book"></i>
+                Semester - 5
+            </div>
+
+            <div class="info-box">
+                <i class="fas fa-graduation-cap"></i>
+                BCA
+            </div>
+
+        </div>
+
+        <!-- PDF Viewer -->
+        <div class="pdf-box" id="pdf-viewer">
+            <div class="drive-popout-shield" title="View Only Mode"></div>
+            <iframe src="https://drive.google.com/file/d/1oa-6lvSchFrJs4i3lBwyjo1psoiXKLtO/preview" allow="autoplay" title="Internet Concept and Web Design Notes"></iframe>
+        </div>
+
+        <div class="view-only-note">
+            Note: Download options are disabled on this page. Browser-level saving/screenshots cannot be fully blocked by a webpage.
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-group">
+
+            <a href="#pdf-viewer" class="btn preview">
+                <i class="fas fa-book-open"></i>
+                Read Notes
+            </a>
+
+            <a href="https://subhamkumar-ray.github.io/bcastudyzone/" class="btn home">
+                <i class="fas fa-home"></i>
+                Back To Home
+            </a>
+
+        </div>
+
+        <!-- Other Semester 5 Notes -->
+        <h2 class="related-title">📚 Semester 5 Notes Click Now 👇</h2>
+
+        <div class="related-notes">
+
+            <a href="C5002.html" class="note-card">
+                <i class="fas fa-book"></i>
+                <span>Design &amp; Analysis of Algorithms</span>
+            </a>
+
+            <a href="C5003.html" class="note-card">
+                <i class="fas fa-book"></i>
+                <span>Linux Programming</span>
+            </a>
+
+            <a href="C5004.html" class="note-card">
+                <i class="fas fa-book"></i>
+                <span>Numerical Methods</span>
+            </a>
+
+            <a href="E5007.html" class="note-card">
+                <i class="fas fa-book"></i>
+                <span>E-Commerce</span>
+            </a>
+
+        </div>
+
+    </div>
+
+    <section class="footer1">
+
+        <div class="credit">
+
+            <p>Version 2.0.0</p>
+            <p>Last Update: 02-06-2026</p>
+
+            <div>
+                BCA Study <span>Zone</span>
+            </div>
+
+            <div>
+                © Copyright 2025 All Rights Reserved
+            </div>
+
+            <div>
+                Developed by
+                <a href="https://subhamkumar-ray.github.io/bcastudyzone/" target="_blank">
+                    Subham Kumar Ray 🔗
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <a href="https://wa.me/+917061637118" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        (function () {
+            const toastEl = document.getElementById("bszGuardToast");
+            let toastTimer = null;
+
+            function showGuardMessage(msg) {
+                if (!toastEl) return;
+                toastEl.textContent = msg;
+                toastEl.style.display = "block";
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.style.display = "none";
+                }, 2500);
+            }
+
+            document.addEventListener("contextmenu", function (e) {
+                e.preventDefault();
+                showGuardMessage("Right-click is disabled on this notes page.");
+            });
+
+            document.addEventListener("dragstart", function (e) {
+                e.preventDefault();
+            });
+
+            document.addEventListener("keydown", function (e) {
+                const key = (e.key || "").toLowerCase();
+                const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+                if (key === "printscreen") {
+                    showGuardMessage("Screenshots are discouraged for study notes.");
+                }
+
+                if (ctrlOrMeta && ["s", "p", "u"].includes(key)) {
+                    e.preventDefault();
+                    showGuardMessage("Save and print shortcuts are disabled here.");
+                }
+
+                if (ctrlOrMeta && e.shiftKey && ["i", "j", "c"].includes(key)) {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
