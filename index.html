@@ -806,7 +806,7 @@ document.addEventListener("DOMContentLoaded", () => {
 							<a href="https://www.vbuuniv.in/login" target="_blank" class="notice-link">Apply Now</a>
 						</li>
 						
-						
+					
 
 						<!-- Notice 11 -->
 						<li class="important new" data-popup="yes" data-date="2026-08-10">
@@ -2140,6 +2140,7 @@ document.addEventListener("DOMContentLoaded", function() {
         noticeBox.addEventListener("touchend", () => { setTimeout(() => { isPaused = false; }, 1500); }, { passive: true });
 
         function scrollLoop() {
+		return;
             if (!isPaused && noticeList.scrollHeight > noticeBox.clientHeight) {
                 noticeBox.scrollTop += 0.45;
                 if (noticeBox.scrollTop >= noticeList.scrollHeight - noticeBox.clientHeight) {
@@ -2887,5 +2888,16 @@ function scrollToTopMatrix() {
     <!-- Embedded File Frame -->
     <iframe id="bszResourceReaderFrame" src="" style="flex: 1; width: 100%; height: 100%; border: none; background: #ffffff;"></iframe>
 </div>
+
+<script>
+window.BSZ_DISABLE_NOTICE_AUTO_SCROLL = true;
+
+document.addEventListener("DOMContentLoaded", function () {
+    const noticeBox = document.querySelector(".notice-box-scroll");
+    if (noticeBox) {
+        noticeBox.scrollTop = 0;
+    }
+});
+</script>
 </body>
 </html>
