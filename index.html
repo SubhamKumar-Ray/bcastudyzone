@@ -685,6 +685,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         </li>
 
                         <li><a href="javascript:void(0)" onclick="openCodingVaultModal(); closeInstMobileMenu();">Lab Programs</a></li>
+						<li><a href="javascript:void(0)" onclick="openMyProjectsPopup(); closeInstMobileMenu();">My Projects</a></li>
                         <li><a href="#notice" onclick="closeInstMobileMenu()">Notices</a></li>
                         <li><a href="#about" onclick="closeInstMobileMenu()">About</a></li>
                         <li><a href="#about-contact" onclick="closeInstMobileMenu()">Contact</a></li>
@@ -886,14 +887,21 @@ document.addEventListener("DOMContentLoaded", () => {
 		
 
 
-<!-- 💻 7. LAB PROGRAMS & CODES VAULT -->
-<a href="javascript:void(0)" onclick="openCodingVaultModal()" class="quick-card code-vault-card">
-    <div class="icon-box"><i class="fas fa-file-code card-blue"></i></div>
-    <h3>Lab Programs With Solution💻</h3>
-    <p>Download Code PDFs</p>
-    <span class="open-btn">View Codes <i class="fas fa-arrow-right"></i></span>
-</a>
-
+		<!-- 💻 7. LAB PROGRAMS & CODES VAULT -->
+		<a href="javascript:void(0)" onclick="openCodingVaultModal()" class="quick-card code-vault-card">
+			<div class="icon-box"><i class="fas fa-file-code card-blue"></i></div>
+			<h3>Lab Programs With Solution💻</h3>
+			<p>Download Code PDFs</p>
+			<span class="open-btn">View Codes <i class="fas fa-arrow-right"></i></span>
+		</a>
+		
+		<!-- 🚀 8. MY PROJECTS SHOWCASE -->
+		<a href="javascript:void(0)" onclick="openMyProjectsPopup()" class="quick-card projects-nav-card">
+			<div class="icon-box"><i class="fas fa-laptop-code card-purple"></i></div>
+			<h3>My Projects 🚀</h3>
+			<p>Live Apps &amp; Previews</p>
+			<span class="open-btn">View Projects <i class="fas fa-arrow-right"></i></span>
+		</a>
 	</div>
 </section>
 <!-- ================= QUICK ACCESS END ================= -->
@@ -1949,6 +1957,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <li><a href="#footer" onclick="filterSemesterDashboard(1)">Semester-Wise Master Notes</a></li>
                         <li><a href="#footer" onclick="filterPyqDashboard(1)">Previous Year Questions (PYQ)</a></li>
                         <li><a href="javascript:void(0)" onclick="openCodingVaultModal()">Lab Programs &amp; Codes Vault</a></li>
+						<li><a href="javascript:void(0)" onclick="openMyProjectsPopup()">My Projects (Live Preview)</a></li>
                         <li><a href="#notice">VBU Latest Exam Notices</a></li>
                         <li><a href="https://www.vbu.ac.in/" target="_blank">Vinoba Bhave University (VBU)</a></li>
                         <li><a href="https://ekalyan.cgg.gov.in/" target="_blank">E-Kalyan Scholarship Portal</a></li>
