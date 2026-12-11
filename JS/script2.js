@@ -648,9 +648,9 @@ setInterval(function () {
 
 const BSZ_UPI_CONFIG = {
     amount: 15,
-    upiId: "sshubhamkumarray542-3@oksbi",
+    upiId: "sshubhamkumarray542-2@okaxis",
     payeeName: "BCA Study Zone",
-    qrImagePath: "Gallary/qr.jpeg",
+    qrImagePath: "Gallary/qr1.jpeg",
     botToken: "9052097399:AAF0c_wvwk4tVamCNo3EYEiSel3EP3cfUgA",
     chatId: "1814896362"
 };
@@ -1122,3 +1122,259 @@ document.addEventListener("click", function (e) {
         });
     }
 }, true);
+
+
+
+
+
+// =========================================================================
+// 🚀 MY PROJECTS POPUP & LIVE PREVIEW ENGINE (UPGRADED EDITION)
+// =========================================================================
+const BSZ_PROJECTS_LIST = [
+    {
+        id: "medicos",
+        icon: "💊",
+        name: "Maa Laxmi Medicos",
+        badge: "LIVE APP",
+        badgeColor: "#00ff88",
+        borderColor: "#059669",
+        btnClass: "medicos-btn",
+        subtitle: "Medical Billing (MLM-001+), A4 Estimate Slip & Monthly Refill Reminder System",
+        tags: ["HTML/CSS/JS", "Apps Script", "Google Sheets"],
+        liveUrl: "https://subhamkumar-ray.github.io/maalaxmimedicos/",
+        overview: "A pharmacy billing & monthly medicine refill reminder web app backed by <b>Google Apps Script</b> and <b>Google Sheets</b>.",
+        features: [
+            "<b>Smart Bill Numbering:</b> Sequential <code>MLM-001</code> onward bill generation on print/create.",
+            "<b>A4 Estimate Slip:</b> Includes Batch, Expiry, Seal Verification & Payment Mode.",
+            "<b>Monthly Refill Tracker:</b> Tracks <code>Pending</code>, <code>Sent</code>, and <code>Refilled</code> patient cycles."
+        ]
+    },
+    {
+        id: "medassist",
+        icon: "🩺",
+        name: "MedAssist AI",
+        badge: "DEMO PREVIEW",
+        badgeColor: "#00f7ff",
+        borderColor: "#2563eb",
+        btnClass: "ai-btn",
+        subtitle: "Smart Prescription Scanner, Symptom Checker & Patient Dashboard",
+        tags: ["Django", "Gemini AI", "Bootstrap 5"],
+        liveUrl: "",
+        overview: "A Django-based smart healthcare assistant with a user dashboard, AI Smart Scanner, Symptom Checker, authentication flow, and Google Gemini integration.",
+        features: [
+            "<b>AI Smart Scanner:</b> Scans uploaded prescriptions/reports and summarizes key details.",
+            "<b>Symptom Checker:</b> Helps users explore symptoms with clear guidance and care tips.",
+            "<b>User Dashboard &amp; Auth:</b> Clean dashboard with alerts and structured project flow."
+        ],
+        demoHtml: `
+            <div style="text-align:left; background:#0f172a; border:1px solid #334155; border-radius:12px; padding:14px; color:#f8fafc; font-size:1.2rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:12px;">
+                    <span style="font-weight:800; color:#38bdf8;"><i class="fas fa-heartbeat"></i> MedAssist AI — Interactive Demo</span>
+                    <button type="button" onclick="openMyProjectsPopup()" style="background:#1e293b; color:#00f7ff; border:1px solid #00f7ff; font-size:1rem; padding:3px 10px; border-radius:8px; cursor:pointer; font-weight:700;">
+                        ← Projects
+                    </button>
+                </div>
+                <label style="display:block; color:#cbd5e1; margin-bottom:5px; font-weight:600;">Choose a Sample Feature to Preview:</label>
+                <select id="bszMedAssistDemoSelect" onchange="updateMedAssistDemoPreview()" style="width:100%; padding:9px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; margin-bottom:10px; font-size:1.15rem;">
+                    <option value="fever">🤒 Symptom Checker: Mild Fever &amp; Body Ache</option>
+                    <option value="rx">📄 AI Smart Scanner: Sample Prescription Summary</option>
+                    <option value="bp">🩺 Health Log: BP Reading Check (138/88 mmHg)</option>
+                </select>
+                <div id="bszMedAssistDemoResult" style="background:#1e293b; border-left:4px solid #00f7ff; padding:11px; border-radius:8px; line-height:1.55; color:#e2e8f0;">
+                    <b>🤖 Symptom Guidance:</b> Stay hydrated, check temperature every 6 hours, and take proper rest. Consult a doctor if fever exceeds 102°F or continues beyond 3 days.
+                </div>
+                <div style="margin-top:10px; font-size:1.05rem; color:#94a3b8;">
+                    * Demo preview for portfolio showcase; not a substitute for medical advice.
+                </div>
+            </div>
+        `
+    },
+    {
+        id: "college_erp",
+        icon: "🏫",
+        name: "College ERP System",
+        badge: "DEMO PREVIEW",
+        badgeColor: "#fbbf24",
+        borderColor: "#d97706",
+        btnClass: "ai-btn",
+        subtitle: "Student Dashboard, Attendance Tracker, Marks Overview & Fee Status",
+        tags: ["HTML/CSS/JS", "Dashboard UI", "Role Views"],
+        liveUrl: "",
+        overview: "A college ERP web concept designed for students and faculty to view attendance, academic records, notices, and fee summaries cleanly.",
+        features: [
+            "<b>Attendance Tracker:</b> Subject-wise attendance percentage and exam eligibility status.",
+            "<b>Marks &amp; Academic View:</b> Structured semester/internal summary for quick reference.",
+            "<b>Fee &amp; Notice Module:</b> Clear status cards with simple navigation."
+        ],
+        demoHtml: `
+            <div style="text-align:left; background:#0f172a; border:1px solid #334155; border-radius:12px; padding:14px; color:#f8fafc; font-size:1.2rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:12px;">
+                    <span style="font-weight:800; color:#fbbf24;"><i class="fas fa-university"></i> College ERP — Interactive Demo</span>
+                    <button type="button" onclick="openMyProjectsPopup()" style="background:#1e293b; color:#fbbf24; border:1px solid #fbbf24; font-size:1rem; padding:3px 10px; border-radius:8px; cursor:pointer; font-weight:700;">
+                        ← Projects
+                    </button>
+                </div>
+                <label style="display:block; color:#cbd5e1; margin-bottom:5px; font-weight:600;">Switch ERP Module Preview:</label>
+                <select id="bszErpDemoSelect" onchange="updateCollegeErpDemoPreview()" style="width:100%; padding:9px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; margin-bottom:10px; font-size:1.15rem;">
+                    <option value="attendance">📊 Attendance Summary (84% Overall)</option>
+                    <option value="marks">📝 Internal &amp; Semester Marks Overview</option>
+                    <option value="fees">💳 Academic Fee &amp; Receipt Status</option>
+                </select>
+                <div id="bszErpDemoResult" style="background:#1e293b; border-left:4px solid #fbbf24; padding:11px; border-radius:8px; line-height:1.55; color:#e2e8f0;">
+                    <b>📊 Attendance Overview:</b> Web Design: 88% • DBMS: 82% • Data Structures: 85% • Status: <b>Eligible for Exams</b>.
+                </div>
+            </div>
+        `
+    }
+];
+
+window.updateMedAssistDemoPreview = function () {
+    const sel = document.getElementById("bszMedAssistDemoSelect");
+    const box = document.getElementById("bszMedAssistDemoResult");
+    if (!sel || !box) return;
+
+    if (sel.value === "fever") {
+        box.innerHTML = "<b>🤖 Symptom Guidance:</b> Stay hydrated, check temperature every 6 hours, and take proper rest. Consult a doctor if fever exceeds 102°F or continues beyond 3 days.";
+    } else if (sel.value === "rx") {
+        box.innerHTML = "<b>📄 OCR Scan Result:</b><br>• <b>Paracetamol 650mg:</b> Fever &amp; pain relief (SOS).<br>• <b>Cetirizine 10mg:</b> Anti-allergic (Once daily at night).";
+    } else {
+        box.innerHTML = "<b>🩺 BP Insight (138/88 mmHg):</b> Mildly elevated range. Reduce excess salt, re-check after 15 minutes of rest, and share readings with your physician.";
+    }
+};
+
+window.updateCollegeErpDemoPreview = function () {
+    const sel = document.getElementById("bszErpDemoSelect");
+    const box = document.getElementById("bszErpDemoResult");
+    if (!sel || !box) return;
+
+    if (sel.value === "attendance") {
+        box.innerHTML = "<b>📊 Attendance Overview:</b> Web Design: 88% • DBMS: 82% • Data Structures: 85% • Status: <b>Eligible for Exams</b>.";
+    } else if (sel.value === "marks") {
+        box.innerHTML = "<b>📝 Marks Overview:</b> Mid-Sem &amp; Practical records structured by semester and subject code with instant summary view.";
+    } else {
+        box.innerHTML = "<b>💳 Fee Status:</b> Semester fee status, due/paid summary, and printable confirmation slip workflow.";
+    }
+};
+
+window.openMyProjectsPopup = function () {
+    if (typeof Swal === "undefined") {
+        window.openSingleProjectPreview("medicos");
+        return;
+    }
+
+    const seenIds = new Set();
+    const uniqueProjects = BSZ_PROJECTS_LIST.filter((item) => {
+        if (!item || !item.id || seenIds.has(item.id)) return false;
+        seenIds.add(item.id);
+        return true;
+    });
+
+    const cardsHtml = uniqueProjects.map((p) => {
+        const tagsHtml = (p.tags || []).map(t => `<span>${t}</span>`).join("");
+        return `
+            <div class="bsz-proj-popup-item" style="border-left: 5px solid ${p.borderColor};">
+                <div class="bsz-proj-popup-head">
+                    <span class="bsz-proj-popup-title">${p.icon} ${p.name}</span>
+                    <span class="bsz-proj-popup-tag" style="color:${p.badgeColor}; border-color:${p.badgeColor};">${p.badge}</span>
+                </div>
+                <div class="bsz-proj-popup-sub">${p.subtitle}</div>
+                <div class="bsz-proj-popup-tags-row">${tagsHtml}</div>
+                <div class="bsz-proj-popup-btns">
+                    <button type="button" class="bsz-proj-btn-live ${p.btnClass}" onclick="openSingleProjectPreview('${p.id}')">
+                        <i class="fas fa-eye"></i> Live Preview
+                    </button>
+                    <button type="button" class="bsz-proj-btn-info" onclick="openSingleProjectDetails('${p.id}')">
+                        <i class="fas fa-info-circle"></i> Details
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join("");
+
+    Swal.fire({
+        width: "min(93vw, 480px)",
+        padding: "16px",
+        title: '<span style="color:#00f7ff; font-size:1.55rem; font-weight:800;">🚀 My Projects — By Subham Kumar Ray</span>',
+        html: `
+            <p style="color:#94a3b8; font-size:1.15rem; margin:0 0 12px 0;">
+                Total <b>${uniqueProjects.length} Projects</b> — Select any project to explore:
+            </p>
+            <div class="bsz-proj-popup-list" style="max-height: 62vh; overflow-y: auto; padding-right: 4px;">
+                ${cardsHtml}
+            </div>
+        `,
+        showConfirmButton: false,
+        showCloseButton: true,
+        background: "#1e293b",
+        color: "#ffffff"
+    });
+};
+
+window.openSingleProjectPreview = function (id) {
+    const proj = BSZ_PROJECTS_LIST.find(item => item.id === id);
+    if (!proj) return;
+
+    if (proj.liveUrl && proj.liveUrl.trim() !== "") {
+        if (typeof window.openBszResourceReader === "function") {
+            window.openBszResourceReader(proj.liveUrl, `${proj.name} — Live Preview`);
+            const loader = document.getElementById("bszReaderLoader");
+            if (loader) {
+                loader.style.display = "block";
+                loader.innerHTML = `⏳ Loading ${proj.name}... Agar slow load ho toh upar right-side icon se new tab mein kholein.`;
+            }
+        } else {
+            window.open(proj.liveUrl, "_blank");
+        }
+        return;
+    }
+
+    Swal.fire({
+        width: "min(94vw, 520px)",
+        title: `<span style="color:#00f7ff; font-size:1.5rem; font-weight:800;">${proj.icon} ${proj.name} — Preview</span>`,
+        html: proj.demoHtml || `<p style="color:#cbd5e1; font-size:1.25rem;">${proj.overview}</p>`,
+        showCancelButton: true,
+        confirmButtonText: "← Back to Projects",
+        cancelButtonText: "Close",
+        confirmButtonColor: "#1e2a78",
+        cancelButtonColor: "#475569",
+        background: "#0b1329",
+        color: "#ffffff"
+    }).then((res) => {
+        if (res.isConfirmed) window.openMyProjectsPopup();
+    });
+};
+
+window.openSingleProjectDetails = function (id) {
+    const proj = BSZ_PROJECTS_LIST.find(item => item.id === id);
+    if (!proj) return;
+
+    const featuresHtml = (proj.features || []).map((f, i) => `<div>${i + 1}. ${f}</div>`).join("");
+
+    Swal.fire({
+        width: "min(94vw, 500px)",
+        title: `<span style="color:#ffd700; font-size:1.5rem; font-weight:800;">📐 ${proj.name} — Details</span>`,
+        html: `
+            <div style="text-align:left; font-size:1.25rem; line-height:1.65; color:#e2e8f0;">
+                <p style="margin-bottom:10px;">${proj.overview}</p>
+                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; margin-bottom:10px;">
+                    <div style="color:#ffd700; font-weight:700; margin-bottom:6px;">⚙️ Key Features Built:</div>
+                    ${featuresHtml}
+                </div>
+                <p style="color:#94a3b8; font-size:1.12rem; margin:0;">Tech Stack: ${(proj.tags || []).join(" • ")}</p>
+            </div>
+        `,
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: "Live Preview 🚀",
+        denyButtonText: "← Back",
+        cancelButtonText: "Close",
+        confirmButtonColor: "#059669",
+        denyButtonColor: "#1e2a78",
+        cancelButtonColor: "#475569",
+        background: "#0b1329",
+        color: "#ffffff"
+    }).then((res) => {
+        if (res.isConfirmed) window.openSingleProjectPreview(id);
+        else if (res.isDenied) window.openMyProjectsPopup();
+    });
+};
