@@ -648,7 +648,7 @@ setInterval(function () {
 
 const BSZ_UPI_CONFIG = {
     amount: 15,
-    upiId: "sshubhamkumarray542-2@okaxis",
+    upiId: "subham-ray01@ptyes",
     payeeName: "BCA Study Zone",
     qrImagePath: "Gallary/qr1.jpeg",
     botToken: "9052097399:AAF0c_wvwk4tVamCNo3EYEiSel3EP3cfUgA",
