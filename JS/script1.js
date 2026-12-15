@@ -8,7 +8,7 @@ const FIREBASE_ACTIVE_USERS_URL = "https://bca-study-zone-4458d-default-rtdb.asi
 
 let selectedRegistrationPhotoDataUrl = "";
 let selectedRegistrationPhotoFile = null;
-let bszReturnAlertAlreadySent = false; // Duplicate alert rokne ka lock
+let bszReturnAlertAlreadySent = false;
 let bszCropperInstance = null;
 let bszCropCallback = null;
 
@@ -101,7 +101,7 @@ window.openBszPhotoCropper = function(file, onCropComplete) {
 
         if (typeof Cropper !== "undefined") {
             bszCropperInstance = new Cropper(targetImg, {
-                aspectRatio: 5 / 6, // Standard Passport Size Ratio
+                aspectRatio: 5 / 6,
                 viewMode: 1,
                 dragMode: 'move',
                 autoCropArea: 0.90,
@@ -138,7 +138,6 @@ window.cancelBszPhotoCrop = function() {
 window.confirmBszPhotoCrop = function() {
     if (!bszCropperInstance) return;
 
-    // Bada HD Passport Size Output (400 x 480 px)
     const croppedCanvas = bszCropperInstance.getCroppedCanvas({
         width: 400,
         height: 480,
@@ -187,33 +186,37 @@ document.addEventListener("change", function(e) {
 }, true);
 
 // -------------------------------------------------------------------------
-// 4. EDIT PROFILE (WITH PHOTO CROP & MOBILE NUMBER)
+// 4. EDIT PROFILE (WITH PHOTO CROP, MOBILE NUMBER & SESSION)
 // -------------------------------------------------------------------------
-function openEditProfileModal() {
-    closeProfilePopupModal();
+window.openEditProfileModal = function() {
+    if (typeof closeProfilePopupModal === "function") {
+        closeProfilePopupModal();
+    }
 
     const oldName = localStorage.getItem("student_tracked_name") || "";
     const oldCollege = localStorage.getItem("student_tracked_college") || "";
     const oldSem = localStorage.getItem("student_tracked_sem") || "";
+    const prevSavedSession = localStorage.getItem("student_tracked_session") || "N/A";
     const oldMob = localStorage.getItem("student_tracked_mobile") || "";
     const oldPhoto = localStorage.getItem("student_profile_photo_data") || "";
     const studentUID = localStorage.getItem("student_portal_uid");
+    const currentPortalId = localStorage.getItem("student_portal_student_id") || (studentUID ? "BSZ-" + studentUID.slice(-6) : "N/A");
 
     let editedPhotoDataUrl = oldPhoto;
     let editedPhotoFile = null;
 
     Swal.fire({
-        title: '<span style="color:#00f7ff; font-size:1.6rem; font-weight:800;">✏️ Edit Profile & Photo</span>',
+        title: '<span style="color:#00f7ff; font-size:1.6rem; font-weight:800;">✏️ Edit Profile, Session & Photo</span>',
         html: `
             <div style="text-align:center; margin: 8px 0 12px 0;">
-                <div onclick="document.getElementById('edit-swal-photo').click()" style="width:78px; height:78px; margin:0 auto 5px auto; border-radius:50%; border:2px solid #00f7ff; background:#0f172a; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">
+                <div onclick="document.getElementById('edit-swal-photo').click()" style="width:76px; height:76px; margin:0 auto 5px auto; border-radius:50%; border:2px solid #00f7ff; background:#0f172a; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">
                     <img id="edit-swal-photo-prev" src="${oldPhoto}" style="display:${oldPhoto ? 'block' : 'none'}; width:100%; height:100%; object-fit:cover;">
                     <span id="edit-swal-photo-ph" style="display:${oldPhoto ? 'none' : 'block'}; color:#00f7ff; font-size:1.1rem; font-weight:700;">📷 Change</span>
                 </div>
                 <span style="color:#94a3b8; font-size:1rem;">Tap photo to crop &amp; update</span>
                 <input type="file" id="edit-swal-photo" accept="image/*" style="display:none;">
             </div>
-            <div style="display: flex; flex-direction: column; gap: 10px; text-align: left;">
+            <div style="display: flex; flex-direction: column; gap: 9px; text-align: left;">
                 <div>
                     <label style="color:#cbd5e1; font-size:1.05rem; font-weight:600; display:block; margin-bottom:3px;">Full Name:</label>
                     <input type="text" id="edit-swal-name" value="${oldName}" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
@@ -236,16 +239,28 @@ function openEditProfileModal() {
                         <option value="Other College">Other College (अन्य कॉलेज)</option>
                     </select>
                 </div>
-                <div>
-                    <label style="color:#cbd5e1; font-size:1.05rem; font-weight:600; display:block; margin-bottom:3px;">Semester:</label>
-                    <select id="edit-swal-sem" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-                        <option value="Semester 1">Semester 1</option>
-                        <option value="Semester 2">Semester 2</option>
-                        <option value="Semester 3">Semester 3</option>
-                        <option value="Semester 4">Semester 4</option>
-                        <option value="Semester 5">Semester 5</option>
-                        <option value="Semester 6">Semester 6</option>
-                    </select>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div>
+                        <label style="color:#cbd5e1; font-size:1.05rem; font-weight:600; display:block; margin-bottom:3px;">Semester:</label>
+                        <select id="edit-swal-sem" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
+                            <option value="Semester 1">Semester 1</option>
+                            <option value="Semester 2">Semester 2</option>
+                            <option value="Semester 3">Semester 3</option>
+                            <option value="Semester 4">Semester 4</option>
+                            <option value="Semester 5">Semester 5</option>
+                            <option value="Semester 6">Semester 6</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color:#fbbf24; font-size:1.05rem; font-weight:700; display:block; margin-bottom:3px;">Session:</label>
+                        <select id="edit-swal-session" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
+                            <option value="" disabled selected>Select Session</option>
+                            <option value="2023-2026">2023-2026</option>
+                            <option value="2024-2027">2024-2027</option>
+                            <option value="2025-2028">2025-2028</option>
+                            <option value="2026-2029">2026-2029</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         `,
@@ -254,10 +269,10 @@ function openEditProfileModal() {
             if (oldSem) document.getElementById("edit-swal-sem").value = oldSem;
 
             const photoInput = document.getElementById("edit-swal-photo");
-            if (photoInput) {
+            if (photoInput && typeof window.openBszPhotoCropper === "function") {
                 photoInput.addEventListener("change", function() {
                     if (this.files && this.files[0]) {
-                        openBszPhotoCropper(this.files[0], function(croppedUrl, croppedFile) {
+                        window.openBszPhotoCropper(this.files[0], function(croppedUrl, croppedFile) {
                             editedPhotoDataUrl = croppedUrl;
                             editedPhotoFile = croppedFile;
                             const p = document.getElementById("edit-swal-photo-prev");
@@ -281,9 +296,10 @@ function openEditProfileModal() {
             const newMob = document.getElementById("edit-swal-mobile").value.trim();
             const newCollege = document.getElementById("edit-swal-college").value;
             const newSem = document.getElementById("edit-swal-sem").value;
+            const newSession = document.getElementById("edit-swal-session").value;
 
-            if (!newName || !newCollege || !newSem || !/^[6-9]\d{9}$/.test(newMob)) {
-                Swal.showValidationMessage("Please enter valid Name, 10-digit Mobile, College & Semester!");
+            if (!newName || !newCollege || !newSem || !newSession || !/^[6-9]\d{9}$/.test(newMob)) {
+                Swal.showValidationMessage("Please enter valid Name, 10-digit Mobile, College, Semester & Session!");
                 return false;
             }
             return {
@@ -291,6 +307,7 @@ function openEditProfileModal() {
                 mobile: newMob,
                 college: newCollege,
                 sem: newSem,
+                session: newSession,
                 photo: editedPhotoDataUrl
             };
         }
@@ -298,23 +315,33 @@ function openEditProfileModal() {
         if (result.isConfirmed) {
             const d = result.value;
             const updateTime = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+            const updatedPortalId = localStorage.getItem("student_portal_student_id") || currentPortalId;
 
             localStorage.setItem("student_tracked_name", d.name);
             localStorage.setItem("student_tracked_mobile", d.mobile);
             localStorage.setItem("student_tracked_college", d.college);
             localStorage.setItem("student_tracked_sem", d.sem);
+            localStorage.setItem("student_tracked_session", d.session);
             if (d.photo) localStorage.setItem("student_profile_photo_data", d.photo);
 
             if (studentUID) {
                 fetch(`${FIREBASE_ACTIVE_USERS_URL}/${studentUID}.json`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         studentName: d.name,
                         mobileNumber: d.mobile,
                         collegeName: d.college,
                         currentSemester: d.sem,
+                        sessionYear: d.session,
+                        portalStudentId: updatedPortalId,
                         photoData: d.photo,
+                        originalName: oldName || "N/A",
+                        originalMobile: oldMob || "N/A",
+                        originalCollege: oldCollege || "N/A",
+                        originalSem: oldSem || "N/A",
+                        originalSession: prevSavedSession || "N/A",
+                        isProfileUpdated: true,
                         lastUpdatedTime: updateTime
                     })
                 }).catch(() => {});
@@ -322,11 +349,20 @@ function openEditProfileModal() {
 
             const telegramCaption =
                 `✏️ *STUDENT PROFILE UPDATED* ✏️\n\n` +
-                `👤 *Name:* ${d.name}\n` +
-                `🏫 *College:* ${d.college}\n` +
-                `📚 *Semester:* ${d.sem}\n` +
-                `📱 *Mobile:* \`+91${d.mobile}\`\n` +
-                `🕒 *Time:* ${updateTime}\n` +
+                `🆔 *Portal ID:* \`${updatedPortalId}\`\n` +
+                `🕒 *Time:* ${updateTime}\n\n` +
+                `❌ *OLD RECORD:*\n` +
+                `• *Name:* ${oldName || "N/A"}\n` +
+                `• *College:* ${oldCollege || "N/A"}\n` +
+                `• *Semester:* ${oldSem || "N/A"}\n` +
+                `• *Session:* ${prevSavedSession || "N/A"}\n` +
+                `• *Mobile:* \`+91${oldMob || "N/A"}\`\n\n` +
+                `✅ *NEW RECORD:*\n` +
+                `• *Name:* ${d.name}\n` +
+                `• *College:* ${d.college}\n` +
+                `• *Semester:* ${d.sem}\n` +
+                `• *Session:* ${d.session}\n` +
+                `• *Mobile:* \`+91${d.mobile}\`\n\n` +
                 `💻 *Device:* ${navigator.platform}`;
 
             if (editedPhotoFile) {
@@ -335,12 +371,12 @@ function openEditProfileModal() {
                 tf.append("photo", editedPhotoFile);
                 tf.append("caption", telegramCaption);
                 tf.append("parse_mode", "Markdown");
-                fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: 'POST', body: tf }).catch(() => {});
+                fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: tf }).catch(() => {});
             } else {
                 fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: telegramCaption, parse_mode: 'Markdown' })
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: telegramCaption, parse_mode: "Markdown" })
                 }).catch(() => {});
             }
 
@@ -348,7 +384,7 @@ function openEditProfileModal() {
             openStudentIdCardModal();
         }
     });
-}
+};
 
 // -------------------------------------------------------------------------
 // 5. LOGOUT & DIRECT RE-LOGIN HANDLERS
@@ -482,6 +518,8 @@ window.openStudentReLoginModal = function() {
                         localStorage.setItem("student_tracked_sem", matchedRecord.currentSemester);
                         if (matchedRecord.mobileNumber) localStorage.setItem("student_tracked_mobile", matchedRecord.mobileNumber);
                         if (matchedRecord.photoData) localStorage.setItem("student_profile_photo_data", matchedRecord.photoData);
+                        if (matchedRecord.sessionYear) localStorage.setItem("student_tracked_session", matchedRecord.sessionYear);
+                        if (matchedRecord.portalStudentId) localStorage.setItem("student_portal_student_id", matchedRecord.portalStudentId);
 
                         Swal.fire({
                             icon: 'success',
@@ -520,7 +558,7 @@ window.openStudentReLoginModal = function() {
 };
 
 // -------------------------------------------------------------------------
-// 6. SINGLE-ALERT TELEGRAM + FIREBASE + PHOTO ID CARD ENGINE (NO SHEETS)
+// 6. REGISTRATION, VERIFICATION & RETURN GAP ENGINE
 // -------------------------------------------------------------------------
 function formatExactOfflineGap(msDiff) {
     const totalSeconds = Math.max(0, Math.floor(msDiff / 1000));
@@ -537,7 +575,7 @@ function formatExactOfflineGap(msDiff) {
 }
 
 function sendStudentRegistrationToTelegram(name, college, sem, mobile, uid, timeStr, photoFile, isOldUserUpdate = false) {
-    const shortId = "BSZ-" + uid.slice(-6);
+    const shortId = localStorage.getItem("student_portal_student_id") || ("BSZ-" + uid.slice(-6));
     const headerTitle = isOldUserUpdate
         ? `🪪 *OLD STUDENT PROFILE COMPLETED (ID CARD)* 🪪`
         : `🎓 *NEW STUDENT REGISTERED (WITH ID CARD)* 🎓`;
@@ -588,7 +626,6 @@ window.submitStudentMetadataPipeline = async function() {
     const session = sessionSelect.value;
     const mobile = mobInput.value.trim();
 
-    // 1. Sabhi 6 fields 100% Required Check
     if (!selectedRegistrationPhotoDataUrl) {
         alert("⚠️ Photo Required: ID Card ke liye apni original photo upload aur crop karein!");
         return;
@@ -624,7 +661,6 @@ window.submitStudentMetadataPipeline = async function() {
         return;
     }
 
-    // 2. Real Name Format Validation
     if (typeof validateStudentName === "function") {
         const check = validateStudentName(name);
         if (!check.isValid) {
@@ -634,14 +670,12 @@ window.submitStudentMetadataPipeline = async function() {
         }
     }
 
-    // 3. Active Semester Validation
     if (typeof activeSemestersMap !== "undefined" && activeSemestersMap[semester] === false) {
         alert(`⚠️ ${semester} abhi Admin dwara inactive/disabled hai. Kripya sahi semester chunein.`);
         semSelect.focus();
         return;
     }
 
-    // 4. AI Face Detection Check (Jab tak original photo detect na ho, portal open nahi hoga)
     if (verifyBtn) {
         verifyBtn.disabled = true;
         verifyBtn.innerText = "🤖 AI SCANNING PHOTO... ⏳";
@@ -681,7 +715,6 @@ window.submitStudentMetadataPipeline = async function() {
     const formattedDate = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
     const structuredName = name.replace(/\b\w/g, c => c.toUpperCase());
 
-    // Sequential Session ID generate karein (e.g. BCA-2629-001)
     let assignedPortalId = localStorage.getItem("student_portal_student_id") || "";
     if (!assignedPortalId.startsWith("BCA-") && typeof window.generateNextSessionStudentId === "function") {
         assignedPortalId = await window.generateNextSessionStudentId(session);
@@ -702,7 +735,7 @@ window.submitStudentMetadataPipeline = async function() {
     localStorage.setItem("student_last_visit_timestamp", uidStr);
     localStorage.setItem("student_last_visit_readable", formattedDate);
     localStorage.setItem("portal_already_entered", "true");
-    localStorage.setItem("bsz_idcard_shown_once", "true"); // Mark: ID card 1 baar dikh chuka hai
+    localStorage.setItem("bsz_idcard_shown_once", "true");
 
     fetch(`${FIREBASE_ACTIVE_USERS_URL}/${uidStr}.json`, {
         method: 'PUT',
@@ -733,8 +766,6 @@ window.submitStudentMetadataPipeline = async function() {
         if (mainPage) mainPage.style.display = "block";
 
         updateStudentHeaderProfile();
-
-        // Sirf New Registration par 1 baar ID Card dikhega
         openStudentIdCardModal();
     }, 500);
 };
@@ -794,7 +825,6 @@ window.initIdentityTrackingVerification = function() {
                 window.proceedToVoicePopupHandover();
             }
 
-            // Agar purane user ke paas photo ya mobile nahi hai tabhi complete karwayein
             if (!savedMob || !savedPhoto) {
                 promptOldUserForPhotoAndMobile(studentUID, savedName, savedCollege, savedSem, savedMob, savedPhoto, nowStr);
                 return;
@@ -822,14 +852,11 @@ window.initIdentityTrackingVerification = function() {
                     parse_mode: 'Markdown'
                 })
             }).catch(() => {});
-
-            // ❌ Yahan se auto openStudentIdCardModal() hata diya gaya hai taaki dobara popup na aaye
         })
         .catch(() => {
             if (typeof window.proceedToVoicePopupHandover === "function") {
                 window.proceedToVoicePopupHandover();
             }
-            // ❌ Offline fallback me bhi dobara ID Card popup nahi khulega
         });
 };
 
@@ -901,8 +928,11 @@ window.openStudentIdCardModal = function() {
     const name = localStorage.getItem("student_tracked_name") || "Student";
     const college = localStorage.getItem("student_tracked_college") || "Annada College, Hazaribag";
     const sem = localStorage.getItem("student_tracked_sem") || "Semester 1";
+    const sess = localStorage.getItem("student_tracked_session") || "2026-2029";
     const rawUid = localStorage.getItem("student_portal_uid") || Date.now().toString();
-    const shortId = "BSZ-" + rawUid.slice(-6);
+    const storedId = localStorage.getItem("student_portal_student_id") || "";
+    const yyzz = (typeof window.getSessionShortCode === "function") ? window.getSessionShortCode(sess) : "2629";
+    const shortId = storedId.startsWith("BCA-") ? storedId : (`BSZ-` + rawUid.slice(-6));
     const mobile = localStorage.getItem("student_tracked_mobile") || "Not Added";
     const photoData = localStorage.getItem("student_profile_photo_data") || "";
     const joinedDate = (localStorage.getItem("student_last_visit_readable") || new Date().toLocaleDateString("en-IN")).split(",")[0];
@@ -925,10 +955,12 @@ window.openStudentIdCardModal = function() {
     document.getElementById("idCardUid").innerText = shortId;
     document.getElementById("idCardCollege").innerText = college;
     document.getElementById("idCardSem").innerText = "BCA • " + sem;
+    const sessEl = document.getElementById("idCardSession");
+    if (sessEl) sessEl.innerText = sess;
     document.getElementById("idCardMobile").innerText = mobile !== "Not Added" ? `+91 ${mobile}` : "Not Added";
     document.getElementById("idCardDate").innerText = joinedDate;
 
-    const qrPayload = `BCA STUDY ZONE VERIFIED ID\nID: ${shortId}\nName: ${name}\nMobile: +91${mobile}\nCollege: ${college}\nSemester: ${sem}`;
+    const qrPayload = `BCA STUDY ZONE VERIFIED ID\nID: ${shortId}\nName: ${name}\nMobile: +91${mobile}\nCollege: ${college}\nSemester: ${sem}\nSession: ${sess}`;
     document.getElementById("idCardQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(qrPayload)}`;
 
     const waShareMsg = `🪪 *BCA STUDY ZONE - VERIFIED STUDENT ID* 🪪\n\n` +
@@ -979,15 +1011,12 @@ window.downloadStudentIdCardImage = function() {
     });
 };
 
-// -------------------------------------------------------------------------
-// 8. INITIAL PAGE LOAD
-// -------------------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", function() {
     updateStudentHeaderProfile();
 });
 
 // =========================================================================
-// 📱 BULLETPROOF MOBILE MENU & SUB-DROPDOWN CONTROLLER
+// 📱 MOBILE MENU & SUB-DROPDOWN CONTROLLER
 // =========================================================================
 window.toggleInstMobileMenu = function(e) {
     if (e) {
@@ -1026,12 +1055,10 @@ window.toggleInstDropdown = function(anchorElem, e) {
 
         const alreadyOpen = parentLi.classList.contains("inst-drop-open");
 
-        // Pehle baaki sabhi open sub-menus ko band karein taaki overlap na ho
         document.querySelectorAll(".inst-has-drop.inst-drop-open").forEach(item => {
             item.classList.remove("inst-drop-open");
         });
 
-        // Agar pehle se khula nahi tha, toh ab bagal mein khol dein
         if (!alreadyOpen) {
             parentLi.classList.add("inst-drop-open");
         }
@@ -1048,214 +1075,7 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 // =========================================================================
-// 📅 SESSION DROPDOWN WITH "SELECT SESSION" DEFAULT IN "EDIT PROFILE"
-// =========================================================================
-(function addSessionToEditProfileModal() {
-    const origEditProfile = window.openEditProfileModal;
-    if (typeof origEditProfile !== "function") return;
-
-    window.openEditProfileModal = function() {
-        if (typeof closeProfilePopupModal === "function") {
-            closeProfilePopupModal();
-        }
-
-        const oldName = localStorage.getItem("student_tracked_name") || "";
-        const oldCollege = localStorage.getItem("student_tracked_college") || "";
-        const oldSem = localStorage.getItem("student_tracked_sem") || "";
-        const prevSavedSession = localStorage.getItem("student_tracked_session") || "N/A";
-        const oldSession = ""; // Dropdown default "Select Session" rakhne ke liye
-        const oldMob = localStorage.getItem("student_tracked_mobile") || "";
-        const oldPhoto = localStorage.getItem("student_profile_photo_data") || "";
-        const studentUID = localStorage.getItem("student_portal_uid");
-        const currentPortalId = localStorage.getItem("student_portal_student_id") || (studentUID ? "BSZ-" + studentUID.slice(-6) : "N/A");
-
-        let editedPhotoDataUrl = oldPhoto;
-        let editedPhotoFile = null;
-
-        Swal.fire({
-            title: '<span style="color:#00f7ff; font-size:1.6rem; font-weight:800;">✏️ Edit Profile, Session & Photo</span>',
-            html: `
-                <div style="text-align:center; margin: 8px 0 12px 0;">
-                    <div onclick="document.getElementById('edit-swal-photo').click()" style="width:76px; height:76px; margin:0 auto 5px auto; border-radius:50%; border:2px solid #00f7ff; background:#0f172a; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;">
-                        <img id="edit-swal-photo-prev" src="${oldPhoto}" style="display:${oldPhoto ? 'block' : 'none'}; width:100%; height:100%; object-fit:cover;">
-                        <span id="edit-swal-photo-ph" style="display:${oldPhoto ? 'none' : 'block'}; color:#00f7ff; font-size:1.1rem; font-weight:700;">📷 Change</span>
-                    </div>
-                    <span style="color:#94a3b8; font-size:1rem;">Tap photo to crop &amp; update</span>
-                    <input type="file" id="edit-swal-photo" accept="image/*" style="display:none;">
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 9px; text-align: left;">
-                    <div>
-                        <label style="color:#cbd5e1; font-size:1.05rem; font-weight:600; display:block; margin-bottom:3px;">Full Name:</label>
-                        <input type="text" id="edit-swal-name" value="${oldName}" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-                    </div>
-                    <div>
-                        <label style="color:#cbd5e1; font-size:1.05rem; font-weight:600; display:block; margin-bottom:3px;">Mobile Number (10-digit):</label>
-                        <input type="tel" id="edit-swal-mobile" maxlength="10" value="${oldMob}" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-                    </div>
-                    <div>
-                        <label style="color:#cbd5e1; font-size:1.05rem; font-weight:600; display:block; margin-bottom:3px;">College Name:</label>
-                        <select id="edit-swal-college" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-                            <option value="Annada College, Hazaribag">Annada College, Hazaribag</option>
-                            <option value="St. Columba's College, Hazaribag">St. Columba's College, Hazaribag</option>
-                            <option value="Chatra College, Chatra">Chatra College, Chatra</option>
-                            <option value="Ramgarh College, Ramgarh">Ramgarh College, Ramgarh</option>
-                            <option value="J.J College, Jhumritelaiya, Koderma">J.J College, Jhumritelaiya, Koderma</option>
-                            <option value="K.B. Women's College, Hazaribag">K.B. Women's College, Hazaribag</option>
-                            <option value="Markham College of Commerce, Hazaribag">Markham College of Commerce, Hazaribag</option>
-                            <option value="VBU University Department, Hazaribag">VBU University Department</option>
-                            <option value="Other College">Other College (अन्य कॉलेज)</option>
-                        </select>
-                    </div>
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                        <div>
-                            <label style="color:#cbd5e1; font-size:1.05rem; font-weight:600; display:block; margin-bottom:3px;">Semester:</label>
-                            <select id="edit-swal-sem" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-                                <option value="Semester 1">Semester 1</option>
-                                <option value="Semester 2">Semester 2</option>
-                                <option value="Semester 3">Semester 3</option>
-                                <option value="Semester 4">Semester 4</option>
-                                <option value="Semester 5">Semester 5</option>
-                                <option value="Semester 6">Semester 6</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="color:#fbbf24; font-size:1.05rem; font-weight:700; display:block; margin-bottom:3px;">Session:</label>
-                            <select id="edit-swal-session" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-                                <option value="" disabled selected>Select Session</option>
-                                <option value="2023-2026">2023-2026</option>
-								<option value="2024-2027">2024-2027</option>
-                                <option value="2025-2028">2025-2028</option>
-                                <option value="2026-2029">2026-2029</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            `,
-            didOpen: () => {
-                if (oldCollege) document.getElementById("edit-swal-college").value = oldCollege;
-                if (oldSem) document.getElementById("edit-swal-sem").value = oldSem;
-
-                const photoInput = document.getElementById("edit-swal-photo");
-                if (photoInput && typeof window.openBszPhotoCropper === "function") {
-                    photoInput.addEventListener("change", function() {
-                        if (this.files && this.files[0]) {
-                            window.openBszPhotoCropper(this.files[0], function(croppedUrl, croppedFile) {
-                                editedPhotoDataUrl = croppedUrl;
-                                editedPhotoFile = croppedFile;
-                                const p = document.getElementById("edit-swal-photo-prev");
-                                const ph = document.getElementById("edit-swal-photo-ph");
-                                if (p) { p.src = croppedUrl; p.style.display = "block"; }
-                                if (ph) ph.style.display = "none";
-                            });
-                        }
-                    });
-                }
-            },
-            showCancelButton: true,
-            confirmButtonText: 'Save Changes 💾',
-            cancelButtonText: 'Cancel',
-            confirmButtonColor: '#009dff',
-            cancelButtonColor: '#475569',
-            background: '#0b1329',
-            color: '#ffffff',
-            preConfirm: () => {
-                const newName = document.getElementById("edit-swal-name").value.trim();
-                const newMob = document.getElementById("edit-swal-mobile").value.trim();
-                const newCollege = document.getElementById("edit-swal-college").value;
-                const newSem = document.getElementById("edit-swal-sem").value;
-                const newSession = document.getElementById("edit-swal-session").value;
-
-                if (!newName || !newCollege || !newSem || !newSession || !/^[6-9]\d{9}$/.test(newMob)) {
-                    Swal.showValidationMessage("Please enter valid Name, 10-digit Mobile, College, Semester & Session!");
-                    return false;
-                }
-                return {
-                    name: newName.replace(/\b\w/g, c => c.toUpperCase()),
-                    mobile: newMob,
-                    college: newCollege,
-                    sem: newSem,
-                    session: newSession,
-                    photo: editedPhotoDataUrl
-                };
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const d = result.value;
-                const updateTime = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-                const updatedPortalId = localStorage.getItem("student_portal_student_id") || currentPortalId;
-
-                localStorage.setItem("student_tracked_name", d.name);
-                localStorage.setItem("student_tracked_mobile", d.mobile);
-                localStorage.setItem("student_tracked_college", d.college);
-                localStorage.setItem("student_tracked_sem", d.sem);
-                localStorage.setItem("student_tracked_session", d.session);
-                if (d.photo) localStorage.setItem("student_profile_photo_data", d.photo);
-
-                if (studentUID) {
-                    fetch(`${FIREBASE_ACTIVE_USERS_URL}/${studentUID}.json`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            studentName: d.name,
-                            mobileNumber: d.mobile,
-                            collegeName: d.college,
-                            currentSemester: d.sem,
-                            sessionYear: d.session,
-                            portalStudentId: updatedPortalId,
-                            photoData: d.photo,
-                            originalName: oldName || "N/A",
-                            originalMobile: oldMob || "N/A",
-                            originalCollege: oldCollege || "N/A",
-                            originalSem: oldSem || "N/A",
-                            originalSession: prevSavedSession || "N/A",
-                            isProfileUpdated: true,
-                            lastUpdatedTime: updateTime
-                        })
-                    }).catch(() => {});
-                }
-
-                const telegramCaption =
-                    `✏️ *STUDENT PROFILE UPDATED* ✏️\n\n` +
-                    `🆔 *Portal ID:* \`${updatedPortalId}\`\n` +
-                    `🕒 *Time:* ${updateTime}\n\n` +
-                    `❌ *OLD RECORD:*\n` +
-                    `• *Name:* ${oldName || "N/A"}\n` +
-                    `• *College:* ${oldCollege || "N/A"}\n` +
-                    `• *Semester:* ${oldSem || "N/A"}\n` +
-                    `• *Session:* ${prevSavedSession || "N/A"}\n` +
-                    `• *Mobile:* \`+91${oldMob || "N/A"}\`\n\n` +
-                    `✅ *NEW RECORD:*\n` +
-                    `• *Name:* ${d.name}\n` +
-                    `• *College:* ${d.college}\n` +
-                    `• *Semester:* ${d.sem}\n` +
-                    `• *Session:* ${d.session}\n` +
-                    `• *Mobile:* \`+91${d.mobile}\`\n\n` +
-                    `💻 *Device:* ${navigator.platform}`;
-
-                if (editedPhotoFile) {
-                    const tf = new FormData();
-                    tf.append("chat_id", TELEGRAM_CHAT_ID);
-                    tf.append("photo", editedPhotoFile);
-                    tf.append("caption", telegramCaption);
-                    tf.append("parse_mode", "Markdown");
-                    fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: tf }).catch(() => {});
-                } else {
-                    fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: telegramCaption, parse_mode: "Markdown" })
-                    }).catch(() => {});
-                }
-
-                if (typeof updateStudentHeaderProfile === "function") updateStudentHeaderProfile();
-                if (typeof window.openStudentIdCardModal === "function") window.openStudentIdCardModal();
-            }
-        });
-    };
-})();
-
-// =========================================================================
-// 🏆 SINGLE CLEAN MASTER: SESSION ID (BCA-YYZZ-001+), REGISTER, EDIT & RETURN
+// 🏆 SEQUENTIAL SESSION ID (BCA-YYZZ-001+) & SINGLE TELEGRAM SYNC ENGINE
 // =========================================================================
 (function bszCleanSessionMaster() {
     const FB_NODE = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers";
@@ -1274,7 +1094,6 @@ document.addEventListener("DOMContentLoaded", function() {
         return digits.length >= 8 ? digits.slice(2, 4) + digits.slice(6, 8) : "2629";
     };
 
-    // Always starts at 001 when no matching session IDs exist in Firebase
     window.generateNextSessionStudentId = async function(sessionStr) {
         const yyzz = window.getSessionShortCode(sessionStr);
         const prefix = `BCA-${yyzz}-`;
@@ -1301,16 +1120,6 @@ document.addEventListener("DOMContentLoaded", function() {
         return `${prefix}${String(maxSeq + 1).padStart(3, "0")}`;
     };
 
-    function formatIdForSession(rawId, sessionStr) {
-        const yyzz = window.getSessionShortCode(sessionStr);
-        const prefix = `BCA-${yyzz}-`;
-        if (rawId && rawId.trim().startsWith(prefix)) {
-            return rawId.trim();
-        }
-        return null;
-    }
-
-    // 1. New Student Registration: Await sequential ID (001, 002...) before submit
     let holdingVerifyClick = false;
     document.addEventListener("click", async function(e) {
         const btn = e.target.closest("#trackVerifyBtn");
@@ -1332,7 +1141,6 @@ document.addEventListener("DOMContentLoaded", function() {
         btn.click();
     }, true);
 
-    // Ensure Firebase record also has the exact sequential ID right after creation
     document.addEventListener("click", function(e) {
         if (e.target.closest("#trackVerifyBtn")) {
             const sessSel = document.getElementById("track-student-session");
@@ -1356,8 +1164,8 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-    // 2. Edit Profile: Regenerate sequential ID if session changed, then sync ID Card
     let holdingEditSave = false;
+    let lastSessionEditAt = 0;
     document.addEventListener("click", async function(e) {
         const confirmBtn = e.target.closest(".swal2-confirm");
         if (!confirmBtn || holdingEditSave) return;
@@ -1367,6 +1175,13 @@ document.addEventListener("DOMContentLoaded", function() {
 
         const chosenSession = sessSelect.value;
         if (!chosenSession) return;
+
+        const nowTs = Date.now();
+        const nowReadable = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+        lastSessionEditAt = nowTs;
+        localStorage.setItem("student_last_visit_timestamp", String(nowTs));
+        localStorage.setItem("student_last_visit_readable", nowReadable);
+        localStorage.setItem("bsz_last_session_update_ts", String(nowTs));
 
         const prevSession = localStorage.getItem("student_tracked_session") || "";
         const prevId = localStorage.getItem("student_portal_student_id") || "";
@@ -1403,28 +1218,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }, true);
 
-    // 3. Keep ID Card & Telegram alerts synced with exact BCA-YYZZ-XXX ID & Session
-    const origOpenCard = window.openStudentIdCardModal;
-    if (typeof origOpenCard === "function") {
-        window.openStudentIdCardModal = function() {
-            origOpenCard.apply(this, arguments);
-
-            const sess = localStorage.getItem("student_tracked_session") || "2026-2029";
-            const sem = localStorage.getItem("student_tracked_sem") || "Semester 1";
-            const storedId = localStorage.getItem("student_portal_student_id") || "";
-            const yyzz = window.getSessionShortCode(sess);
-            const displayId = storedId.startsWith("BCA-") ? storedId : `BCA-${yyzz}-001`;
-
-            const uidEl = document.getElementById("idCardUid");
-            const semEl = document.getElementById("idCardSem");
-            const sessEl = document.getElementById("idCardSession");
-
-            if (uidEl) uidEl.innerText = displayId;
-            if (semEl) semEl.innerText = `BCA • ${sem}`;
-            if (sessEl) sessEl.innerText = sess;
-        };
-    }
-
+    // Single Unified Telegram Alert Patcher
     const origFetch = window.fetch;
     window.fetch = function(url, options) {
         try {
@@ -1437,19 +1231,31 @@ document.addEventListener("DOMContentLoaded", function() {
                 const sessEl = document.getElementById("track-student-session");
                 const activeSess = (sessEl && sessEl.value) || localStorage.getItem("student_tracked_session") || "";
                 const activeId = localStorage.getItem("student_portal_student_id") || "";
+                const lastEdit = parseInt(localStorage.getItem("bsz_last_session_update_ts") || "0", 10) || lastSessionEditAt;
 
                 const patchText = (txt) => {
                     if (typeof txt !== "string") return txt;
                     let out = txt;
                     if (activeId.startsWith("BCA-")) {
-                        out = out.replace(/🆔 \*Portal ID:\* `[^`]+`/, `🆔 *Portal ID:* \`${activeId}\``);
+                        if (/🆔 \*?(?:Portal ID|Student ID):\*? `[^`]+`/.test(out)) {
+                            out = out.replace(/🆔 \*?(?:Portal ID|Student ID):\*? `[^`]+`/, `🆔 *Portal ID:* \`${activeId}\``);
+                        } else {
+                            out = out.replace(/(👤 \*?(?:Student )?Name:\* [^\n]+)/, `🆔 *Portal ID:* \`${activeId}\`\n$1`);
+                        }
                     }
                     if (activeSess) {
-                        if (out.includes("📅 *Session:*")) {
+                        if (/📅 \*Session:\* [^\n]+/.test(out)) {
                             out = out.replace(/📅 \*Session:\* [^\n]+/, `📅 *Session:* ${activeSess}`);
                         } else {
                             out = out.replace(/(📚 \*Semester:\* [^\n]+)/, `$1\n📅 *Session:* ${activeSess}`);
                         }
+                    }
+                    if (out.includes("STUDENT RETURNED") && lastEdit && (Date.now() - lastEdit) < 15000) {
+                        const freshNow = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+                        out = out
+                            .replace(/🕒 \*Current Return:\* [^\n]+/, `🕒 *Session Updated At:* ${freshNow}`)
+                            .replace(/⏮️ \*Last Active Was:\* [^\n]+/, `⏮️ *Last Active Was:* ${freshNow}`)
+                            .replace(/⏳ \*Total Offline Gap:\* _[^\n]+_/, `⏳ *Total Offline Gap:* _0 Seconds (Fresh Session Update)_`);
                     }
                     return out;
                 };
@@ -1473,105 +1279,656 @@ document.addEventListener("DOMContentLoaded", function() {
 })();
 
 // =========================================================================
-// 🔗 KEEP "STUDENT PROFILE UPDATED" & "STUDENT RETURNED" 100% IN SYNC
+// 🤖 STRICT AI PHOTO VERIFICATION (LANDMARKS + EXPRESSION + HINDI ALERTS)
 // =========================================================================
-(function keepUpdatedAndReturnedAlertsIdentical() {
-    const origFetch = window.fetch;
-    window.fetch = function(url, options) {
-        try {
-            if (
-                typeof url === "string" &&
-                url.includes("api.telegram.org/bot") &&
-                (url.includes("/sendPhoto") || url.includes("/sendMessage")) &&
-                options
-            ) {
-                const sess = localStorage.getItem("student_tracked_session") || "";
-                const pid = localStorage.getItem("student_portal_student_id") || "";
+(function bszAiAutoModerationMaster() {
+    const USERS_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers";
+    const TG_TOKEN = '8877155299:AAEkOtDEv2jc2A5Elyt7tkHSy1cJEEMKR8s';
+    const TG_CHAT = '@bca_dashboard_subham';
+    const FACE_MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
 
-                const syncAlert = (str) => {
-                    if (typeof str !== "string") return str;
-                    if (!str.includes("STUDENT PROFILE UPDATED") && !str.includes("STUDENT RETURNED")) {
-                        return str;
-                    }
+    let faceModelsReady = false;
+    let bannedCroppedPhotoData = "";
 
-                    let res = str;
-                    if (pid.startsWith("BCA-")) {
-                        if (/🆔 \*?(?:Portal ID|Student ID):\*? `[^`]+`/.test(res)) {
-                            res = res.replace(/🆔 \*?(?:Portal ID|Student ID):\*? `[^`]+`/, `🆔 *Portal ID:* \`${pid}\``);
-                        } else {
-                            res = res.replace(/(👤 \*?(?:Student )?Name:\* [^\n]+)/, `🆔 *Portal ID:* \`${pid}\`\n$1`);
-                        }
-                    }
-                    if (sess) {
-                        if (/📅 \*Session:\* [^\n]+/.test(res)) {
-                            res = res.replace(/📅 \*Session:\* [^\n]+/, `📅 *Session:* ${sess}`);
-                        } else {
-                            res = res.replace(/(📚 \*Semester:\* [^\n]+)/, `$1\n📅 *Session:* ${sess}`);
-                        }
-                    }
-                    return res;
-                };
-
-                if (options.body instanceof FormData) {
-                    const cap = options.body.get("caption");
-                    if (typeof cap === "string") {
-                        options.body.set("caption", syncAlert(cap));
-                    }
-                } else if (typeof options.body === "string") {
-                    const parsed = JSON.parse(options.body);
-                    if (parsed && typeof parsed.text === "string") {
-                        parsed.text = syncAlert(parsed.text);
-                        options = Object.assign({}, options, { body: JSON.stringify(parsed) });
-                    }
-                }
-            }
-        } catch (e) {}
-        return origFetch.call(this, url, options);
-    };
-})();
-
-// =========================================================================
-// 🕒 RESET VISIT TIMESTAMP ON SESSION UPDATE & SKIP STALE GAP RIGHT AFTER EDIT
-// =========================================================================
-(function resetTimestampOnSessionUpdate() {
-    let lastSessionEditAt = 0;
-
-    document.addEventListener("click", function(e) {
-        if (e.target.closest(".swal2-confirm") && document.getElementById("edit-swal-session")) {
-            const nowTs = Date.now();
-            const nowReadable = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-            lastSessionEditAt = nowTs;
-
-            localStorage.setItem("student_last_visit_timestamp", String(nowTs));
-            localStorage.setItem("student_last_visit_readable", nowReadable);
-            localStorage.setItem("bsz_last_session_update_ts", String(nowTs));
+    function resolveStudentDisplayId(record, uid) {
+        if (record && record.portalStudentId && String(record.portalStudentId).startsWith("BCA-")) {
+            return String(record.portalStudentId).trim();
         }
-    }, true);
+        const localId = localStorage.getItem("student_portal_student_id");
+        if (localId && localId.startsWith("BCA-")) {
+            return localId.trim();
+        }
+        const sess = (record && record.sessionYear) || localStorage.getItem("student_tracked_session") || "";
+        const code = (typeof window.getSessionShortCode === "function") ? window.getSessionShortCode(sess) : "2629";
+        return `BCA-${code}-${String(uid || "").slice(-3).padStart(3, "0")}`;
+    }
 
-    const origFetch = window.fetch;
-    window.fetch = function(url, options) {
+    async function ensureFaceApiLoaded() {
+        if (faceModelsReady) return true;
+        if (typeof faceapi === "undefined") return false;
         try {
-            if (
-                typeof url === "string" &&
-                url.includes("api.telegram.org/bot") &&
-                url.includes("/sendMessage") &&
-                options &&
-                typeof options.body === "string"
-            ) {
-                const parsed = JSON.parse(options.body);
-                if (parsed && typeof parsed.text === "string" && parsed.text.includes("STUDENT RETURNED")) {
-                    const lastEdit = parseInt(localStorage.getItem("bsz_last_session_update_ts") || "0", 10) || lastSessionEditAt;
-                    if (lastEdit && (Date.now() - lastEdit) < 15000) {
-                        const freshNow = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-                        parsed.text = parsed.text
-                            .replace(/🕒 \*Current Return:\* [^\n]+/, `🕒 *Session Updated At:* ${freshNow}`)
-                            .replace(/⏮️ \*Last Active Was:\* [^\n]+/, `⏮️ *Last Active Was:* ${freshNow}`)
-                            .replace(/⏳ \*Total Offline Gap:\* _[^\n]+_/, `⏳ *Total Offline Gap:* _0 Seconds (Fresh Session Update)_`);
-                        options = Object.assign({}, options, { body: JSON.stringify(parsed) });
-                    }
+            await Promise.all([
+                faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+                faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
+                faceapi.nets.faceExpressionNet.loadFromUri(FACE_MODEL_URL)
+            ]);
+            faceModelsReady = true;
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    window.verifyPhotoWithAI = async function(imageDataUrl) {
+        if (!imageDataUrl || !imageDataUrl.startsWith("data:image")) {
+            return {
+                isOriginal: false,
+                score: 0,
+                reason: "AI Photo Check Failed: Passport photo is missing.",
+                hindiReason: "आपने अभी तक फोटो अपलोड नहीं की है। कृपया अपनी पासपोर्ट साइज फोटो अपलोड करें।"
+            };
+        }
+
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = async function() {
+                if (img.width < 180 || img.height < 180) {
+                    resolve({
+                        isOriginal: false,
+                        score: 15,
+                        reason: "AI Photo Check Failed: Photo resolution is too small/blurry.",
+                        hindiReason: "यह फोटो बहुत छोटी या धुंधली है। कृपया साफ और बड़ी पासपोर्ट साइज फोटो लगाएं।"
+                    });
+                    return;
                 }
+
+                const tempCanvas = document.createElement("canvas");
+                tempCanvas.width = 64;
+                tempCanvas.height = 64;
+                const tctx = tempCanvas.getContext("2d");
+                tctx.drawImage(img, 0, 0, 64, 64);
+                const pixels = tctx.getImageData(0, 0, 64, 64).data;
+
+                let minLum = 255, maxLum = 0, sumLum = 0;
+                const totalPx = pixels.length / 4;
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const lum = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+                    if (lum < minLum) minLum = lum;
+                    if (lum > maxLum) maxLum = lum;
+                    sumLum += lum;
+                }
+                const avgLum = sumLum / totalPx;
+
+                if ((maxLum - minLum) < 28) {
+                    resolve({
+                        isOriginal: false,
+                        score: 10,
+                        reason: "AI Photo Check Failed: Blank or single-color image detected.",
+                        hindiReason: "यह खाली या एक ही रंग की फोटो है। कृपया अपना असली चेहरा दिखने वाली फोटो लगाएं।"
+                    });
+                    return;
+                }
+
+                if (avgLum < 38) {
+                    resolve({
+                        isOriginal: false,
+                        score: 18,
+                        reason: "AI Photo Check Failed: Photo is too dark.",
+                        hindiReason: "फोटो में बहुत अंधेरा है। कृपया अच्छी रोशनी (Light) में खींची गई साफ फोटो लगाएं।"
+                    });
+                    return;
+                }
+
+                const loaded = await ensureFaceApiLoaded();
+                if (loaded && typeof faceapi !== "undefined") {
+                    try {
+                        const detections = await faceapi
+                            .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.55 }))
+                            .withFaceLandmarks()
+                            .withFaceExpressions();
+
+                        if (!detections || detections.length === 0) {
+                            resolve({
+                                isOriginal: false,
+                                score: 15,
+                                reason: "AI Photo Check Failed: No real human face detected.",
+                                hindiReason: "इस फोटो में किसी असली इंसान का चेहरा नहीं दिख रहा है (कार्टून, फूल-पत्ती या स्क्रीनशॉट मान्य नहीं है)। कृपया अपनी असली पासपोर्ट फोटो लगाएं।"
+                            });
+                            return;
+                        }
+
+                        if (detections.length > 1) {
+                            resolve({
+                                isOriginal: false,
+                                score: 30,
+                                reason: "AI Photo Check Failed: Multiple people detected in photo.",
+                                hindiReason: "इस फोटो में एक से ज़्यादा लोग दिख रहे हैं। आईडी कार्ड के लिए केवल अपनी अकेले की सिंगल पासपोर्ट फोटो लगाएं।"
+                            });
+                            return;
+                        }
+
+                        const person = detections[0];
+                        const confScore = Math.round((person.detection.score || 0) * 100);
+
+                        if (confScore < 72) {
+                            resolve({
+                                isOriginal: false,
+                                score: confScore,
+                                reason: `AI Photo Check Failed: Low real-face clarity (${confScore}%).`,
+                                hindiReason: "चेहरा साफ नहीं दिख रहा है या फोटो में एडिटिंग/फ़िल्टर लगा है। कृपया बिना फ़िल्टर की असली और साफ फोटो अपलोड करें।"
+                            });
+                            return;
+                        }
+
+                        const box = person.detection.box;
+                        const faceAreaRatio = (box.width * box.height) / (img.width * img.height);
+                        if (faceAreaRatio < 0.12) {
+                            resolve({
+                                isOriginal: false,
+                                score: 40,
+                                reason: "AI Photo Check Failed: Face is too far/small in frame.",
+                                hindiReason: "फोटो में आपका चेहरा बहुत दूर और छोटा दिख रहा है। कृपया ज़ूम करके पासपोर्ट साइज (चेहरा पास से) सेट करें।"
+                            });
+                            return;
+                        }
+
+                        const lm = person.landmarks;
+                        const leftEye = lm.getLeftEye();
+                        const rightEye = lm.getRightEye();
+                        const nose = lm.getNose();
+
+                        const leftEyeCenterX = leftEye.reduce((s, p) => s + p.x, 0) / leftEye.length;
+                        const rightEyeCenterX = rightEye.reduce((s, p) => s + p.x, 0) / rightEye.length;
+                        const leftEyeCenterY = leftEye.reduce((s, p) => s + p.y, 0) / leftEye.length;
+                        const rightEyeCenterY = rightEye.reduce((s, p) => s + p.y, 0) / rightEye.length;
+                        const noseTipX = nose[3].x;
+
+                        const eyeDist = Math.abs(rightEyeCenterX - leftEyeCenterX);
+                        const eyeTilt = Math.abs(rightEyeCenterY - leftEyeCenterY) / (eyeDist || 1);
+                        const noseOffset = Math.abs(noseTipX - (leftEyeCenterX + rightEyeCenterX) / 2) / (eyeDist || 1);
+
+                        if (eyeTilt > 0.28 || noseOffset > 0.35) {
+                            resolve({
+                                isOriginal: false,
+                                score: 45,
+                                reason: "AI Photo Check Failed: Face is tilted or sideways.",
+                                hindiReason: "फोटो में आपका चेहरा तिरछा या साइड की तरफ मुड़ा हुआ है। कृपया कैमरे की तरफ सीधा देखकर खींची गई फोटो लगाएं।"
+                            });
+                            return;
+                        }
+
+                        const expr = person.expressions || {};
+                        const abnormalScore = Math.max(
+                            expr.disgusted || 0,
+                            expr.fearful || 0,
+                            expr.angry || 0,
+                            expr.surprised || 0
+                        );
+
+                        if (abnormalScore > 0.65) {
+                            resolve({
+                                isOriginal: false,
+                                score: 35,
+                                reason: "AI Photo Check Failed: Funny/Meme/Abnormal facial expression detected.",
+                                hindiReason: "फोटो में अजीब मुंह/मीम (Meme) या फ़िल्टर वाला एक्सप्रेशन दिख रहा है। आईडी कार्ड के लिए कृपया सामान्य (Normal) पासपोर्ट साइज फोटो लगाएं।"
+                            });
+                            return;
+                        }
+
+                        resolve({
+                            isOriginal: true,
+                            score: confScore,
+                            reason: `Verified Original Passport Photo (${confScore}%)`,
+                            hindiReason: "असली पासपोर्ट फोटो सत्यापित हो गई है।"
+                        });
+                        return;
+                    } catch (err) {}
+                }
+
+                resolve({
+                    isOriginal: true,
+                    score: 75,
+                    reason: "Verified Photo Structure",
+                    hindiReason: "फोटो सत्यापित हो गई है।"
+                });
+            };
+            img.onerror = function() {
+                resolve({
+                    isOriginal: false,
+                    score: 0,
+                    reason: "AI Photo Check Failed: Corrupted image file.",
+                    hindiReason: "यह फोटो फाइल खराब है। कृपया दूसरी साफ फोटो चुनें।"
+                });
+            };
+            img.src = imageDataUrl;
+        });
+    };
+
+    window.handleBannedPhotoSelect = function(input) {
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+
+        const applyPreview = (dataUrl) => {
+            bannedCroppedPhotoData = dataUrl;
+            const prev = document.getElementById("bannedUpdatePhotoPreview");
+            const ph = document.getElementById("bannedUpdatePhotoPh");
+            const st = document.getElementById("bannedUpdatePhotoStatus");
+            if (prev) { prev.src = dataUrl; prev.style.display = "block"; }
+            if (ph) ph.style.display = "none";
+            if (st) { st.innerText = "✓ Nayi photo crop ho gayi hai (AI check ke liye ready)"; st.style.color = "#00ff88"; }
+        };
+
+        if (typeof window.openBszPhotoCropper === "function") {
+            window.openBszPhotoCropper(file, function(croppedUrl) {
+                applyPreview(croppedUrl);
+            });
+        } else {
+            const reader = new FileReader();
+            reader.onload = (e) => applyPreview(e.target.result);
+            reader.readAsDataURL(file);
+        }
+    };
+
+    function formatSnapshotLine(snap) {
+        if (!snap) return "N/A";
+        return `${snap.studentName || "N/A"} | ${snap.mobileNumber || "N/A"} | ${snap.collegeName || "N/A"} | ${snap.currentSemester || "N/A"} | ${snap.sessionYear || "N/A"}`;
+    }
+
+    window.updateWhatsAppAppealLink = function(userData, studentUID, queuePosition) {
+        const waLinkElem = document.getElementById("whatsappAppealDynamicLink");
+        if (!waLinkElem) return;
+
+        const studentId = resolveStudentDisplayId(userData, studentUID);
+        const prevSnap = userData.previousSnapshot || {
+            studentName: userData.studentName || "N/A",
+            mobileNumber: userData.mobileNumber || "N/A",
+            collegeName: userData.collegeName || "N/A",
+            currentSemester: userData.currentSemester || "N/A",
+            sessionYear: userData.sessionYear || "N/A"
+        };
+
+        const curSnap = {
+            studentName: userData.studentName || "N/A",
+            mobileNumber: userData.mobileNumber || "N/A",
+            collegeName: userData.collegeName || "N/A",
+            currentSemester: userData.currentSemester || "N/A",
+            sessionYear: userData.sessionYear || "N/A"
+        };
+
+        const isUpdated = userData.isProfileUpdated ? "YES (Updated)" : "NO (Pending)";
+
+        const waText =
+            `🚨 *BCA STUDY ZONE - UNBLOCK APPEAL REQUEST* 🚨\n\n` +
+            `🪪 *Student ID:* ${studentId}\n` +
+            `🆔 *User ID:* ${studentUID}\n` +
+            `📊 *Queue #:* #${queuePosition}\n\n` +
+            `📌 *PREVIOUS / OLD RECORD:*\n` +
+            `• ${formatSnapshotLine(prevSnap)}\n\n` +
+            `✨ *CURRENT / NEW RECORD:*\n` +
+            `• ${formatSnapshotLine(curSnap)}\n\n` +
+            `📝 *Updated:* ${isUpdated}\n` +
+            `🤖 *AI Check:* ${userData.aiPhotoStatus || "Pending"}\n` +
+            `⚠️ *Ban Reason:* ${userData.banReason || "Policy Violation"}`;
+
+        waLinkElem.href = `https://wa.me/917061637118?text=${encodeURIComponent(waText)}`;
+    };
+
+    window.submitBannedProfileUpdate = async function() {
+        const uid = localStorage.getItem("student_portal_uid");
+        const nameEl = document.getElementById("bannedUpdateName");
+        const mobEl = document.getElementById("bannedUpdateMobile");
+        const colEl = document.getElementById("bannedUpdateCollege");
+        const semEl = document.getElementById("bannedUpdateSem");
+        const sesEl = document.getElementById("bannedUpdateSession");
+        const btn = document.getElementById("bannedUpdateBtn");
+
+        if (!uid || !nameEl || !mobEl || !colEl || !semEl || !sesEl) return;
+
+        const newName = nameEl.value.trim();
+        const newMob = mobEl.value.trim();
+        const newCol = colEl.value;
+        const newSem = semEl.value;
+        const newSes = sesEl.value;
+
+        if (!bannedCroppedPhotoData) {
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: 'warning',
+                    title: '📷 नई फोटो जरूरी है!',
+                    html: '<p style="color:#fff; font-size:1.25rem;">अकाउंट अनब्लॉक करने के लिए कृपया अपनी <b>नई और असली पासपोर्ट साइज फोटो</b> अपलोड व क्रॉप करें। पुरानी फोटो मान्य नहीं होगी।</p>',
+                    confirmButtonColor: '#009dff',
+                    background: '#0b1329',
+                    color: '#ffffff'
+                });
+            } else {
+                alert("⚠️ Nayi asli passport-size photo upload aur crop karna zaroori hai!");
             }
-        } catch (err) {}
-        return origFetch.call(this, url, options);
+            return;
+        }
+
+        if (!newName || !newMob || !newCol || !newSem || !newSes) {
+            alert("⚠️ सभी जानकारी जरूरी है!\n\nकृपया Full Name, Mobile Number, College, Semester और Session सभी सही-सही भरें।");
+            return;
+        }
+
+        if (!/^[6-9]\d{9}$/.test(newMob)) {
+            alert("⚠️ गलत मोबाइल नंबर!\n\nकृपया 6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का सही मोबाइल नंबर डालें।");
+            mobEl.focus();
+            return;
+        }
+
+        const nameCheck = (typeof validateStudentName === "function")
+            ? validateStudentName(newName)
+            : { isValid: true, reason: "" };
+
+        if (!nameCheck.isValid) {
+            alert("⚠️ गलत नाम (Invalid Name):\n\nकृपया अपना पूरा असली नाम (First Name + Last Name) लिखें।");
+            nameEl.focus();
+            return;
+        }
+
+        const semActive = (typeof activeSemestersMap !== "undefined" && activeSemestersMap[newSem] !== undefined)
+            ? activeSemestersMap[newSem] !== false
+            : true;
+
+        if (!semActive) {
+            alert(`⚠️ ${newSem} अभी Admin द्वारा बंद (Inactive) है। कृपया सही सेमेस्टर चुनें।`);
+            semEl.focus();
+            return;
+        }
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "🤖 AI फोटो और जानकारी की जांच कर रहा है...";
+        }
+
+        try {
+            const aiResult = await window.verifyPhotoWithAI(bannedCroppedPhotoData);
+            if (!aiResult.isOriginal) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = "Verify with AI & Update Details 💾";
+                }
+                if (typeof Swal !== "undefined") {
+                    Swal.fire({
+                        icon: 'error',
+                        title: '<span style="color:#ff3838; font-size:1.55rem;">❌ फोटो अस्वीकृत (AI Check Failed)</span>',
+                        html: `<p style="color:#ffffff; font-size:1.3rem; line-height:1.6; font-weight:600;">${aiResult.hindiReason || aiResult.reason}</p>`,
+                        confirmButtonText: 'दूसरी असली फोटो लगाएं 📷',
+                        confirmButtonColor: '#ff3838',
+                        background: '#0b1329',
+                        color: '#ffffff'
+                    });
+                } else {
+                    alert("❌ " + (aiResult.hindiReason || aiResult.reason));
+                }
+                return;
+            }
+
+            const res = await fetch(`${USERS_URL}/${uid}.json`);
+            const oldData = await res.json() || {};
+            const studentId = resolveStudentDisplayId(oldData, uid);
+
+            const prevSnapshot = {
+                studentName: oldData.studentName || localStorage.getItem("student_tracked_name") || "N/A",
+                mobileNumber: oldData.mobileNumber || localStorage.getItem("student_tracked_mobile") || "N/A",
+                collegeName: oldData.collegeName || localStorage.getItem("student_tracked_college") || "N/A",
+                currentSemester: oldData.currentSemester || localStorage.getItem("student_tracked_sem") || "N/A",
+                sessionYear: oldData.sessionYear || localStorage.getItem("student_tracked_session") || "N/A"
+            };
+
+            const formattedName = newName.replace(/\b\w/g, c => c.toUpperCase());
+            const updateTime = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+            const newSnapshot = {
+                studentName: formattedName,
+                mobileNumber: newMob,
+                collegeName: newCol,
+                currentSemester: newSem,
+                sessionYear: newSes
+            };
+
+            const payload = {
+                studentName: formattedName,
+                mobileNumber: newMob,
+                collegeName: newCol,
+                currentSemester: newSem,
+                sessionYear: newSes,
+                portalStudentId: studentId,
+                photoData: bannedCroppedPhotoData,
+                aiPhotoStatus: aiResult.reason,
+                previousSnapshot: prevSnapshot,
+                originalName: prevSnapshot.studentName,
+                originalMobile: prevSnapshot.mobileNumber,
+                originalCollege: prevSnapshot.collegeName,
+                originalSem: prevSnapshot.currentSemester,
+                originalSession: prevSnapshot.sessionYear,
+                isProfileUpdated: true,
+                status: "active",
+                banReason: "",
+                lastUpdatedTime: updateTime
+            };
+
+            await fetch(`${USERS_URL}/${uid}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            localStorage.setItem("student_tracked_name", formattedName);
+            localStorage.setItem("student_tracked_mobile", newMob);
+            localStorage.setItem("student_tracked_college", newCol);
+            localStorage.setItem("student_tracked_sem", newSem);
+            localStorage.setItem("student_tracked_session", newSes);
+            localStorage.setItem("student_portal_student_id", studentId);
+            localStorage.setItem("student_profile_photo_data", bannedCroppedPhotoData);
+            bannedCroppedPhotoData = "";
+
+            if (typeof updateStudentHeaderProfile === "function") updateStudentHeaderProfile();
+
+            const logText =
+                `🔄 *BANNED PROFILE VERIFIED & AUTO-UNBLOCKED* 🔄\n\n` +
+                `🪪 *Student ID:* \`${studentId}\`\n` +
+                `🆔 *UID:* \`${uid}\`\n` +
+                `📊 *Result:* 🟢 AUTO-UNBLOCKED\n` +
+                `🤖 *AI Photo:* ${aiResult.reason}\n` +
+                `🕒 *Time:* ${updateTime}\n\n` +
+                `❌ *OLD:* ${formatSnapshotLine(prevSnapshot)}\n` +
+                `✅ *NEW:* ${formatSnapshotLine(newSnapshot)}`;
+
+            fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: TG_CHAT, text: logText, parse_mode: 'Markdown' })
+            }).catch(() => {});
+
+            alert(`🎉 बधाई हो! आपकी नई पासपोर्ट फोटो और सभी विवरण सत्यापित हो गए हैं। आपका ID (${studentId}) अनब्लॉक कर दिया गया है।`);
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "Verify with AI & Update Details 💾";
+            }
+
+            if (typeof window.verifyStudentAccessStatus === "function") {
+                window.verifyStudentAccessStatus();
+            }
+        } catch (err) {
+            alert("❌ नेटवर्क समस्या! कृपया इंटरनेट चेक करके पुनः प्रयास करें।");
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "Verify with AI & Update Details 💾";
+            }
+        }
+    };
+
+    window.toggleUserBanStatus = async function(targetUID, newStatus) {
+        let banReason = "";
+
+        if (newStatus === "banned") {
+            const presetReasons = [
+                "Non-Original / Cartoon / Fake Photo (AI Check Fail)",
+                "Fake / Junk / Single Name (Galat Naam)",
+                "Invalid Mobile Number (Galat Mobile)",
+                "Wrong College / Semester / Session (Galat Academic Info)",
+                "Spam / Policy Violation on Portal"
+            ];
+
+            if (typeof Swal !== "undefined") {
+                const { value: picked } = await Swal.fire({
+                    title: '<span style="color:#ff3838; font-size:1.45rem; font-weight:800;">🚫 Select Ban Reason</span>',
+                    html: `
+                        <div style="text-align:left; display:flex; flex-direction:column; gap:8px;">
+                            <label style="color:#cbd5e1; font-size:1.1rem; font-weight:600;">Choose reason from list:</label>
+                            <select id="admin-ban-reason-select" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.15rem;">
+                                ${presetReasons.map(r => `<option value="${r}">${r}</option>`).join("")}
+                                <option value="__CUSTOM__">✏️ Custom Reason (Khud likhna hai)</option>
+                            </select>
+                            <input type="text" id="admin-ban-custom-input" placeholder="Apna custom ban reason likhein..." style="display:none; width:100%; padding:10px; border-radius:8px; border:1px solid #00f7ff; background:#0f172a; color:#fff; font-size:1.15rem; box-sizing:border-box;">
+                        </div>
+                    `,
+                    didOpen: () => {
+                        const sel = document.getElementById("admin-ban-reason-select");
+                        const inp = document.getElementById("admin-ban-custom-input");
+                        if (sel && inp) {
+                            sel.addEventListener("change", () => {
+                                inp.style.display = sel.value === "__CUSTOM__" ? "block" : "none";
+                            });
+                        }
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: 'Confirm BAN 🚫',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#ff3838',
+                    cancelButtonColor: '#475569',
+                    background: '#1e293b',
+                    color: '#ffffff',
+                    preConfirm: () => {
+                        const sel = document.getElementById("admin-ban-reason-select").value;
+                        const cus = document.getElementById("admin-ban-custom-input").value.trim();
+                        if (sel === "__CUSTOM__") {
+                            if (!cus) {
+                                Swal.showValidationMessage("Custom reason likhein ya upar se koi option chunein!");
+                                return false;
+                            }
+                            return cus;
+                        }
+                        return sel;
+                    }
+                });
+
+                if (!picked) return;
+                banReason = picked;
+            } else {
+                banReason = presetReasons[0];
+            }
+        }
+
+        const actionLabel = newStatus === "banned" ? "BAN" : "UNBLOCK";
+        if (!confirm(`Are you sure you want to ${actionLabel} Student UID: ${targetUID}?`)) return;
+
+        const patchBody = {
+            status: newStatus,
+            banReason: banReason,
+            updatedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        };
+
+        if (newStatus === "banned" && banReason.toLowerCase().includes("photo")) {
+            patchBody.photoData = "";
+        }
+
+        fetch(`${USERS_URL}/${targetUID}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patchBody)
+        })
+        .then(() => {
+            alert(`✅ Student [${targetUID}] is now ${newStatus === "banned" ? "BANNED" : "ACTIVE"}!`);
+            if (typeof window.loadLiveStudentsList === "function") window.loadLiveStudentsList();
+            if (typeof window.verifyStudentAccessStatus === "function") window.verifyStudentAccessStatus();
+        })
+        .catch(() => alert("❌ Network Error! Unable to update student status."));
     };
 })();
+
+// =========================================================================
+// 📖 IN-PAGE RESOURCE READER ENGINE (BACK BUTTON + ZERO REFRESH)
+// =========================================================================
+window.openBszResourceReader = function(url, title) {
+    const overlay = document.getElementById("bszResourceReaderOverlay");
+    const frame = document.getElementById("bszResourceReaderFrame");
+    const titleEl = document.getElementById("bszReaderTitle");
+    const extLink = document.getElementById("bszReaderExternalLink");
+    const loader = document.getElementById("bszReaderLoader");
+
+    if (!overlay || !frame) {
+        window.open(url, "_blank");
+        return;
+    }
+
+    if (titleEl) titleEl.innerText = title || "BCA Study Zone";
+    if (extLink) extLink.href = url;
+    if (loader) loader.style.display = "block";
+
+    frame.onload = function() {
+        if (loader) loader.style.display = "none";
+    };
+
+    frame.src = url;
+    overlay.style.display = "flex";
+    document.body.style.overflow = "hidden";
+
+    if (typeof Swal !== "undefined" && Swal.isVisible()) {
+        Swal.close();
+    }
+
+    try {
+        window.history.pushState({ bszReaderOpen: true }, "", "#reader");
+    } catch (e) {}
+};
+
+window.closeBszResourceReader = function(fromPopState) {
+    const overlay = document.getElementById("bszResourceReaderOverlay");
+    const frame = document.getElementById("bszResourceReaderFrame");
+
+    if (overlay) overlay.style.display = "none";
+    if (frame) frame.src = "";
+    document.body.style.overflow = "auto";
+
+    if (!fromPopState && window.location.hash === "#reader") {
+        try {
+            window.history.back();
+        } catch (e) {}
+    }
+};
+
+window.addEventListener("popstate", function() {
+    const overlay = document.getElementById("bszResourceReaderOverlay");
+    if (overlay && overlay.style.display === "flex") {
+        window.closeBszResourceReader(true);
+    }
+});
+
+document.addEventListener("click", function(e) {
+    const anchor = e.target.closest("a");
+    if (!anchor) return;
+
+    const href = anchor.getAttribute("href");
+    if (!href || href.startsWith("#") || href.startsWith("javascript:") || href.startsWith("tel:") || href.startsWith("mailto:")) {
+        return;
+    }
+
+    if (anchor.classList.contains("swal-share-wa-btn") || anchor.id === "bszReaderExternalLink") {
+        return;
+    }
+
+    const isInternalStudyPage =
+        !href.startsWith("http") &&
+        (href.startsWith("Syllabus/") || href.startsWith("PYQ/") || href.startsWith("Notes/"));
+
+    if (isInternalStudyPage) {
+        e.preventDefault();
+        const cleanTitle = anchor.innerText.replace("✓", "").trim() || "Study Material";
+        window.openBszResourceReader(href, cleanTitle);
+    }
+}, true);
