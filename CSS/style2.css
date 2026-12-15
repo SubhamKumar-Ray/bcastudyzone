@@ -370,7 +370,6 @@
     border-color: #334155;
 }
 
-
 /* =========================================================================
    🚀 MY PROJECTS POPUP & CARD STYLING
 ========================================================================= */
@@ -405,14 +404,6 @@
 .bsz-proj-popup-item:hover {
     transform: translateY(-2px);
     border-color: #00f7ff;
-}
-
-.bsz-proj-item-ai {
-    border-left: 5px solid #2563eb;
-}
-
-.bsz-proj-item-medicos {
-    border-left: 5px solid #059669;
 }
 
 .bsz-proj-popup-head {
