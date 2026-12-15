@@ -2,16 +2,6 @@
    👑 ULTRA-PREMIUM STUDENT PROFILE STYLESHEET (style1.css)
 ========================================================================= */
 
-/* Header Icons Bar */
-.header .icons {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    height: 100% !important;
-    line-height: normal !important;
-}
-
 /* Header Avatar Trigger */
 .custom-profile-trigger {
     width: 38px !important;
@@ -55,7 +45,7 @@
     top: 65px !important;
     right: 20px !important;
     width: 295px !important;
-    background-color: #0b1329 !important; /* 100% Solid Dark Navy */
+    background-color: #0b1329 !important;
     border: 2px solid #00f7ff !important;
     border-radius: 20px !important;
     padding: 20px 16px !important;
@@ -187,6 +177,28 @@
     margin-top: 6px !important;
 }
 
+.modal-btn-idcard {
+    width: 100% !important;
+    padding: 11px 0 !important;
+    border-radius: 10px !important;
+    font-size: 1.3rem !important;
+    font-weight: 800 !important;
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    color: #ffffff !important;
+    border: none !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+    transition: transform 0.2s ease !important;
+}
+
+.modal-btn-idcard:hover {
+    transform: translateY(-2px) !important;
+}
+
 .modal-btn-edit {
     width: 100% !important;
     padding: 11px 0 !important;
@@ -231,33 +243,7 @@
     color: #ffffff !important;
 }
 
-/* 💻 Laptop me Menu Button Hide Rule */
-@media screen and (min-width: 769px) {
-    #menu-btn,
-    .header .icons #menu-btn,
-    .header .icons .fa-bars {
-        display: none !important;
-        visibility: hidden !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
-        width: 0 !important;
-        height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-}
-
-/* 📱 Mobile & Tablet Responsive Adjustments */
 @media screen and (max-width: 768px) {
-    #menu-btn {
-        display: inline-flex !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        pointer-events: auto !important;
-        width: 4rem !important;
-        height: 4rem !important;
-    }
-
     #profilePopupModal {
         right: 12px !important;
         top: 60px !important;
@@ -265,54 +251,11 @@
         padding: 16px 12px !important;
     }
 }
+
 /* SweetAlert ko Tracking modal ke upar rakhne ke liye */
 .swal2-container {
     z-index: 100000000 !important;
 }
-/* =========================================================================
-   🎯 PERFECT CENTER ALIGNMENT FOR ALL HEADER ICONS (MOBILE & TABLET)
-========================================================================= */
-
-/* Sabhi icons ka container flexbox center */
-.header .icons {
-    display: flex !important;
-    align-items: center !important;         /* Sabko ekdum barabar vertically center rakhega */
-    justify-content: flex-end !important;
-    gap: 8px !important;
-    height: 100% !important;
-    line-height: 1 !important;
-}
-
-/* Avatar, Moon, aur Menu Button teeno ka size aur center alignment ek jaisa */
-.custom-profile-trigger,
-.header .icons #theme-icon,
-.header .icons #menu-btn {
-    display: inline-flex !important;
-    align-items: center !important;         /* Icon ko box ke theek beech me rakhega */
-    justify-content: center !important;      /* Horizontally center */
-    width: 38px !important;                 /* Moon aur Avatar ke barabar width */
-    height: 38px !important;                /* Moon aur Avatar ke barabar height */
-    line-height: normal !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    vertical-align: middle !important;
-    box-sizing: border-box !important;
-}
-
-/* Menu Button ka Icon Alignment */
-#menu-btn {
-    font-size: 1.8rem !important;
-    cursor: pointer !important;
-}
-
-/* 💻 Laptop/Desktop Screen par Menu Button Hide */
-@media screen and (min-width: 769px) {
-    #menu-btn,
-    .header .icons #menu-btn {
-        display: none !important;
-    }
-}
-
 
 /* =========================================================================
    🏛️ NEW 4-TIER INSTITUTIONAL HEADER & 4-COLUMN FOOTER (RESPONSIVE)
@@ -681,9 +624,15 @@
     align-items: center;
     gap: 24px;
     font-size: 1.3rem;
-    font-weight: 500;
-    color: #fef08a;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #ffffff !important;
     animation: instMarquee 26s linear infinite;
+}
+
+.inst-ticker-move span {
+    color: #ffffff !important;
+    font-weight: 700 !important;
 }
 
 .inst-ticker-track:hover .inst-ticker-move {
@@ -695,7 +644,6 @@
     100% { transform: translateX(-100%); }
 }
 
-/* Notice section top spacing fix for sticky header */
 .notice-section {
     margin-top: 25px !important;
 }
@@ -892,10 +840,62 @@
 
 @media (max-width: 768px) {
     .inst-quick-links {
-        display: none; /* Mobile par topbar clean rakhne ke liye */
+        display: none;
+    }
+    .inst-topbar {
+        padding: 7px 0 !important;
     }
     .inst-topbar-inner {
+        display: flex !important;
+        width: 100% !important;
+        padding: 0 14px !important;
         justify-content: space-between;
+    }
+    .inst-topbar-right {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+    }
+    .inst-social-mini {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+    .inst-social-mini a {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 1.35rem !important;
+        color: #ffffff !important;
+    }
+    .inst-user-controls {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        margin-left: auto !important;
+    }
+    .inst-user-controls .custom-profile-trigger {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        font-size: 1.45rem !important;
+        border: 2px solid #ffffff !important;
+    }
+    .inst-user-controls #headerAvatarInitial {
+        color: #ffffff !important;
+    }
+    .inst-theme-btn {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        font-size: 1.45rem !important;
+        background: rgba(255, 255, 255, 0.16) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
     }
     .inst-brandbar-inner {
         flex-direction: column;
@@ -926,38 +926,133 @@
     .inst-widget-text span {
         font-size: 1.05rem;
     }
+
+    /* Compact Right-Floating Mobile Menu + Left-Side Sub-Dropdown */
+    .inst-navbar {
+        position: relative !important;
+        overflow: visible !important;
+        z-index: 9999 !important;
+    }
+    .inst-navbar-inner {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        padding: 5px 10px !important;
+    }
     .inst-mobile-toggle {
-        display: flex;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 5px 11px !important;
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        border-radius: 6px !important;
+        color: #ffffff !important;
     }
-    .inst-nav-list {
-        display: none;
-        flex-direction: column;
-        align-items: stretch;
-        background: #17205e;
-        padding-bottom: 10px;
+    .inst-mobile-toggle span,
+    .inst-mobile-toggle i {
+        color: #ffffff !important;
     }
-    .inst-nav-list.inst-nav-open {
-        display: flex;
+    .inst-mobile-toggle:active {
+        background: #b91c1c !important;
     }
-    .inst-nav-list > li > a {
-        justify-content: space-between;
-        padding: 12px 16px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    .inst-navbar .inst-nav-list {
+        display: none !important;
+        position: absolute !important;
+        top: calc(100% + 4px) !important;
+        right: 8px !important;
+        left: auto !important;
+        width: 145px !important;
+        overflow: visible !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        background: #131b4e !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        border-top: 3px solid #b91c1c !important;
+        border-radius: 10px !important;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+        padding: 4px 0 !important;
+        margin: 0 !important;
+        z-index: 10050 !important;
+    }
+    .inst-navbar .inst-nav-list.inst-nav-open {
+        display: flex !important;
+    }
+    .inst-navbar .inst-nav-list > li {
+        position: relative !important;
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .inst-navbar .inst-nav-list > li > a {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 8px 10px !important;
+        font-size: 1.2rem !important;
+        font-weight: 600 !important;
+        line-height: 1.3 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    .inst-navbar .inst-nav-list > li:last-child > a {
+        border-bottom: none !important;
     }
     .inst-has-drop:hover .inst-dropdown {
         display: none;
     }
-    .inst-has-drop.inst-drop-open .inst-dropdown {
-        display: block;
-        position: static;
-        box-shadow: none;
-        border-radius: 0;
-        background: #0f1747;
+    .inst-navbar .inst-has-drop .inst-dropdown {
+        display: none !important;
+        position: absolute !important;
+        top: 0 !important;
+        right: calc(100% + 5px) !important;
+        left: auto !important;
+        width: 144px !important;
+        max-width: calc(100vw - 165px) !important;
+        max-height: 60vh !important;
+        overflow-y: auto !important;
+        background: #0c1238 !important;
+        border: 1.5px solid #00f7ff !important;
+        border-top: 3px solid #b91c1c !important;
+        border-radius: 10px !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65) !important;
+        padding: 4px 0 !important;
+        z-index: 10060 !important;
     }
-    .inst-dropdown li a {
+    .inst-navbar .inst-has-drop.inst-drop-open .inst-dropdown {
+        display: block !important;
+    }
+    .inst-navbar .inst-has-drop.inst-drop-open > a {
+        background: #b91c1c !important;
+        color: #ffffff !important;
+    }
+    .inst-navbar .inst-dropdown li {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+    }
+    .inst-navbar .inst-dropdown li a {
+        display: block !important;
+        padding: 8px 10px !important;
+        font-size: 1.12rem !important;
+        font-weight: 500 !important;
         color: #e2e8f0 !important;
-        padding-left: 28px;
-        border-bottom-color: rgba(255, 255, 255, 0.06);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    .inst-navbar .inst-dropdown li:last-child a {
+        border-bottom: none !important;
+    }
+    .inst-navbar .inst-dropdown li a:hover,
+    .inst-navbar .inst-dropdown li a:active {
+        background: #1e2a78 !important;
+        color: #00f7ff !important;
     }
     .inst-footer-grid {
         grid-template-columns: 1fr;
@@ -969,133 +1064,13 @@
 }
 
 /* =========================================================================
-   ✨ PRO POLISH: RIGHT-SIDE MENU BUTTON & CLEAN TOPBAR ALIGNMENT
-========================================================================= */
-
-/* 1. Latest Update wali chalti hui line ko Pure White aur Bold rakhne ke liye */
-.inst-ticker-move,
-.inst-ticker-move span {
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.3px;
-}
-
-/* 2. Mobile Topbar (Red Strip) ko Left-Right Professional Set karne ke liye */
-@media (max-width: 768px) {
-    .inst-topbar {
-        padding: 7px 0 !important;
-    }
-
-    .inst-topbar-inner {
-        display: flex !important;
-        width: 100% !important;
-        padding: 0 14px !important;
-    }
-
-    .inst-topbar-right {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        width: 100% !important;
-    }
-
-    /* Social Icons Left side me clean pill container me */
-    .inst-social-mini {
-        display: flex !important;
-        align-items: center !important;
-        gap: 10px !important;
-    }
-
-    .inst-social-mini a {
-        width: 30px !important;
-        height: 30px !important;
-        border-radius: 50% !important;
-        background: rgba(255, 255, 255, 0.14) !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        font-size: 1.35rem !important;
-        color: #ffffff !important;
-    }
-
-    /* Profile 'S' aur Moon Icon Right side me ekdum barabar size me */
-    .inst-user-controls {
-        display: flex !important;
-        align-items: center !important;
-        gap: 10px !important;
-        margin-left: auto !important;
-    }
-
-    .inst-user-controls .custom-profile-trigger {
-        width: 34px !important;
-        height: 34px !important;
-        min-width: 34px !important;
-        font-size: 1.45rem !important;
-        border: 2px solid #ffffff !important;
-    }
-
-    .inst-user-controls #headerAvatarInitial {
-        color: #ffffff !important; /* Red 'S' ki jagah crisp white 'S' */
-    }
-
-    .inst-theme-btn {
-        width: 34px !important;
-        height: 34px !important;
-        min-width: 34px !important;
-        font-size: 1.45rem !important;
-        background: rgba(255, 255, 255, 0.16) !important;
-        border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
-    }
-
-    /* 3. Navy Bar me MENU Button ko Right Side me Professional Look dene ke liye */
-    .inst-navbar-inner {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: flex-end !important; /* Right side alignment */
-        padding: 6px 14px !important;
-    }
-
-    .inst-mobile-toggle {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 8px !important;
-        margin-left: auto !important;
-        padding: 7px 15px !important;
-        background: rgba(255, 255, 255, 0.12) !important;
-        border: 1px solid rgba(255, 255, 255, 0.3) !important;
-        border-radius: 6px !important;
-        color: #ffffff !important;
-        font-size: 1.4rem !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.6px !important;
-    }
-
-    .inst-mobile-toggle span,
-    .inst-mobile-toggle i {
-        color: #ffffff !important; /* Red text hata kar clean white kiya */
-    }
-
-    .inst-mobile-toggle:active {
-        background: #b91c1c !important;
-    }
-
-    .inst-nav-list {
-        width: 100% !important;
-        margin-top: 6px !important;
-    }
-}
-
-/* =========================================================================
    ✨ DISTINCT EDITORIAL BOX DESIGN FOR "ABOUT BCA" & "ABOUT US" INFO SECTIONS
-   (Team Member Slider & Feedback Form remain untouched)
 ========================================================================= */
 
 .about {
     padding: 4.5rem 6% !important;
 }
 
-/* 1. ABOUT BCA BOX — Left Navy Accent + Soft Tinted Academic Card */
 .bca_info {
     position: relative !important;
     display: flex !important;
@@ -1119,7 +1094,6 @@
     box-shadow: 0 18px 38px rgba(30, 42, 120, 0.13) !important;
 }
 
-/* 2. ABOUT US (PLATFORM MISSION) BOX — Right Crimson Accent + Reverse Asymmetric Frame */
 .about_info {
     position: relative !important;
     display: flex !important;
@@ -1144,7 +1118,6 @@
     box-shadow: 0 18px 38px rgba(185, 28, 28, 0.12) !important;
 }
 
-/* Image Frame Inside About BCA & About Us */
 .bca_info .image,
 .about_info .image {
     flex: 0 0 280px !important;
@@ -1166,7 +1139,6 @@
     display: block !important;
 }
 
-/* Text Styling Inside Both Boxes */
 .bca_info .info,
 .about_info .info {
     flex: 1 !important;
@@ -1205,7 +1177,6 @@
     font-weight: 400 !important;
 }
 
-/* Dark Mode Support for Both Special Boxes */
 .dark-mode .bca_info {
     background: linear-gradient(135deg, #181e2c 0%, #1e2638 100%) !important;
     border-color: #2e384d !important;
@@ -1234,7 +1205,6 @@
     color: #cbd5e1 !important;
 }
 
-/* Mobile & Tablet Responsive Stack */
 @media (max-width: 850px) {
     .bca_info,
     .about_info {
@@ -1266,12 +1236,11 @@
         font-size: 1.4rem !important;
     }
 }
+
 /* =========================================================================
    🎨 INTERACTIVE STUDY ZONE DASHBOARD — 3 DISTINCT CARD COLOR THEMES
-   (Card 1: Emerald Green | Card 2: Crimson Red | Card 3: Royal Blue)
 ========================================================================= */
 
-/* 1️⃣ FIRST BOX: SYLLABUS CARD (EMERALD GREEN THEME) */
 .dashboard-display-grid .sem-display-card:nth-child(3n + 1) {
     background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%) !important;
     border: 1px solid #bbf7d0 !important;
@@ -1297,7 +1266,6 @@
     background: linear-gradient(135deg, #059669, #10b981) !important;
 }
 
-/* 2️⃣ SECOND BOX: PYQ HUB CARD (CRIMSON RED THEME) */
 .dashboard-display-grid .sem-display-card:nth-child(3n + 2) {
     background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%) !important;
     border: 1px solid #fecaca !important;
@@ -1323,7 +1291,6 @@
     background: linear-gradient(135deg, #b91c1c, #dc2626) !important;
 }
 
-/* 3️⃣ THIRD BOX: STUDY NOTES CARD (ROYAL BLUE THEME) */
 .dashboard-display-grid .sem-display-card:nth-child(3n + 3) {
     background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%) !important;
     border: 1px solid #bfdbfe !important;
@@ -1349,7 +1316,6 @@
     background: linear-gradient(135deg, #1e2a78, #2563eb) !important;
 }
 
-/* 🌑 DARK MODE SUPPORT FOR ALL 3 DISTINCT CARDS */
 .dark-mode .dashboard-display-grid .sem-display-card:nth-child(3n + 1) {
     background: linear-gradient(180deg, #1c202b 0%, #132520 100%) !important;
     border-color: #065f46 !important;
@@ -1372,28 +1338,6 @@
    🪪 OFFICIAL DIGITAL STUDENT ID CARD STYLESHEET (100% RESPONSIVE)
 ========================================================================= */
 
-.modal-btn-idcard {
-    width: 100% !important;
-    padding: 11px 0 !important;
-    border-radius: 10px !important;
-    font-size: 1.3rem !important;
-    font-weight: 800 !important;
-    background: linear-gradient(135deg, #10b981, #059669) !important;
-    color: #ffffff !important;
-    border: none !important;
-    cursor: pointer !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
-    transition: transform 0.2s ease !important;
-}
-
-.modal-btn-idcard:hover {
-    transform: translateY(-2px) !important;
-}
-
 .idcard-modal-overlay {
     position: fixed;
     inset: 0;
@@ -1403,48 +1347,54 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 8px 12px !important;
+    overflow: hidden !important;
     box-sizing: border-box;
 }
 
 .idcard-modal-wrapper {
     position: relative;
     width: 100%;
-    max-width: 560px;
+    max-width: 450px !important;
+    max-height: 97dvh !important;
     background: #0f172a;
     border: 1.5px solid #334155;
-    border-radius: 20px;
-    padding: 24px 20px 20px 20px;
+    border-radius: 16px !important;
+    padding: 10px 12px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
     box-sizing: border-box;
 }
 
 .idcard-close-btn {
     position: absolute;
-    top: -12px;
-    right: -12px;
-    width: 36px;
-    height: 36px;
+    top: 6px !important;
+    right: 6px !important;
+    width: 30px !important;
+    height: 30px !important;
     border-radius: 50%;
     background: #dc2626;
     color: #ffffff;
     border: 2px solid #ffffff;
-    font-size: 20px;
+    font-size: 17px !important;
     font-weight: bold;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
     z-index: 10;
 }
 
-/* SMART CARD DESIGN */
 .bsz-smart-idcard {
     width: 100%;
     background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
-    border-radius: 16px;
-    overflow: hidden;
-    border: 2px solid #1e2a78;
+    border-radius: 13px !important;
+    overflow: hidden !important;
+    border: 2px solid #1e2a78 !important;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
     color: #0f172a;
     font-family: 'Poppins', sans-serif;
@@ -1452,11 +1402,11 @@
 
 .idcard-top-band {
     background: linear-gradient(90deg, #1e2a78 0%, #1e3a8a 100%);
-    padding: 14px 18px;
+    padding: 9px 38px 9px 12px !important;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 4px solid #b91c1c;
+    border-bottom: 3px solid #b91c1c !important;
 }
 
 .idcard-brand-left {
@@ -1466,7 +1416,7 @@
 }
 
 .idcard-brand-left img {
-    height: 42px;
+    height: 34px !important;
     width: auto;
     background: #ffffff;
     padding: 3px;
@@ -1475,24 +1425,24 @@
 
 .idcard-brand-left h3 {
     color: #ffffff !important;
-    font-size: 1.65rem;
+    font-size: 1.5rem !important;
     font-weight: 800;
     margin: 0;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px !important;
 }
 
 .idcard-brand-left span {
     color: #cbd5e1 !important;
-    font-size: 1.05rem;
+    font-size: 0.98rem !important;
     display: block;
 }
 
 .idcard-verified-tag {
     background: #10b981;
     color: #ffffff !important;
-    padding: 4px 10px;
+    padding: 3px 9px !important;
     border-radius: 20px;
-    font-size: 1rem;
+    font-size: 0.95rem !important;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
@@ -1501,36 +1451,39 @@
 }
 
 .idcard-body-grid {
-    display: grid;
-    grid-template-columns: 95px 1fr 96px;
-    gap: 14px;
-    padding: 18px 16px;
-    align-items: center;
-    background: #ffffff;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 10px 14px 8px 14px !important;
+    gap: 8px !important;
+    background: #ffffff !important;
 }
 
 .idcard-avatar-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
 }
 
 .idcard-avatar-ring {
-    width: 78px;
-    height: 78px;
+    width: 74px !important;
+    height: 74px !important;
     border-radius: 50%;
     background: linear-gradient(135deg, #1e2a78, #2563eb);
-    border: 3px solid #b91c1c;
+    border: 3px solid #b91c1c !important;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 14px rgba(30, 42, 120, 0.25);
+    box-shadow: 0 5px 14px rgba(30, 42, 120, 0.22) !important;
 }
 
 .idcard-avatar-ring span {
     color: #ffffff !important;
-    font-size: 3.2rem;
+    font-size: 2.9rem !important;
     font-weight: 900;
 }
 
@@ -1538,68 +1491,87 @@
     background: #eff6ff;
     color: #1e2a78 !important;
     border: 1px solid #bfdbfe;
-    font-size: 0.95rem;
+    font-size: 0.98rem !important;
     font-weight: 800;
-    padding: 3px 8px;
+    padding: 2px 11px !important;
     border-radius: 6px;
     text-align: center;
+    letter-spacing: 0.5px !important;
 }
 
 .idcard-details-col {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    border-top: 1px dashed #cbd5e1 !important;
+    border-bottom: 1px dashed #cbd5e1 !important;
+    padding: 6px 2px !important;
     text-align: left;
 }
 
 .idcard-row {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    font-size: 1.18rem;
-    border-bottom: 1px dashed #e2e8f0;
-    padding-bottom: 3px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding-bottom: 2px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.idcard-row:last-child {
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
 }
 
 .idcard-lbl {
     color: #64748b !important;
-    font-weight: 600;
-    min-width: 86px;
-    font-size: 1.05rem;
+    font-weight: 600 !important;
+    min-width: 96px !important;
+    font-size: 1.15rem !important;
+    text-align: left !important;
 }
 
 .idcard-val {
     color: #0f172a !important;
-    font-weight: 700;
+    font-weight: 700 !important;
+    font-size: 1.24rem !important;
+    text-align: right !important;
+    flex: 1 !important;
+    line-height: 1.25 !important;
     word-break: break-word;
 }
 
 .idcard-name-highlight {
     color: #1e2a78 !important;
-    font-size: 1.35rem;
+    font-size: 1.42rem !important;
+    font-weight: 800 !important;
     text-transform: uppercase;
 }
 
 .idcard-uid-text {
     color: #b91c1c !important;
     font-family: monospace;
-    font-size: 1.2rem;
+    font-size: 1.28rem !important;
+    font-weight: 800 !important;
 }
 
 .idcard-qr-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
 }
 
 .idcard-qr-frame {
-    width: 86px;
-    height: 86px;
-    padding: 4px;
+    width: 76px !important;
+    height: 76px !important;
+    padding: 3px !important;
     background: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 8px;
+    border: 1.5px solid #1e2a78 !important;
+    border-radius: 8px !important;
 }
 
 .idcard-qr-frame img {
@@ -1609,19 +1581,22 @@
 }
 
 .idcard-qr-caption {
-    font-size: 0.9rem;
-    color: #64748b !important;
-    font-weight: 700;
+    font-size: 0.98rem !important;
+    color: #1e2a78 !important;
+    font-weight: 700 !important;
 }
 
 .idcard-bottom-band {
     background: #f1f5f9;
     border-top: 1px solid #cbd5e1;
-    padding: 8px 16px;
+    padding: 6px 10px !important;
     display: flex;
+    flex-direction: column !important;
     align-items: center;
-    justify-content: space-between;
-    font-size: 1rem;
+    justify-content: center;
+    gap: 1px !important;
+    text-align: center !important;
+    font-size: 1rem !important;
     color: #475569 !important;
 }
 
@@ -1629,19 +1604,19 @@
     color: #1e2a78 !important;
 }
 
-/* ACTION BUTTONS */
 .idcard-actions-bar {
-    display: flex;
-    gap: 12px;
-    margin-top: 16px;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+    margin-top: 9px !important;
 }
 
 .idcard-btn-download,
 .idcard-btn-whatsapp {
     flex: 1;
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 1.25rem;
+    padding: 9px 8px !important;
+    border-radius: 8px !important;
+    font-size: 1.15rem !important;
     font-weight: 700;
     color: #ffffff !important;
     border: none;
@@ -1667,27 +1642,6 @@
     transform: translateY(-2px);
 }
 
-/* MOBILE RESPONSIVE ID CARD */
-@media (max-width: 540px) {
-    .idcard-body-grid {
-        grid-template-columns: 1fr;
-        text-align: center;
-        gap: 12px;
-    }
-    .idcard-row {
-        justify-content: flex-start;
-        font-size: 1.1rem;
-    }
-    .idcard-bottom-band {
-        flex-direction: column;
-        gap: 3px;
-        text-align: center;
-    }
-    .idcard-actions-bar {
-        flex-direction: column;
-    }
-}
-
 /* =========================================================================
    ✂️ CIRCULAR CROPPER GUIDE & HEADER AVATAR PHOTO FIT
 ========================================================================= */
@@ -1709,429 +1663,3 @@
     border-radius: 50% !important;
     display: block !important;
 }
-
-/* =========================================================================
-   📱 MOBILE COMPACT ID CARD & SAFE CLOSE BUTTON FIX
-========================================================================= */
-.idcard-modal-overlay {
-    padding: 12px !important;
-    overflow-y: auto !important;
-}
-
-.idcard-modal-wrapper {
-    max-width: 520px !important;
-    padding: 18px 14px 16px 14px !important;
-    margin: auto !important;
-}
-
-.idcard-close-btn {
-    top: 8px !important;
-    right: 8px !important;
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 18px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
-}
-
-@media (max-width: 540px) {
-    .idcard-top-band {
-        padding: 12px 42px 12px 12px !important; /* Right me close button ke liye safe space */
-    }
-    .idcard-brand-left img {
-        height: 36px !important;
-    }
-    .idcard-brand-left h3 {
-        font-size: 1.4rem !important;
-    }
-    .idcard-brand-left span {
-        font-size: 0.95rem !important;
-    }
-    .idcard-verified-tag {
-        padding: 3px 8px !important;
-        font-size: 0.9rem !important;
-    }
-
-    /* Compact Mobile Grid: Upar Avatar + QR saath me, niche saari details */
-    .idcard-body-grid {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 10px !important;
-        padding: 12px !important;
-    }
-    .idcard-avatar-col {
-        grid-column: 1 / 2 !important;
-        justify-content: center !important;
-    }
-    .idcard-avatar-ring {
-        width: 68px !important;
-        height: 68px !important;
-    }
-    .idcard-qr-col {
-        grid-column: 2 / 3 !important;
-        justify-content: center !important;
-    }
-    .idcard-qr-frame {
-        width: 68px !important;
-        height: 68px !important;
-    }
-    .idcard-details-col {
-        grid-column: 1 / 3 !important;
-        border-top: 1px dashed #cbd5e1 !important;
-        padding-top: 8px !important;
-        gap: 4px !important;
-    }
-    .idcard-row {
-        font-size: 1.12rem !important;
-    }
-    .idcard-lbl {
-        min-width: 82px !important;
-        font-size: 1rem !important;
-    }
-    .idcard-actions-bar {
-        flex-direction: row !important;
-        gap: 8px !important;
-        margin-top: 12px !important;
-    }
-    .idcard-btn-download,
-    .idcard-btn-whatsapp {
-        padding: 10px 8px !important;
-        font-size: 1.1rem !important;
-    }
-}
-/* =========================================================================
-   🎯 ONE-SCREEN FIT DIGITAL ID CARD (NO SCROLL + MIDDLE PHOTO & QR + BIG FONTS)
-========================================================================= */
-.idcard-modal-overlay {
-    padding: 8px 12px !important;
-    overflow: hidden !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-.idcard-modal-wrapper {
-    max-width: 450px !important;
-    width: 100% !important;
-    max-height: 97dvh !important;
-    padding: 10px 12px !important;
-    margin: 0 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    border-radius: 16px !important;
-}
-
-.idcard-close-btn {
-    top: 6px !important;
-    right: 6px !important;
-    width: 30px !important;
-    height: 30px !important;
-    font-size: 17px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
-}
-
-.bsz-smart-idcard {
-    border-radius: 13px !important;
-    border: 2px solid #1e2a78 !important;
-    overflow: hidden !important;
-}
-
-.idcard-top-band {
-    padding: 9px 38px 9px 12px !important;
-    border-bottom: 3px solid #b91c1c !important;
-}
-
-.idcard-brand-left img {
-    height: 34px !important;
-}
-
-.idcard-brand-left h3 {
-    font-size: 1.5rem !important;
-    letter-spacing: 0.4px !important;
-}
-
-.idcard-brand-left span {
-    font-size: 0.98rem !important;
-}
-
-.idcard-verified-tag {
-    padding: 3px 9px !important;
-    font-size: 0.95rem !important;
-}
-
-/* 🎯 CENTERED BODY WITH ZERO EXTRA VERTICAL HEIGHT */
-.idcard-body-grid {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 10px 14px 8px 14px !important;
-    gap: 8px !important;
-    background: #ffffff !important;
-}
-
-/* 1. PHOTO CENTERED IN MIDDLE */
-.idcard-avatar-col {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 4px !important;
-}
-
-.idcard-avatar-ring {
-    width: 74px !important;
-    height: 74px !important;
-    border: 3px solid #b91c1c !important;
-    box-shadow: 0 5px 14px rgba(30, 42, 120, 0.22) !important;
-}
-
-.idcard-avatar-ring span {
-    font-size: 2.9rem !important;
-}
-
-.idcard-role-pill {
-    font-size: 0.98rem !important;
-    padding: 2px 11px !important;
-    letter-spacing: 0.5px !important;
-}
-
-/* 2. BIG & CRISP DETAILS ROWS (TIGHT VERTICAL RHYTHM) */
-.idcard-details-col {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 3px !important;
-    border-top: 1px dashed #cbd5e1 !important;
-    border-bottom: 1px dashed #cbd5e1 !important;
-    padding: 6px 2px !important;
-}
-
-.idcard-row {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    padding-bottom: 2px !important;
-    border-bottom: 1px solid #f1f5f9 !important;
-}
-
-.idcard-row:last-child {
-    border-bottom: none !important;
-    padding-bottom: 0 !important;
-}
-
-.idcard-lbl {
-    font-size: 1.15rem !important;
-    font-weight: 600 !important;
-    color: #64748b !important;
-    min-width: 96px !important;
-    text-align: left !important;
-}
-
-.idcard-val {
-    font-size: 1.24rem !important;
-    font-weight: 700 !important;
-    color: #0f172a !important;
-    text-align: right !important;
-    flex: 1 !important;
-    line-height: 1.25 !important;
-}
-
-.idcard-name-highlight {
-    font-size: 1.42rem !important;
-    font-weight: 800 !important;
-    color: #1e2a78 !important;
-}
-
-.idcard-uid-text {
-    font-size: 1.28rem !important;
-    font-weight: 800 !important;
-    color: #b91c1c !important;
-}
-
-/* 3. QR SCANNER CENTERED IN MIDDLE */
-.idcard-qr-col {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 2px !important;
-}
-
-.idcard-qr-frame {
-    width: 76px !important;
-    height: 76px !important;
-    padding: 3px !important;
-    border: 1.5px solid #1e2a78 !important;
-    border-radius: 8px !important;
-}
-
-.idcard-qr-caption {
-    font-size: 0.98rem !important;
-    font-weight: 700 !important;
-    color: #1e2a78 !important;
-}
-
-.idcard-bottom-band {
-    padding: 6px 10px !important;
-    font-size: 1rem !important;
-    flex-direction: column !important;
-    gap: 1px !important;
-    text-align: center !important;
-}
-
-/* COMPACT ACTION BUTTONS SIDE BY SIDE */
-.idcard-actions-bar {
-    display: flex !important;
-    flex-direction: row !important;
-    gap: 8px !important;
-    margin-top: 9px !important;
-}
-
-.idcard-btn-download,
-.idcard-btn-whatsapp {
-    padding: 9px 8px !important;
-    font-size: 1.15rem !important;
-    border-radius: 8px !important;
-}
-
-/* =========================================================================
-   🎯 FINAL COMPACT RIGHT-FLOATING MOBILE MENU + PERFECT SCREEN-FIT SUB-DROPDOWN
-========================================================================= */
-@media (max-width: 768px) {
-    .inst-navbar {
-        position: relative !important;
-        overflow: visible !important;
-        z-index: 9999 !important;
-    }
-
-    .inst-navbar-inner {
-        position: relative !important;
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-end !important;
-        padding: 5px 10px !important;
-    }
-
-    .inst-mobile-toggle {
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 6px !important;
-        padding: 5px 11px !important;
-        font-size: 1.2rem !important;
-        font-weight: 700 !important;
-        background: rgba(255, 255, 255, 0.14) !important;
-        border: 1px solid rgba(255, 255, 255, 0.35) !important;
-        border-radius: 6px !important;
-        color: #ffffff !important;
-    }
-
-    /* Main Right-Aligned Menu Box (Compact Width) */
-    .inst-navbar .inst-nav-list {
-        display: none !important;
-        position: absolute !important;
-        top: calc(100% + 4px) !important;
-        right: 8px !important;
-        left: auto !important;
-        width: 145px !important;
-        overflow: visible !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        background: #131b4e !important;
-        border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        border-top: 3px solid #b91c1c !important;
-        border-radius: 10px !important;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
-        padding: 4px 0 !important;
-        margin: 0 !important;
-        z-index: 10050 !important;
-    }
-
-    .inst-navbar .inst-nav-list.inst-nav-open {
-        display: flex !important;
-    }
-
-    .inst-navbar .inst-nav-list > li {
-        position: relative !important;
-        display: block !important;
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    .inst-navbar .inst-nav-list > li > a {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        padding: 8px 10px !important;
-        font-size: 1.2rem !important;
-        font-weight: 600 !important;
-        line-height: 1.3 !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    }
-
-    .inst-navbar .inst-nav-list > li:last-child > a {
-        border-bottom: none !important;
-    }
-
-    /* 🎯 BAGAL MEIN (LEFT SIDE) 100% SCREEN-FIT SUB-MENU BOX */
-    .inst-navbar .inst-has-drop .inst-dropdown {
-        display: none !important;
-        position: absolute !important;
-        top: 0 !important;
-        right: calc(100% + 5px) !important;
-        left: auto !important;
-        width: 144px !important;
-        max-width: calc(100vw - 165px) !important;
-        max-height: 60vh !important;
-        overflow-y: auto !important;
-        background: #0c1238 !important;
-        border: 1.5px solid #00f7ff !important;
-        border-top: 3px solid #b91c1c !important;
-        border-radius: 10px !important;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65) !important;
-        padding: 4px 0 !important;
-        z-index: 10060 !important;
-    }
-
-    .inst-navbar .inst-has-drop.inst-drop-open .inst-dropdown {
-        display: block !important;
-    }
-
-    .inst-navbar .inst-has-drop.inst-drop-open > a {
-        background: #b91c1c !important;
-        color: #ffffff !important;
-    }
-
-    .inst-navbar .inst-dropdown li {
-        display: block !important;
-        width: 100% !important;
-        padding: 0 !important;
-    }
-
-    .inst-navbar .inst-dropdown li a {
-        display: block !important;
-        padding: 8px 10px !important;
-        font-size: 1.12rem !important;
-        font-weight: 500 !important;
-        color: #e2e8f0 !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-    }
-
-    .inst-navbar .inst-dropdown li:last-child a {
-        border-bottom: none !important;
-    }
-
-    .inst-navbar .inst-dropdown li a:hover,
-    .inst-navbar .inst-dropdown li a:active {
-        background: #1e2a78 !important;
-        color: #00f7ff !important;
-    }
-}
-
