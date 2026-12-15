@@ -1,24 +1,5 @@
 // =========================================================================
-// 🏛️ VBU BULLETIN BOARD AUTO-DATE FORMATTER & SMOOTH PAUSE
-// =========================================================================
-document.addEventListener("DOMContentLoaded", function() {
-    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-    document.querySelectorAll("#noticeList li[data-date]").forEach(item => {
-        const raw = item.getAttribute("data-date");
-        const parts = raw ? raw.split("-") : [];
-        if (parts.length === 3) {
-            const mIdx = parseInt(parts[1], 10) - 1;
-            const dayStr = parts[2].padStart(2, "0").slice(-2);
-            const dayEl = item.querySelector(".vbu-day");
-            const monEl = item.querySelector(".vbu-month");
-            if (dayEl) dayEl.innerText = dayStr;
-            if (monEl && months[mIdx]) monEl.innerText = months[mIdx];
-        }
-    });
-});
-
-// =========================================================================
-// 🏛️ VBU BULLETIN BOARD AUTO-DATE FORMATTER & SMOOTH PAUSE
+// 🏛️ VBU BULLETIN BOARD AUTO-DATE FORMATTER
 // =========================================================================
 document.addEventListener("DOMContentLoaded", function () {
     const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -35,11 +16,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
-
-function speakEnglishIndian() {
-    window.speechSynthesis.cancel();
-    return;
-}
 
 // =========================================================================
 // 🛠️ CUSTOM SECTION & SEMESTER LOCKS (PRO EDITION)
@@ -551,20 +527,6 @@ function detectCategoryFromHref(href) {
     return null;
 }
 
-(function guardResourceReader() {
-    const origReader = window.openBszResourceReader;
-    window.openBszResourceReader = function (url, title) {
-        const cat = detectCategoryFromHref(url);
-        const semNum = parseSemFromHref(url);
-        if (cat && isSpecificTargetLocked(cat, semNum)) {
-            const label = title || `${cat.toUpperCase()}${semNum ? ` - Sem ${semNum}` : ""}`;
-            window.openUnderMaintenanceModal(label, getLockMessageForTarget(cat, semNum, label), semNum);
-            return;
-        }
-        if (typeof origReader === "function") return origReader.apply(this, arguments);
-    };
-})();
-
 (function guardStudyPopups() {
     const origPyq = window.openPyqPopup;
     window.openPyqPopup = function (sem) {
@@ -586,32 +548,6 @@ function detectCategoryFromHref(href) {
         if (typeof origNotes === "function") return origNotes.apply(this, arguments);
     };
 })();
-
-document.addEventListener("click", function (e) {
-    const anchor = e.target.closest("a");
-    if (!anchor) return;
-
-    if (anchor.classList.contains("swal-share-wa-btn") || anchor.id === "bszReaderExternalLink") {
-        return;
-    }
-
-    const href = (anchor.getAttribute("href") || "").trim();
-    if (!href || href.startsWith("#") || href.startsWith("javascript:") || href.startsWith("tel:") || href.startsWith("mailto:")) {
-        return;
-    }
-
-    const cat = detectCategoryFromHref(href);
-    const semNum = parseSemFromHref(href);
-    const labelText = (anchor.innerText || "").replace("✓", "").trim();
-
-    if (cat && isSpecificTargetLocked(cat, semNum)) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        const label = labelText || `${cat.toUpperCase()}${semNum ? ` - Sem ${semNum}` : ""}`;
-        window.openUnderMaintenanceModal(label, getLockMessageForTarget(cat, semNum, label), semNum);
-    }
-}, true);
 
 document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
@@ -640,8 +576,6 @@ setInterval(function () {
 }, 15000);
 
 
-
-
 // =========================================================================
 // 💳 PER-NOTE ₹15 UPI + REQUIRED SCREENSHOT + UTR UNLOCK ENGINE
 // =========================================================================
@@ -656,7 +590,7 @@ const BSZ_UPI_CONFIG = {
 };
 
 const BSZ_PAID_NOTES_MAP = {
-	"Notes/sem1/F1001.html": { sem: 1, title: "Business Communication (F1001)" },
+    "Notes/sem1/F1001.html": { sem: 1, title: "Business Communication (F1001)" },
     "Notes/sem1/C1005.html": { sem: 1, title: "Programming in C (C1005)" },
     "Notes/sem2/C2003.html": { sem: 2, title: "Database Management System (C2003)" },
     "Notes/sem2/C2004.html": { sem: 2, title: "OOP Using C++ (C2004)" },
@@ -1080,9 +1014,20 @@ function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
         .catch(() => {});
 })();
 
-(function guardReaderForPaidNotes() {
+// =========================================================================
+// 🛡️ UNIFIED READER & LINK GUARD (MAINTENANCE LOCK + ₹15 UPI UNLOCK)
+// =========================================================================
+(function installUnifiedStudyGuards() {
     const origReader = window.openBszResourceReader;
     window.openBszResourceReader = function (url, title) {
+        const cat = detectCategoryFromHref(url);
+        const semNum = parseSemFromHref(url);
+        if (cat && isSpecificTargetLocked(cat, semNum)) {
+            const label = title || `${cat.toUpperCase()}${semNum ? ` - Sem ${semNum}` : ""}`;
+            window.openUnderMaintenanceModal(label, getLockMessageForTarget(cat, semNum, label), semNum);
+            return;
+        }
+
         const cleanUrl = normalizeNotePath(url);
         const meta = BSZ_PAID_NOTES_MAP[cleanUrl];
         if (meta && !isNoteUnlocked(cleanUrl)) {
@@ -1093,38 +1038,52 @@ function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
             });
             return;
         }
+
         if (typeof origReader === "function") {
             return origReader.apply(this, arguments);
         }
     };
+
+    document.addEventListener("click", function (e) {
+        const anchor = e.target.closest("a");
+        if (!anchor) return;
+        if (anchor.classList.contains("swal-share-wa-btn") || anchor.id === "bszReaderExternalLink") return;
+
+        const href = (anchor.getAttribute("href") || "").trim();
+        if (!href || href.startsWith("#") || href.startsWith("javascript:") || href.startsWith("tel:") || href.startsWith("mailto:")) {
+            return;
+        }
+
+        const cat = detectCategoryFromHref(href);
+        const semNum = parseSemFromHref(href);
+        const labelText = (anchor.innerText || "").replace("✓", "").trim();
+
+        if (cat && isSpecificTargetLocked(cat, semNum)) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            const label = labelText || `${cat.toUpperCase()}${semNum ? ` - Sem ${semNum}` : ""}`;
+            window.openUnderMaintenanceModal(label, getLockMessageForTarget(cat, semNum, label), semNum);
+            return;
+        }
+
+        const cleanHref = normalizeNotePath(href);
+        const meta = BSZ_PAID_NOTES_MAP[cleanHref];
+        if (meta && !isNoteUnlocked(cleanHref)) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+
+            openUpiPaymentPopup(cleanHref, meta, function () {
+                if (typeof window.openBszResourceReader === "function") {
+                    window.openBszResourceReader(cleanHref, meta.title);
+                } else {
+                    window.location.href = cleanHref;
+                }
+            });
+        }
+    }, true);
 })();
-
-document.addEventListener("click", function (e) {
-    const anchor = e.target.closest("a");
-    if (!anchor) return;
-    if (anchor.classList.contains("swal-share-wa-btn")) return;
-
-    const cleanHref = normalizeNotePath(anchor.getAttribute("href"));
-    const meta = BSZ_PAID_NOTES_MAP[cleanHref];
-    if (!meta) return;
-
-    if (!isNoteUnlocked(cleanHref)) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-
-        openUpiPaymentPopup(cleanHref, meta, function () {
-            if (typeof window.openBszResourceReader === "function") {
-                window.openBszResourceReader(cleanHref, meta.title);
-            } else {
-                window.location.href = cleanHref;
-            }
-        });
-    }
-}, true);
-
-
-
 
 
 // =========================================================================
