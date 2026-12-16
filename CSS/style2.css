@@ -498,3 +498,421 @@
     justify-content: center;
     gap: 6px;
 }
+
+
+
+
+/* =========================================================================
+   ⭐ STUDENT RATING & VERIFIED REVIEWS SECTION STYLESHEET
+========================================================================= */
+.bsz-hero-rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding: 8px 16px;
+    background: #ffffff;
+    border: 1.5px solid #f59e0b;
+    border-radius: 50px;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.16);
+    text-decoration: none;
+    color: #0f172a;
+    font-size: 1.3rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bsz-hero-rating-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
+}
+
+.bsz-hero-stars {
+    color: #f59e0b;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+}
+
+.bsz-hero-rate-cta {
+    background: linear-gradient(135deg, #1e2a78, #2563eb);
+    color: #ffffff !important;
+    padding: 3px 11px;
+    border-radius: 20px;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.bsz-rating-section {
+    max-width: 1200px;
+    margin: 35px auto 15px auto;
+    padding: 0 4%;
+    box-sizing: border-box;
+}
+
+.bsz-rating-wrapper {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1.5px solid #cbd5e1;
+    border-top: 5px solid #1e2a78;
+    border-radius: 22px;
+    padding: 30px 26px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+}
+
+.bsz-rating-header {
+    text-align: center;
+    margin-bottom: 26px;
+}
+
+.bsz-rating-pill-tag {
+    display: inline-block;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+    padding: 4px 14px;
+    border-radius: 30px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.bsz-rating-header h2 {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #1e2a78;
+    margin: 0 0 6px 0;
+}
+
+.bsz-rating-header h2 span {
+    color: #b91c1c;
+}
+
+.bsz-rating-header p {
+    font-size: 1.35rem;
+    color: #475569;
+    margin: 0;
+}
+
+.bsz-rating-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.05fr 1.25fr;
+    gap: 20px;
+    align-items: stretch;
+}
+
+.bsz-rating-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.bsz-score-box {
+    text-align: center;
+    background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+    border-color: #fde68a;
+}
+
+.bsz-big-score {
+    font-size: 4.8rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.bsz-big-stars {
+    font-size: 2.1rem;
+    color: #f59e0b;
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.bsz-total-count-text {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 10px;
+}
+
+.bsz-verified-note {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 1.12rem;
+    font-weight: 700;
+}
+
+.bsz-card-subhead {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #1e2a78;
+    margin: 0 0 12px 0;
+    text-align: left;
+}
+
+.bsz-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.bsz-bar-row:last-child {
+    margin-bottom: 0;
+}
+
+.bsz-bar-row span {
+    min-width: 34px;
+    color: #b45309;
+}
+
+.bsz-bar-track {
+    flex: 1;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bsz-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.bsz-bar-row strong {
+    min-width: 24px;
+    text-align: right;
+    color: #0f172a;
+}
+
+.bsz-star-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.bsz-star-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #94a3b8;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 1.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.bsz-star-btn.active,
+.bsz-star-btn:hover {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #f59e0b;
+    transform: scale(1.08);
+}
+
+.bsz-star-label {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #b45309;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+.bsz-quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.bsz-qtag {
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bsz-qtag.selected {
+    background: #1e2a78;
+    color: #ffffff;
+    border-color: #1e2a78;
+}
+
+#bszRatingComment {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 1.25rem;
+    resize: none;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+    background: #ffffff;
+    color: #0f172a;
+}
+
+#bszSubmitRatingBtn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1e2a78, #2563eb);
+    color: #ffffff;
+    font-size: 1.35rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+}
+
+#bszSubmitRatingBtn:hover {
+    filter: brightness(1.08);
+}
+
+.bsz-reviews-feed-wrap {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px dashed #cbd5e1;
+}
+
+.bsz-feed-heading {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #1e2a78;
+    margin: 0 0 12px 0;
+    text-align: left;
+}
+
+.bsz-reviews-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.bsz-empty-reviews {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 14px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    color: #475569;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.bsz-review-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: left;
+}
+
+.bsz-rev-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.bsz-rev-name {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.bsz-rev-stars {
+    color: #f59e0b;
+    font-size: 1.25rem;
+    white-space: nowrap;
+}
+
+.bsz-rev-meta {
+    font-size: 1.1rem;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.bsz-rev-text {
+    font-size: 1.22rem;
+    color: #1e293b;
+    line-height: 1.45;
+    margin: 0;
+}
+
+/* Dark Mode Support */
+.dark-mode .bsz-hero-rating-pill,
+.dark-mode .bsz-rating-wrapper {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+.dark-mode .bsz-rating-header h2,
+.dark-mode .bsz-card-subhead,
+.dark-mode .bsz-feed-heading {
+    color: #60a5fa;
+}
+
+.dark-mode .bsz-rating-header p,
+.dark-mode .bsz-total-count-text,
+.dark-mode .bsz-bar-row {
+    color: #cbd5e1;
+}
+
+.dark-mode .bsz-rating-card,
+.dark-mode .bsz-review-item {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+.dark-mode .bsz-big-score,
+.dark-mode .bsz-bar-row strong,
+.dark-mode .bsz-rev-name {
+    color: #ffffff;
+}
+
+.dark-mode .bsz-rev-text,
+.dark-mode #bszRatingComment {
+    color: #e2e8f0;
+    background: #1e293b;
+    border-color: #475569;
+}
+
+.dark-mode .bsz-empty-reviews {
+    background: #0f172a;
+    color: #94a3b8;
+}
+
+@media (max-width: 920px) {
+    .bsz-rating-grid {
+        grid-template-columns: 1fr;
+    }
+}
