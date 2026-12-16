@@ -1337,3 +1337,365 @@ window.openSingleProjectDetails = function (id) {
         else if (res.isDenied) window.openMyProjectsPopup();
     });
 };
+
+
+// =========================================================================
+// ⭐ LIVE STUDENT RATING ENGINE (BILINGUAL EN + HI, STARTS AT 0.0) + SEO SCHEMA
+// =========================================================================
+(function bszLiveRatingAndSeoSystem() {
+    const FIREBASE_RATINGS_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/websiteRatings";
+    const TG_RATING_TOKEN = "8877155299:AAEkOtDEv2jc2A5Elyt7tkHSy1cJEEMKR8s";
+    const TG_RATING_CHAT = "@bca_dashboard_subham";
+
+    let currentPickedStars = 0;
+    let selectedTagsSet = new Set();
+
+    const STAR_LABELS = {
+        1: "1 Star — Needs Improvement • सुधार की आवश्यकता है",
+        2: "2 Stars — Fair • सामान्य अनुभव",
+        3: "3 Stars — Good Study Portal • अच्छा अध्ययन पोर्टल",
+        4: "4 Stars — Very Helpful Notes • अत्यंत उपयोगी नोट्स",
+        5: "5 Stars — Best VBU BCA Hub • सर्वश्रेष्ठ VBU BCA पोर्टल 🔥"
+    };
+
+    // 1. GOOGLEBOT / SEARCH CRAWLER BYPASS
+    function enableSearchEngineCrawlerBypass() {
+        const ua = (navigator.userAgent || "").toLowerCase();
+        const isBot = /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|facebot|ia_archiver/i.test(ua);
+        if (isBot) {
+            const gw = document.getElementById("brand-gateway-screen");
+            const ld = document.getElementById("loader");
+            const pop = document.getElementById("studentTrackingPopup");
+            const main = document.getElementById("mainPage");
+            if (gw) gw.style.display = "none";
+            if (ld) ld.style.display = "none";
+            if (pop) pop.style.display = "none";
+            if (main) main.style.display = "block";
+        }
+    }
+
+    // 2. STAR PICKER CLICK HANDLER
+    function initStarPickerEvents() {
+        const btns = document.querySelectorAll("#bszStarPicker .bsz-star-btn");
+        const labelEl = document.getElementById("bszStarSelectedLabel");
+        if (!btns.length) return;
+
+        btns.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                currentPickedStars = parseInt(btn.getAttribute("data-val"), 10) || 0;
+                btns.forEach((b) => {
+                    const v = parseInt(b.getAttribute("data-val"), 10);
+                    b.classList.toggle("active", v <= currentPickedStars);
+                });
+                if (labelEl && STAR_LABELS[currentPickedStars]) {
+                    labelEl.innerText = STAR_LABELS[currentPickedStars];
+                }
+            });
+        });
+    }
+
+    window.toggleBszRatingTag = function (btnEl, tagText) {
+        if (!btnEl) return;
+        if (selectedTagsSet.has(tagText)) {
+            selectedTagsSet.delete(tagText);
+            btnEl.classList.remove("selected");
+        } else {
+            selectedTagsSet.add(tagText);
+            btnEl.classList.add("selected");
+        }
+    };
+
+    // 3. UPDATE GOOGLE JSON-LD SCHEMA (ONLY WHEN >= 1 REAL RATING EXISTS)
+    function syncGoogleAggregateRatingSchema(avgValue, totalCount, reviewsArray) {
+        const schemaTag = document.getElementById("bsz-seo-rating-schema");
+        if (!schemaTag) return;
+
+        const baseSchema = {
+            "@context": "https://schema.org",
+            "@type": "EducationalOrganization",
+            "name": "BCA Study Zone",
+            "alternateName": ["VBU BCA Study Zone", "Subham BCA Zone"],
+            "url": "https://subhamkumar-ray.github.io/bcastudyzone/",
+            "logo": "https://subhamkumar-ray.github.io/bcastudyzone/Gallary/logo4.png",
+            "description": "BCA Study Zone provides certified Notes, Previous Year Questions (PYQs), Syllabus and study resources for VBU BCA students by Subham Kumar Ray."
+        };
+
+        if (totalCount > 0) {
+            baseSchema.aggregateRating = {
+                "@type": "AggregateRating",
+                "ratingValue": avgValue.toFixed(1),
+                "bestRating": "5",
+                "worstRating": "1",
+                "ratingCount": String(totalCount)
+            };
+
+            const topReviews = reviewsArray.slice(0, 3).map((r) => ({
+                "@type": "Review",
+                "author": { "@type": "Person", "name": r.studentName || "VBU BCA Student" },
+                "reviewRating": {
+                    "@type": "Rating",
+                    "ratingValue": String(r.stars),
+                    "bestRating": "5"
+                },
+                "reviewBody": r.comment || "Helpful VBU BCA study notes and PYQs."
+            }));
+
+            if (topReviews.length > 0) {
+                baseSchema.review = topReviews;
+            }
+        }
+
+        schemaTag.textContent = JSON.stringify(baseSchema);
+    }
+
+    // 4. FETCH ALL RATINGS FROM FIREBASE & CALCULATE LIVE AVERAGE (0.0 IF EMPTY)
+    window.loadWebsiteRatingsFromFirebase = async function () {
+        try {
+            const res = await fetch(`${FIREBASE_RATINGS_URL}.json`, { cache: "no-store" });
+            const data = await res.json();
+
+            const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            let totalStars = 0;
+            let totalCount = 0;
+            const list = [];
+
+            const myUid = localStorage.getItem("student_portal_uid") || "";
+
+            if (data && typeof data === "object") {
+                Object.keys(data).forEach((uidKey) => {
+                    const item = data[uidKey];
+                    if (item && typeof item === "object" && !item.hidden) {
+                        const s = Math.min(5, Math.max(1, parseInt(item.stars, 10) || 0));
+                        if (s >= 1 && s <= 5) {
+                            counts[s] += 1;
+                            totalStars += s;
+                            totalCount += 1;
+                            list.push({ uid: uidKey, ...item, stars: s });
+                        }
+                    }
+                });
+            }
+
+            const avg = totalCount > 0 ? (totalStars / totalCount) : 0;
+            const avgText = avg.toFixed(1);
+
+            const bigScoreEl = document.getElementById("bszBigRatingScore");
+            const totalTextEl = document.getElementById("bszTotalRatingCount");
+            const bigStarsEl = document.getElementById("bszBigRatingStars");
+            const heroAvgEl = document.getElementById("bszHeroAvg");
+            const heroCountEl = document.getElementById("bszHeroCount");
+            const heroStarsEl = document.getElementById("bszHeroStars");
+
+            if (bigScoreEl) bigScoreEl.innerText = avgText;
+            if (heroAvgEl) heroAvgEl.innerText = avgText;
+
+            if (totalCount === 0) {
+                if (totalTextEl) totalTextEl.innerText = "0 Verified Ratings • अभी तक कोई रेटिंग नहीं";
+                if (heroCountEl) heroCountEl.innerText = "(0 Ratings • रेटिंग दें)";
+                if (heroStarsEl) heroStarsEl.innerText = "☆☆☆☆☆";
+            } else {
+                const enWord = totalCount === 1 ? "Verified Rating" : "Verified Ratings";
+                if (totalTextEl) totalTextEl.innerText = `Based on ${totalCount} ${enWord} • ${totalCount} सत्यापित रेटिंग`;
+                if (heroCountEl) heroCountEl.innerText = `(${totalCount} ${enWord})`;
+                const filledCount = Math.round(avg);
+                if (heroStarsEl) heroStarsEl.innerText = "★".repeat(filledCount) + "☆".repeat(5 - filledCount);
+            }
+
+            if (bigStarsEl) {
+                let iconsHtml = "";
+                for (let i = 1; i <= 5; i++) {
+                    if (avg >= i - 0.2) iconsHtml += '<i class="fas fa-star"></i>';
+                    else if (avg >= i - 0.7) iconsHtml += '<i class="fas fa-star-half-alt"></i>';
+                    else iconsHtml += '<i class="far fa-star"></i>';
+                }
+                bigStarsEl.innerHTML = iconsHtml;
+            }
+
+            for (let star = 1; star <= 5; star++) {
+                const pct = totalCount > 0 ? Math.round((counts[star] / totalCount) * 100) : 0;
+                const barEl = document.getElementById(`bszBar${star}`);
+                const cntEl = document.getElementById(`bszCount${star}`);
+                if (barEl) barEl.style.width = `${pct}%`;
+                if (cntEl) cntEl.innerText = String(counts[star]);
+            }
+
+            if (myUid && data && data[myUid]) {
+                const mine = data[myUid];
+                const formTitle = document.getElementById("bszRateFormTitle");
+                const subBtn = document.getElementById("bszSubmitRatingBtn");
+                if (formTitle) formTitle.innerText = `Your Rating (${mine.stars} ★) • अपनी रेटिंग अपडेट करें`;
+                if (subBtn) subBtn.innerText = "Update My Rating • रेटिंग अपडेट करें 🔄";
+            }
+
+            list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const reviewsListEl = document.getElementById("bszReviewsList");
+            if (reviewsListEl) {
+                if (list.length === 0) {
+                    reviewsListEl.innerHTML = `<div class="bsz-empty-reviews">No ratings submitted yet. Be the first student to review! • अभी तक किसी छात्र ने रेटिंग नहीं दी है, पहले समीक्षक बनें! ⭐</div>`;
+                } else {
+                    reviewsListEl.innerHTML = list.slice(0, 6).map((rev) => {
+                        const starsStr = "★".repeat(rev.stars) + "☆".repeat(5 - rev.stars);
+                        const safeName = (rev.studentName || "VBU Student").replace(/</g, "&lt;");
+                        const safeCollege = (rev.collegeName || "VBU").replace(/</g, "&lt;");
+                        const safeSem = (rev.currentSemester || "").replace(/</g, "&lt;");
+                        const safeComment = (rev.comment || "").replace(/</g, "&lt;");
+                        const tagsLine = Array.isArray(rev.tags) && rev.tags.length > 0
+                            ? `<div style="margin-bottom:5px; font-size:1.05rem; color:#2563eb; font-weight:700;">#${rev.tags.join("  #")}</div>`
+                            : "";
+                        return `
+                            <div class="bsz-review-item">
+                                <div class="bsz-rev-top">
+                                    <span class="bsz-rev-name">${safeName}</span>
+                                    <span class="bsz-rev-stars">${starsStr}</span>
+                                </div>
+                                <div class="bsz-rev-meta">🏫 ${safeCollege}${safeSem ? " • " + safeSem : ""}</div>
+                                ${tagsLine}
+                                ${safeComment ? `<p class="bsz-rev-text">"${safeComment}"</p>` : ""}
+                            </div>
+                        `;
+                    }).join("");
+                }
+            }
+
+            syncGoogleAggregateRatingSchema(avg, totalCount, list);
+        } catch (err) {}
+    };
+
+    // 5. SUBMIT STUDENT RATING TO FIREBASE + TELEGRAM ALERT
+    window.submitStudentWebsiteRating = async function () {
+        const uid = localStorage.getItem("student_portal_uid");
+        const isVerified = localStorage.getItem("student_verified_profile") === "true";
+
+        if (!isVerified || !uid) {
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Verification Required • सत्यापन आवश्यक",
+                    html: "<p style='font-size:1.25rem; line-height:1.5;'>Please verify your Student Portal profile before submitting a rating.<br><b>रेटिंग सबमिट करने से पहले कृपया अपना छात्र प्रोफ़ाइल सत्यापित करें।</b></p>",
+                    confirmButtonText: "Understood • ठीक है",
+                    confirmButtonColor: "#1e2a78"
+                });
+            } else {
+                alert("Verification Required: Please verify your Student Portal profile first. • कृपया पहले अपना छात्र प्रोफ़ाइल सत्यापित करें।");
+            }
+            return;
+        }
+
+        if (currentPickedStars < 1 || currentPickedStars > 5) {
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: "info",
+                    title: "Select Star Rating • स्टार चुनें ⭐",
+                    html: "<p style='font-size:1.25rem; line-height:1.5;'>Please select a rating between 1 and 5 stars.<br><b>कृपया 1 से 5 स्टार के बीच अपनी रेटिंग चुनें।</b></p>",
+                    confirmButtonText: "Select Stars • चुनें",
+                    confirmButtonColor: "#f59e0b"
+                });
+            } else {
+                alert("Please select 1 to 5 stars first. • कृपया पहले 1 से 5 स्टार चुनें।");
+            }
+            return;
+        }
+
+        const btn = document.getElementById("bszSubmitRatingBtn");
+        const commentEl = document.getElementById("bszRatingComment");
+        const commentVal = commentEl ? commentEl.value.trim() : "";
+
+        const studentName = localStorage.getItem("student_tracked_name") || "Student";
+        const collegeName = localStorage.getItem("student_tracked_college") || "VBU";
+        const currentSemester = localStorage.getItem("student_tracked_sem") || "";
+        const portalId = localStorage.getItem("student_portal_student_id") || `BSZ-${uid.slice(-6)}`;
+        const timeNow = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "Submitting Rating • सहेजा जा रहा है... ⏳";
+        }
+
+        const payload = {
+            portalStudentId: portalId,
+            studentName: studentName,
+            collegeName: collegeName,
+            currentSemester: currentSemester,
+            stars: currentPickedStars,
+            tags: Array.from(selectedTagsSet),
+            comment: commentVal,
+            updatedAt: timeNow,
+            timestamp: Date.now(),
+            hidden: false
+        };
+
+        try {
+            await fetch(`${FIREBASE_RATINGS_URL}/${uid}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            const tgText =
+                `⭐ *NEW STUDENT RATING SUBMITTED* ⭐\n\n` +
+                `🆔 *Portal ID:* \`${portalId}\`\n` +
+                `👤 *Name:* ${studentName}\n` +
+                `🏫 *College:* ${collegeName}\n` +
+                `📚 *Semester:* ${currentSemester || "N/A"}\n` +
+                `🌟 *Rating:* ${"★".repeat(currentPickedStars)} (${currentPickedStars}/5)\n` +
+                `🏷️ *Tags:* ${payload.tags.length ? payload.tags.join(", ") : "None"}\n` +
+                `💬 *Comment:* ${commentVal || "No written comment"}\n` +
+                `🕒 *Time:* ${timeNow}`;
+
+            fetch(`https://api.telegram.org/bot${TG_RATING_TOKEN}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    chat_id: TG_RATING_CHAT,
+                    text: tgText,
+                    parse_mode: "Markdown"
+                })
+            }).catch(() => {});
+
+await window.loadWebsiteRatingsFromFirebase();
+
+            const submittedStarsCount = currentPickedStars;
+
+            // ✅ BINAA REFRESH KIYE FORM RESET (COMMENT, STARS & TAGS CLEAR)
+            if (commentEl) commentEl.value = "";
+
+            currentPickedStars = 0;
+            document.querySelectorAll("#bszStarPicker .bsz-star-btn").forEach((b) => {
+                b.classList.remove("active");
+            });
+
+            selectedTagsSet.clear();
+            document.querySelectorAll("#bszQuickTags .bsz-qtag").forEach((t) => {
+                t.classList.remove("selected");
+            });
+
+            const starLabelEl = document.getElementById("bszStarSelectedLabel");
+            if (starLabelEl) {
+                starLabelEl.innerText = "Select stars to rate • रेटिंग देने के लिए स्टार चुनें";
+            }
+
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: "success",
+                    title: `Thank You, ${studentName}! • धन्यवाद! 🎉`,
+                    html: `<p style='font-size:1.25rem; line-height:1.5;'>Your <b>${submittedStarsCount}-Star</b> rating has been recorded.<br><b>आपकी ${submittedStarsCount}-स्टार रेटिंग सफलतापूर्वक दर्ज कर ली गई है।</b></p>`,
+                    confirmButtonText: "Continue • आगे बढ़ें",
+                    confirmButtonColor: "#059669"
+                });
+            }
+        } catch (err) {
+            alert("Network Error: Unable to submit rating. Please check your connection. • नेटवर्क त्रुटि: कृपया इंटरनेट कनेक्शन जांचें।");
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "Update My Rating • रेटिंग अपडेट करें 🔄";
+            }
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        enableSearchEngineCrawlerBypass();
+        initStarPickerEvents();
+        window.loadWebsiteRatingsFromFirebase();
+    });
+})();
