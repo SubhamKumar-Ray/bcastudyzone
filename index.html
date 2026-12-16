@@ -25,14 +25,16 @@
     <meta property="og:image" content="https://subhamkumar-ray.github.io/bcastudyzone/Gallary/logo4.png">
     <meta property="og:url" content="https://subhamkumar-ray.github.io/bcastudyzone/">
 
-    <!-- 🧠 5. STRUCTURED DATA (Schema.org) - यह गूगल को बताएगा कि असली नाम BCA Study Zone है -->
-    <script type="application/ld+json">
+    <!-- 🧠 5. STRUCTURED DATA (Schema.org + Dynamic Rating for Google Search) -->
+    <script id="bsz-seo-rating-schema" type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
+      "@type": "EducationalOrganization",
       "name": "BCA Study Zone",
       "alternateName": ["VBU BCA Study Zone", "Subham BCA Zone"],
-      "url": "https://subhamkumar-ray.github.io/bcastudyzone/"
+      "url": "https://subhamkumar-ray.github.io/bcastudyzone/",
+      "logo": "https://subhamkumar-ray.github.io/bcastudyzone/Gallary/logo4.png",
+      "description": "BCA Study Zone provides certified Notes, Previous Year Questions (PYQs), Syllabus and study resources for VBU BCA students by Subham Kumar Ray."
     }
     </script>
 
@@ -770,6 +772,13 @@ document.addEventListener("DOMContentLoaded", () => {
             📚 Updated Study Resources
 
         </div>
+		<!-- ⭐ LIVE STUDENT RATING SUMMARY PILL (BILINGUAL - STARTS AT 0.0) -->
+        <a href="#student-rating-hub" class="bsz-hero-rating-pill" title="Rate BCA Study Zone">
+            <span class="bsz-hero-stars" id="bszHeroStars">☆☆☆☆☆</span>
+            <strong id="bszHeroAvg">0.0</strong>
+            <span id="bszHeroCount">(0 Student Ratings • 0 रेटिंग)</span>
+            <span class="bsz-hero-rate-cta">Rate Us • रेटिंग दें ★</span>
+        </a>
 
     </div>
 
@@ -995,7 +1004,102 @@ document.addEventListener("DOMContentLoaded", () => {
 
         <hr style="height: 2px; background: #eee; margin-top: 50px;">
 
+				<!-- ================= ⭐ STUDENT RATING & VERIFIED REVIEWS SECTION START ================= -->
+<section class="bsz-rating-section" id="student-rating-hub">
+    <div class="bsz-rating-wrapper">
+        <div class="bsz-rating-header">
+            <span class="bsz-rating-pill-tag">⭐ VERIFIED VBU STUDENT FEEDBACK • सत्यापित छात्र प्रतिक्रिया</span>
+            <h2>Student <span>Ratings &amp; Reviews</span></h2>
+            <p>
+                Share your valuable academic experience — your rating helps fellow VBU BCA students choose the right study portal.<br>
+                <span style="font-size: 1.25rem; color: #64748b; font-weight: 600;">अपना अनुभव साझा करें — आपकी रेटिंग अन्य VBU BCA छात्रों को सही अध्ययन पोर्टल चुनने में मदद करती है।</span>
+            </p>
+        </div>
 
+        <div class="bsz-rating-grid">
+            <!-- COLUMN 1: LIVE SCORE SUMMARY (STARTS FROM 0.0) -->
+            <div class="bsz-rating-card bsz-score-box">
+                <div class="bsz-big-score" id="bszBigRatingScore">0.0</div>
+                <div class="bsz-big-stars" id="bszBigRatingStars">
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                    <i class="far fa-star"></i>
+                </div>
+                <div class="bsz-total-count-text" id="bszTotalRatingCount">0 Verified Ratings • अभी तक कोई रेटिंग नहीं</div>
+                <div class="bsz-verified-note">
+                    <i class="fas fa-shield-alt"></i> 1 Student = 1 Verified Rating • एक छात्र = एक रेटिंग
+                </div>
+            </div>
+
+            <!-- COLUMN 2: 5-STAR TO 1-STAR PROGRESS BARS -->
+            <div class="bsz-rating-card bsz-bars-box">
+                <h4 class="bsz-card-subhead">Rating Breakdown • रेटिंग विवरण</h4>
+                <div class="bsz-bar-row">
+                    <span>5 ★</span>
+                    <div class="bsz-bar-track"><div class="bsz-bar-fill" id="bszBar5" style="width: 0%;"></div></div>
+                    <strong id="bszCount5">0</strong>
+                </div>
+                <div class="bsz-bar-row">
+                    <span>4 ★</span>
+                    <div class="bsz-bar-track"><div class="bsz-bar-fill" id="bszBar4" style="width: 0%;"></div></div>
+                    <strong id="bszCount4">0</strong>
+                </div>
+                <div class="bsz-bar-row">
+                    <span>3 ★</span>
+                    <div class="bsz-bar-track"><div class="bsz-bar-fill" id="bszBar3" style="width: 0%;"></div></div>
+                    <strong id="bszCount3">0</strong>
+                </div>
+                <div class="bsz-bar-row">
+                    <span>2 ★</span>
+                    <div class="bsz-bar-track"><div class="bsz-bar-fill" id="bszBar2" style="width: 0%;"></div></div>
+                    <strong id="bszCount2">0</strong>
+                </div>
+                <div class="bsz-bar-row">
+                    <span>1 ★</span>
+                    <div class="bsz-bar-track"><div class="bsz-bar-fill" id="bszBar1" style="width: 0%;"></div></div>
+                    <strong id="bszCount1">0</strong>
+                </div>
+            </div>
+
+            <!-- COLUMN 3: INTERACTIVE RATE US FORM -->
+            <div class="bsz-rating-card bsz-input-box">
+                <h4 class="bsz-card-subhead" id="bszRateFormTitle">Rate BCA Study Zone • पोर्टल को रेटिंग दें</h4>
+                <div class="bsz-star-picker" id="bszStarPicker">
+                    <button type="button" class="bsz-star-btn" data-val="1" aria-label="1 Star"><i class="fas fa-star"></i></button>
+                    <button type="button" class="bsz-star-btn" data-val="2" aria-label="2 Stars"><i class="fas fa-star"></i></button>
+                    <button type="button" class="bsz-star-btn" data-val="3" aria-label="3 Stars"><i class="fas fa-star"></i></button>
+                    <button type="button" class="bsz-star-btn" data-val="4" aria-label="4 Stars"><i class="fas fa-star"></i></button>
+                    <button type="button" class="bsz-star-btn" data-val="5" aria-label="5 Stars"><i class="fas fa-star"></i></button>
+                </div>
+                <div class="bsz-star-label" id="bszStarSelectedLabel">Select stars to rate • रेटिंग देने के लिए स्टार चुनें</div>
+
+                <div class="bsz-quick-tags" id="bszQuickTags">
+                    <button type="button" class="bsz-qtag" onclick="toggleBszRatingTag(this, 'Best VBU Notes')">📘 Best VBU Notes</button>
+                    <button type="button" class="bsz-qtag" onclick="toggleBszRatingTag(this, 'Helpful PYQs')">📄 Helpful PYQs</button>
+                    <button type="button" class="bsz-qtag" onclick="toggleBszRatingTag(this, 'Easy & Fast UI')">⚡ Easy &amp; Fast UI</button>
+                    <button type="button" class="bsz-qtag" onclick="toggleBszRatingTag(this, 'Lab Codes Useful')">💻 Lab Codes Useful</button>
+                </div>
+
+                <textarea id="bszRatingComment" rows="2" maxlength="220" placeholder="Write your short review (Optional) • अपनी संक्षिप्त समीक्षा लिखें..."></textarea>
+
+                <button type="button" id="bszSubmitRatingBtn" onclick="submitStudentWebsiteRating()">
+                    Submit Rating • रेटिंग सबमिट करें 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- LIVE RECENT STUDENT REVIEWS LIST -->
+        <div class="bsz-reviews-feed-wrap">
+            <h4 class="bsz-feed-heading"><i class="fas fa-comments"></i> Recent Student Reviews • हालिया छात्र समीक्षाएं</h4>
+            <div class="bsz-reviews-list" id="bszReviewsList">
+                <div class="bsz-empty-reviews">No ratings submitted yet. Be the first student to review! • अभी तक किसी छात्र ने रेटिंग नहीं दी है, पहले समीक्षक बनें! ⭐</div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- ================= ⭐ STUDENT RATING & VERIFIED REVIEWS SECTION END ================= -->
 
 <section class="about-contact" id="about-contact">
     <div class="contact_info">
