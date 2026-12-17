@@ -1,16 +1,4 @@
-// =========================================================================
-// 👑 COMPLETE PROFILE MANAGER, PHOTO CROPPER & ID CARD CONTROLLER (script1.js)
-// =========================================================================
 
-const TELEGRAM_BOT_TOKEN = '8877155299:AAEkOtDEv2jc2A5Elyt7tkHSy1cJEEMKR8s';
-const TELEGRAM_CHAT_ID = '@bca_dashboard_subham';
-const FIREBASE_ACTIVE_USERS_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers";
-
-let selectedRegistrationPhotoDataUrl = "";
-let selectedRegistrationPhotoFile = null;
-let bszReturnAlertAlreadySent = false;
-let bszCropperInstance = null;
-let bszCropCallback = null;
 
 // -------------------------------------------------------------------------
 // 1. HEADER & MODAL UI RENDERER (SHOWS CROPPED PHOTO OR FIRST LETTER)
@@ -556,6 +544,23 @@ window.openStudentReLoginModal = function() {
         }
     });
 };
+
+
+// =========================================================================
+// 👑 COMPLETE PROFILE MANAGER, PHOTO CROPPER & ID CARD CONTROLLER (script1.js)
+// =========================================================================
+
+const TELEGRAM_BOT_TOKEN = '8877155299:AAEkOtDEv2jc2A5Elyt7tkHSy1cJEEMKR8s';
+const TELEGRAM_CHAT_ID = '@bca_dashboard_subham';
+const FIREBASE_ACTIVE_USERS_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers";
+
+let selectedRegistrationPhotoDataUrl = "";
+let selectedRegistrationPhotoFile = null;
+let bszReturnAlertAlreadySent = false;
+let bszCropperInstance = null;
+let bszCropCallback = null;
+
+
 
 // -------------------------------------------------------------------------
 // 6. REGISTRATION, VERIFICATION & RETURN GAP ENGINE
