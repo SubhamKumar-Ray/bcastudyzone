@@ -1102,66 +1102,86 @@ document.addEventListener("DOMContentLoaded", function() {
 window.generateNextSessionStudentId = async function(sessionStr) {
     const yyzz = window.getSessionShortCode(sessionStr);
     const prefix = `BCA-${yyzz}-`;
-    const counterUrl = `https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/portalIdCounters/${yyzz}.json`;
+    const baseDb = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const usersUrl = `${baseDb}/activePortalUsers.json`;
+    const lockBaseUrl = `${baseDb}/portalIdLocks/${yyzz}`;
 
-    // Helper: Agar counter pehli baar ban raha hai, to purane students se max number nikal lo
-    async function getExistingMaxSeq() {
-        let maxSeq = 0;
+    for (let attempt = 0; attempt < 20; attempt++) {
         try {
-            const resp = await fetch(`${FB_NODE}.json`, { cache: "no-store" });
-            const data = await resp.json();
-            if (data && typeof data === "object") {
-                Object.values(data).forEach(entry => {
+            // 1. Abhi maujood sabhi active students aur pehle se reserved locks lao
+            const [usersRes, locksRes] = await Promise.all([
+                fetch(usersUrl, { cache: "no-store" }),
+                fetch(`${lockBaseUrl}.json`, { cache: "no-store" })
+            ]);
+
+            const usersData = await usersRes.json();
+            const locksData = await locksRes.json();
+            const usedNumbers = new Set();
+
+            // Active students ke ID numbers add karo
+            if (usersData && typeof usersData === "object") {
+                Object.values(usersData).forEach(entry => {
                     if (entry && typeof entry === "object") {
                         const rawId = String(entry.portalStudentId || "").trim();
                         if (rawId.startsWith(prefix)) {
                             const num = parseInt(rawId.replace(prefix, ""), 10);
-                            if (!isNaN(num) && num > maxSeq) maxSeq = num;
+                            if (!isNaN(num) && num > 0) usedNumbers.add(num);
                         }
                     }
                 });
             }
-        } catch (e) {}
-        return maxSeq;
-    }
 
-    // Atomic Retry Loop (Ek saath 10+ log bhi register karein to har kisi ko alag slot milega)
-    for (let attempt = 0; attempt < 15; attempt++) {
-        try {
-            const getRes = await fetch(counterUrl, {
+            // Jo IDs abhi-abhi dusre register hone walo ne lock ki hain (pichle 2 min me), unhe bhi skip karo
+            const now = Date.now();
+            if (locksData && typeof locksData === "object") {
+                Object.keys(locksData).forEach(numKey => {
+                    const lockTime = Number(locksData[numKey] || 0);
+                    if (now - lockTime < 120000) {
+                        const num = parseInt(numKey, 10);
+                        if (!isNaN(num) && num > 0) usedNumbers.add(num);
+                    }
+                });
+            }
+
+            // 2. 1 se shuru karke sabse chhota khali (deleted/missing) number dhundho
+            let nextNum = 1;
+            while (usedNumbers.has(nextNum)) {
+                nextNum++;
+            }
+
+            // 3. ETag ke saath us number ko atomically lock (reserve) karo
+            const lockUrl = `${lockBaseUrl}/${nextNum}.json`;
+            const getLockRes = await fetch(lockUrl, {
                 method: "GET",
                 headers: { "X-Firebase-ETag": "true" },
                 cache: "no-store"
             });
 
-            const etag = getRes.headers.get("ETag");
-            let currentVal = await getRes.json();
+            const etag = getLockRes.headers.get("ETag");
+            const existingLockVal = await getLockRes.json();
 
-            // Pehli baar counter empty ho to existing students ka highest number le lo
-            if (currentVal === null || isNaN(parseInt(currentVal, 10))) {
-                currentVal = await getExistingMaxSeq();
-            } else {
-                currentVal = parseInt(currentVal, 10);
+            // Agar kisi aur ne just abhi lock laga diya ho, to dubara try karo
+            if (existingLockVal && (Date.now() - Number(existingLockVal) < 120000)) {
+                await new Promise(r => setTimeout(r, 80 + Math.random() * 120));
+                continue;
             }
 
-            const nextVal = currentVal + 1;
-
-            const putRes = await fetch(counterUrl, {
+            const putLockRes = await fetch(lockUrl, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
                     "if-match": etag || "*"
                 },
-                body: JSON.stringify(nextVal)
+                body: JSON.stringify(Date.now())
             });
 
-            // 200 OK = Is student ka slot pakka ho gaya!
-            if (putRes.ok) {
-                return `${prefix}${String(nextVal).padStart(3, "0")}`;
+            // 200 OK = Is student ke liye ye khali seat pakki ho gayi!
+            if (putLockRes.ok) {
+                return `${prefix}${String(nextNum).padStart(3, "0")}`;
             }
 
-            // 412 = Kisi aur ne usi millisecond slot le liya, thoda ruk kar dubara try karo
-            if (putRes.status === 412) {
+            // 412 = Race condition (kisi aur ne usi millisecond le liya), agla khali number dhundho
+            if (putLockRes.status === 412) {
                 await new Promise(r => setTimeout(r, 80 + Math.random() * 120));
                 continue;
             }
@@ -1170,7 +1190,7 @@ window.generateNextSessionStudentId = async function(sessionStr) {
         }
     }
 
-    // Emergency fallback (agar network bahut slow ho)
+    // Emergency fallback
     return `${prefix}${String(Date.now()).slice(-4)}`;
 };
 
