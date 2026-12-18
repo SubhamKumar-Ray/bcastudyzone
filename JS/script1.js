@@ -241,13 +241,13 @@ window.openEditProfileModal = function() {
                     </div>
                     <div>
                         <label style="color:#fbbf24; font-size:1.05rem; font-weight:700; display:block; margin-bottom:3px;">Session:</label>
-                        <select id="edit-swal-session" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-                            <option value="" disabled selected>Select Session</option>
-                            <option value="2023-2026">2023-2026</option>
-                            <option value="2024-2027">2024-2027</option>
-                            <option value="2025-2028">2025-2028</option>
-                            <option value="2026-2029">2026-2029</option>
-                        </select>
+						<select id="edit-swal-session" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
+							<option value="" disabled selected>Select Session</option>
+							<!-- <option value="2023-2026">2023-2026</option> -->
+							<option value="2024-2027">2024-2027</option>
+							<option value="2025-2028">2025-2028</option>
+							<option value="2026-2029">2026-2029</option>
+						</select>
                     </div>
                 </div>
             </div>
@@ -255,6 +255,9 @@ window.openEditProfileModal = function() {
         didOpen: () => {
             if (oldCollege) document.getElementById("edit-swal-college").value = oldCollege;
             if (oldSem) document.getElementById("edit-swal-sem").value = oldSem;
+			if (typeof window.syncAllSessionDropdownsUI === "function") {
+    window.syncAllSessionDropdownsUI();
+}
 
             const photoInput = document.getElementById("edit-swal-photo");
             if (photoInput && typeof window.openBszPhotoCropper === "function") {
