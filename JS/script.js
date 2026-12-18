@@ -1994,3 +1994,162 @@ window.fixAllSessionStudentIds = async function() {
         alert("❌ Network Error! IDs fix nahi ho sakin.");
     }
 };
+
+// =========================================================================
+// 📅 DYNAMIC ACADEMIC SESSIONS CONTROL ENGINE (FIREBASE + ADMIN PANEL)
+// =========================================================================
+const FIREBASE_SESSIONS_CONFIG_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activeSessionsConfig.json";
+
+window.BSZ_SESSIONS_CONFIG = {
+    "2023-2026": false,
+    "2024-2027": true,
+    "2025-2028": true,
+    "2026-2029": true
+};
+
+// Firebase se latest sessions list lao
+window.fetchActiveSessionsConfig = async function() {
+    try {
+        const res = await fetch(FIREBASE_SESSIONS_CONFIG_URL, { cache: "no-store" });
+        const data = await res.json();
+        if (data && typeof data === "object" && Object.keys(data).length > 0) {
+            window.BSZ_SESSIONS_CONFIG = data;
+        }
+    } catch (e) {}
+    window.syncAllSessionDropdownsUI();
+    window.renderAdminSessionsControlUI();
+};
+
+// Saare dropdowns (Registration, Banned Update, Edit Profile) ko auto-update karo
+window.syncAllSessionDropdownsUI = function() {
+    const dropdownIds = [
+        "track-student-session",
+        "bannedUpdateSession",
+        "edit-swal-session"
+    ];
+
+    const sessionKeys = Object.keys(window.BSZ_SESSIONS_CONFIG).sort();
+
+    dropdownIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+
+        const currentVal = sel.value;
+        const isTrack = (id === "track-student-session");
+
+        let html = `<option value="" disabled selected>Select Session</option>`;
+        sessionKeys.forEach(sess => {
+            if (window.BSZ_SESSIONS_CONFIG[sess] === true) {
+                const label = isTrack ? `Session ${sess}` : sess;
+                html += `<option value="${sess}">${label}</option>`;
+            }
+        });
+
+        sel.innerHTML = html;
+
+        // Agar purani selected value abhi bhi ON hai to wahi selected rakho
+        if (currentVal && window.BSZ_SESSIONS_CONFIG[currentVal] === true) {
+            sel.value = currentVal;
+        }
+    });
+};
+
+// Admin Panel ke andar Checkboxes + Delete button render karo
+window.renderAdminSessionsControlUI = function() {
+    const container = document.getElementById("adminSessionsListContainer");
+    if (!container) return;
+
+    const sessionKeys = Object.keys(window.BSZ_SESSIONS_CONFIG).sort();
+    if (sessionKeys.length === 0) {
+        container.innerHTML = `<p style="color:#94a3b8; font-size:1.05rem;">No sessions added yet.</p>`;
+        return;
+    }
+
+    container.innerHTML = sessionKeys.map(sess => {
+        const isOn = window.BSZ_SESSIONS_CONFIG[sess] === true;
+        return `
+            <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(15,23,42,0.75); border:1px solid ${isOn ? '#00ff88' : '#475569'}; border-radius:8px; padding:6px 10px;">
+                <label style="color:#fff; font-size:1.1rem; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:8px; margin:0;">
+                    <input type="checkbox" ${isOn ? "checked" : ""} onchange="toggleSessionStatusFromAdmin('${sess}', this.checked)" style="accent-color:#00ff88; transform:scale(1.2); cursor:pointer;">
+                    <span>${sess}</span>
+                    <span style="font-size:0.9rem; color:${isOn ? '#00ff88' : '#f87171'};">(${isOn ? 'ON' : 'OFF'})</span>
+                </label>
+                <button type="button" onclick="deleteSessionFromAdmin('${sess}')" title="Delete Session" style="background:rgba(239,68,68,0.18); color:#f87171; border:1px solid #ef4444; border-radius:6px; padding:3px 8px; font-size:0.95rem; font-weight:700; cursor:pointer;">
+                    🗑️
+                </button>
+            </div>
+        `;
+    }).join("");
+};
+
+// Firebase me save karne ka helper
+async function saveSessionsConfigToFirebase(msgText) {
+    const statusEl = document.getElementById("sessionSaveStatus");
+    if (statusEl) {
+        statusEl.style.color = "#00f7ff";
+        statusEl.innerText = "⏳ Saving...";
+    }
+
+    try {
+        await fetch(FIREBASE_SESSIONS_CONFIG_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(window.BSZ_SESSIONS_CONFIG)
+        });
+        window.syncAllSessionDropdownsUI();
+        window.renderAdminSessionsControlUI();
+
+        if (statusEl) {
+            statusEl.style.color = "#00ff88";
+            statusEl.innerText = msgText || "✅ Saved!";
+            setTimeout(() => { if (statusEl) statusEl.innerText = ""; }, 2000);
+        }
+    } catch (e) {
+        if (statusEl) {
+            statusEl.style.color = "#f87171";
+            statusEl.innerText = "❌ Network error!";
+        }
+    }
+}
+
+// ON / OFF Toggle
+window.toggleSessionStatusFromAdmin = function(sess, isChecked) {
+    window.BSZ_SESSIONS_CONFIG[sess] = Boolean(isChecked);
+    saveSessionsConfigToFirebase(`✅ ${sess} is now ${isChecked ? 'ON' : 'OFF'}!`);
+};
+
+// Naya Session Add karna (e.g. 2027-2030)
+window.addNewSessionFromAdmin = function() {
+    const inp = document.getElementById("adminNewSessionInput");
+    if (!inp) return;
+    const val = inp.value.trim();
+
+    if (!/^\d{4}-\d{4}$/.test(val)) {
+        alert("⚠️ Sahi format me likhein! Example: 2027-2030");
+        inp.focus();
+        return;
+    }
+
+    if (window.BSZ_SESSIONS_CONFIG[val] !== undefined) {
+        alert(`⚠️ Session ${val} pehle se maujood hai!`);
+        return;
+    }
+
+    window.BSZ_SESSIONS_CONFIG[val] = true;
+    inp.value = "";
+    saveSessionsConfigToFirebase(`✅ New Session ${val} added & ON!`);
+};
+
+// Session Delete karna
+window.deleteSessionFromAdmin = function(sess) {
+    if (!confirm(`🗑️ Kya aap Session "${sess}" ko list se hatana chahte hain?\n(Purane students ka data safe rahega.)`)) {
+        return;
+    }
+    delete window.BSZ_SESSIONS_CONFIG[sess];
+    saveSessionsConfigToFirebase(`🗑️ ${sess} removed!`);
+};
+
+// Page load par sirf ek baar sync karein (NO INFINITE LOOP)
+document.addEventListener("DOMContentLoaded", function() {
+    window.fetchActiveSessionsConfig();
+});
