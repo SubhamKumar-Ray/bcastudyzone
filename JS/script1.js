@@ -1099,11 +1099,14 @@ document.addEventListener("DOMContentLoaded", function() {
         return digits.length >= 8 ? digits.slice(2, 4) + digits.slice(6, 8) : "2629";
     };
 
-    window.generateNextSessionStudentId = async function(sessionStr) {
-        const yyzz = window.getSessionShortCode(sessionStr);
-        const prefix = `BCA-${yyzz}-`;
-        let maxSeq = 0;
+window.generateNextSessionStudentId = async function(sessionStr) {
+    const yyzz = window.getSessionShortCode(sessionStr);
+    const prefix = `BCA-${yyzz}-`;
+    const counterUrl = `https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/portalIdCounters/${yyzz}.json`;
 
+    // Helper: Agar counter pehli baar ban raha hai, to purane students se max number nikal lo
+    async function getExistingMaxSeq() {
+        let maxSeq = 0;
         try {
             const resp = await fetch(`${FB_NODE}.json`, { cache: "no-store" });
             const data = await resp.json();
@@ -1118,12 +1121,58 @@ document.addEventListener("DOMContentLoaded", function() {
                     }
                 });
             }
-        } catch (err) {
-            maxSeq = 0;
-        }
+        } catch (e) {}
+        return maxSeq;
+    }
 
-        return `${prefix}${String(maxSeq + 1).padStart(3, "0")}`;
-    };
+    // Atomic Retry Loop (Ek saath 10+ log bhi register karein to har kisi ko alag slot milega)
+    for (let attempt = 0; attempt < 15; attempt++) {
+        try {
+            const getRes = await fetch(counterUrl, {
+                method: "GET",
+                headers: { "X-Firebase-ETag": "true" },
+                cache: "no-store"
+            });
+
+            const etag = getRes.headers.get("ETag");
+            let currentVal = await getRes.json();
+
+            // Pehli baar counter empty ho to existing students ka highest number le lo
+            if (currentVal === null || isNaN(parseInt(currentVal, 10))) {
+                currentVal = await getExistingMaxSeq();
+            } else {
+                currentVal = parseInt(currentVal, 10);
+            }
+
+            const nextVal = currentVal + 1;
+
+            const putRes = await fetch(counterUrl, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "if-match": etag || "*"
+                },
+                body: JSON.stringify(nextVal)
+            });
+
+            // 200 OK = Is student ka slot pakka ho gaya!
+            if (putRes.ok) {
+                return `${prefix}${String(nextVal).padStart(3, "0")}`;
+            }
+
+            // 412 = Kisi aur ne usi millisecond slot le liya, thoda ruk kar dubara try karo
+            if (putRes.status === 412) {
+                await new Promise(r => setTimeout(r, 80 + Math.random() * 120));
+                continue;
+            }
+        } catch (err) {
+            await new Promise(r => setTimeout(r, 120));
+        }
+    }
+
+    // Emergency fallback (agar network bahut slow ho)
+    return `${prefix}${String(Date.now()).slice(-4)}`;
+};
 
     let holdingVerifyClick = false;
     document.addEventListener("click", async function(e) {
