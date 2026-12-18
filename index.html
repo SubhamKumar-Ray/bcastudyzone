@@ -302,7 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
 							<i class="fas fa-calendar-alt" style="position: absolute; left: 14px; color: #f59e0b; font-size: 1.05rem;"></i>
 							<select id="track-student-session" style="width: 100%; padding: 9px 12px 9px 40px; border: 1.5px solid #1e293b; border-radius: 8px; font-size: 1rem; background: #0f172a; color: #fff; text-align: left; font-weight: 500; appearance: none; -webkit-appearance: none; box-sizing: border-box; outline: none; cursor: pointer;">
 								<option value="" disabled selected>Select Session</option>
-								<option value="2023-2026">Session 2023-2026</option>
+								<!--<option value="2023-2026">Session 2023-2026</option>-->
 								<option value="2024-2027">Session 2024-2027</option>
 								<option value="2025-2028">Session 2025-2028</option>
 								<option value="2026-2029">Session 2026-2029</option>
@@ -1753,7 +1753,27 @@ function scrollToTopMatrix() {
                 </div>
                 <p id="semSaveStatus" style="color: #00f7ff; font-size: 1rem; margin: 6px 0 0 0; text-align: center;"></p>
             </div>
+				
+				<!-- 2B. DYNAMIC ACADEMIC SESSIONS CONTROL (ON/OFF + ADD NEW SESSION) -->
+				<div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 247, 255, 0.35); border-radius: 12px; padding: 12px; margin-bottom: 15px; text-align: left;">
+					<h4 style="color: #00f7ff; font-size: 1.2rem; margin: 0 0 8px 0; text-transform: uppercase;">📅 Dynamic Sessions Control (ON/OFF &amp; Add)</h4>
 
+					<!-- Add New Session Input -->
+					<div style="display: flex; gap: 6px; margin-bottom: 10px;">
+						<input type="text" id="adminNewSessionInput" placeholder="e.g. 2027-2030" maxlength="9" style="flex: 1; padding: 7px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1.1rem; outline: none;">
+						<button type="button" onclick="addNewSessionFromAdmin()" style="padding: 7px 12px; background: linear-gradient(135deg, #00f7ff, #0284c7); color: #000; font-weight: 800; font-size: 1.05rem; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap;">
+							+ Add
+						</button>
+					</div>
+
+					<!-- Live Sessions List (Checkboxes auto-load honge) -->
+					<div id="adminSessionsListContainer" style="display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto;">
+						<p style="color: #94a3b8; font-size: 1.05rem; margin: 0;">Loading sessions...</p>
+					</div>
+
+					<p id="sessionSaveStatus" style="color: #00ff88; font-size: 1rem; margin: 6px 0 0 0; text-align: center;"></p>
+				</div>
+				
             <!-- 3. CHANGE PASSWORD BUTTON -->
             <button onclick="changeAdminPasswordOnline()" style="width:100%; padding: 10px; font-size: 1.2rem; font-weight: 600; background: #3b82f6; color: #fff; border:none; border-radius: 8px; cursor:pointer; margin-bottom: 12px;">
                 🔑 Change Password
@@ -1930,7 +1950,7 @@ function scrollToTopMatrix() {
             <label style="color: #fbbf24; font-size: 0.82rem; display: block; margin-bottom: 2px;">Session:</label>
             <select id="bannedUpdateSession" style="width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 0.98rem; box-sizing: border-box; outline: none;">
                 <option value="" disabled selected>Select Session</option>
-                <option value="2023-2026">2023-2026</option>
+               <!-- <option value="2023-2026">2023-2026</option>-->
                 <option value="2024-2027">2024-2027</option>
                 <option value="2025-2028">2025-2028</option>
                 <option value="2026-2029">2026-2029</option>
