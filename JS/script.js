@@ -1268,22 +1268,86 @@ window.closeAdminUserMatrix = function() {
     if (userModal) userModal.style.display = "none";
 };
 
-window.deleteUserPermanently = function(targetUID, studentName) {
-    if (!confirm(`🚨 PERMANENT DELETE WARNING!\n\nKya aap truly Student "${studentName}" (ID: ${targetUID}) ko Database se permanently delete karna chahte hain?`)) {
+window.deleteUserPermanently = async function(targetUID, studentName) {
+    if (!confirm(`🚨 PERMANENT DELETE WARNING!\n\nKya aap truly Student "${studentName}" (ID: ${targetUID}) ko Database se permanently delete karna chahte hain?\n\nIske baad sirf is student ke session ke ID numbers apne aap upar shift ho jayenge.`)) {
         return;
     }
 
-    fetch(`${FIREBASE_USERS_NODE_URL}/${targetUID}.json`, {
-        method: 'DELETE'
-    })
-    .then(() => {
-        alert(`🗑️ Student "${studentName}" (ID: ${targetUID}) has been PERMANENTLY DELETED!`);
+    try {
+        // 1. Delete karne se pehle saare students ka data lao
+        const allRes = await fetch(`${FIREBASE_USERS_NODE_URL}.json`, { cache: "no-store" });
+        const allData = await allRes.json();
+
+        const targetUser = allData && allData[targetUID] ? allData[targetUID] : null;
+        if (!targetUser) {
+            alert("❌ Student record database me nahi mila.");
+            return;
+        }
+
+        // Delete hone wale student ka session aur prefix nikaalo
+        const targetSession = (targetUser.sessionYear || "").trim();
+        const yyzz = (typeof window.getSessionShortCode === "function")
+            ? window.getSessionShortCode(targetSession)
+            : "2629";
+        const prefix = `BCA-${yyzz}-`;
+
+        // 2. Pehle us student ko Firebase se DELETE karo
+        await fetch(`${FIREBASE_USERS_NODE_URL}/${targetUID}.json`, {
+            method: 'DELETE'
+        });
+
+        // 3. Ab usi session ke baaki sabhi students ko list me lo (purane order me)
+        const sameSessionStudents = [];
+        Object.keys(allData).forEach(uid => {
+            if (uid === targetUID) return; // deleted wale ko chhod do
+            const rec = allData[uid];
+            if (!rec || typeof rec !== "object") return;
+
+            const recSess = (rec.sessionYear || "").trim();
+            const recId = String(rec.portalStudentId || "").trim();
+
+            if (recSess === targetSession || recId.startsWith(prefix)) {
+                sameSessionStudents.push({
+                    uid: uid,
+                    oldId: recId,
+                    num: parseInt(recId.replace(prefix, ""), 10) || 999999,
+                    ts: Number(rec.timestamp || uid || 0)
+                });
+            }
+        });
+
+        // Chhote number se bade number ke order me sort karo (001, 002, 003...)
+        sameSessionStudents.sort((a, b) => (a.num - b.num) || (a.ts - b.ts));
+
+        // 4. Har student ko lagataar naya ID do (001, 002, 003...) aur sirf badle hue update karo
+        const updates = [];
+        sameSessionStudents.forEach((student, idx) => {
+            const newId = `${prefix}${String(idx + 1).padStart(3, "0")}`;
+            if (student.oldId !== newId) {
+                updates.push(
+                    fetch(`${FIREBASE_USERS_NODE_URL}/${student.uid}.json`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ portalStudentId: newId })
+                    })
+                );
+            }
+        });
+
+        await Promise.all(updates);
+
+        // 5. Us session ke purane ID locks saaf kar do taaki agla naya student sahi number se shuru ho
+        await fetch(`https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/portalIdLocks/${yyzz}.json`, {
+            method: "DELETE"
+        }).catch(() => {});
+
+        alert(`🗑️ Student "${studentName}" delete ho gaya!\n✅ Session ${targetSession || yyzz} ke ${updates.length} ID numbers upar shift ho gaye.`);
         if (typeof window.loadLiveStudentsList === "function") window.loadLiveStudentsList();
         window.verifyStudentAccessStatus();
-    })
-    .catch(() => alert("❌ Network Error! Unable to delete record."));
+    } catch (err) {
+        alert("❌ Network Error! Unable to delete or re-index records.");
+    }
 };
-
 window.clearLocalTestingSession = function() {
     localStorage.clear();
     location.reload();
@@ -1843,4 +1907,90 @@ window.filterStudentUserMatrix = function() {
     const countSpan = document.getElementById("totalStudentsCount");
     if (countSpan) countSpan.innerText = filteredList.length.toString();
     renderSessionStudentCards(filteredList);
+};
+
+
+// =========================================================================
+// 🛠️ 1-CLICK FIX ALL SESSION IDs (NO DELETE, AUTO GAP-FILL FOR ALL SESSIONS)
+// =========================================================================
+window.fixAllSessionStudentIds = async function() {
+    if (!confirm("🛠️ Saare Sessions (2326, 2427, 2528, 2629) ki IDs bina kisi ko delete kiye line se (001, 002, 003...) set karein?")) {
+        return;
+    }
+
+    try {
+        const res = await fetch(`${FIREBASE_USERS_NODE_URL}.json`, { cache: "no-store" });
+        const allData = await res.json();
+
+        if (!allData || typeof allData !== "object") {
+            alert("❌ Database me koi student record nahi mila.");
+            return;
+        }
+
+        // Session ke hisaab se alag-alag group banao
+        const sessionGroups = {};
+
+        Object.keys(allData).forEach(uid => {
+            const rec = allData[uid];
+            if (!rec || typeof rec !== "object") return;
+
+            const sess = (rec.sessionYear || "").trim();
+            const yyzz = (typeof window.getSessionShortCode === "function")
+                ? window.getSessionShortCode(sess)
+                : "2629";
+            const prefix = `BCA-${yyzz}-`;
+            const oldId = String(rec.portalStudentId || "").trim();
+            const parsedNum = parseInt(oldId.replace(prefix, ""), 10);
+
+            if (!sessionGroups[yyzz]) sessionGroups[yyzz] = [];
+            sessionGroups[yyzz].push({
+                uid: uid,
+                oldId: oldId,
+                prefix: prefix,
+                num: (!isNaN(parsedNum) && parsedNum > 0) ? parsedNum : 999999,
+                ts: Number(rec.timestamp || uid || 0)
+            });
+        });
+
+        const updates = [];
+        let summaryLines = [];
+
+        // Har session ko alag-alag 001, 002, 003... set karo
+        for (const yyzz of Object.keys(sessionGroups).sort()) {
+            const list = sessionGroups[yyzz];
+            list.sort((a, b) => (a.num - b.num) || (a.ts - b.ts));
+
+            let changedCount = 0;
+            list.forEach((student, idx) => {
+                const newId = `${student.prefix}${String(idx + 1).padStart(3, "0")}`;
+                if (student.oldId !== newId) {
+                    changedCount++;
+                    updates.push(
+                        fetch(`${FIREBASE_USERS_NODE_URL}/${student.uid}.json`, {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ portalStudentId: newId })
+                        })
+                    );
+                }
+            });
+
+            // Purane locks bhi saaf kar do
+            updates.push(
+                fetch(`https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/portalIdLocks/${yyzz}.json`, {
+                    method: "DELETE"
+                }).catch(() => {})
+            );
+
+            summaryLines.push(`• Session ${yyzz}: ${list.length} students (${changedCount} IDs updated)`);
+        }
+
+        await Promise.all(updates);
+
+        alert(`✅ Sabhi Sessions ki IDs sahi se set ho gayi!\n\n${summaryLines.join("\n")}`);
+        if (typeof window.loadLiveStudentsList === "function") window.loadLiveStudentsList();
+        window.verifyStudentAccessStatus();
+    } catch (err) {
+        alert("❌ Network Error! IDs fix nahi ho sakin.");
+    }
 };
