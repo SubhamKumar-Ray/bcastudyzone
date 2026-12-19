@@ -1515,22 +1515,42 @@
 /* MOBILE */
 @media (max-width: 900px) {
     .erp-admin-overlay {
-        padding: 6px;
+        padding: 10px;
     }
     .erp-admin-shell {
         flex-direction: column;
-        height: 96vh;
-        border-radius: 14px;
+        height: 94vh;
+        border-radius: 16px;
     }
     .erp-sidebar {
         width: 100%;
-        padding: 8px;
+        padding: 10px;
         flex-direction: row;
         align-items: stretch;
         overflow-x: visible;
         gap: 0;
         flex-shrink: 0;
     }
+    .erp-nav-btn {
+        border-radius: 10px;
+    }
+    .erp-mobile-close {
+        top: 12px;
+        right: 12px;
+    }
+    .erp-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 8px;
+        background: #f8fafc;
+    }
+    .erp-table tbody tr {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+}
     .erp-brand,
     .erp-sidebar-footer {
         display: none;
