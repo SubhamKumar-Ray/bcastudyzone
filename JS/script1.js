@@ -812,12 +812,37 @@ window.initIdentityTrackingVerification = function() {
             const savedSession = dbData.sessionYear || localStorage.getItem("student_tracked_session") || "";
             const savedMob = dbData.mobileNumber || localStorage.getItem("student_tracked_mobile") || "";
             const savedPhoto = dbData.photoData || localStorage.getItem("student_profile_photo_data") || "";
-            const savedPortalId = dbData.portalStudentId || localStorage.getItem("student_portal_student_id") || `BSZ-${studentUID.slice(-6)}`;
+            const oldLocalId = (localStorage.getItem("student_portal_student_id") || "").trim();
+            const savedPortalId = (dbData.portalStudentId || oldLocalId || `BSZ-${studentUID.slice(-6)}`).trim();
 
             if (savedMob) localStorage.setItem("student_tracked_mobile", savedMob);
             if (savedPhoto) localStorage.setItem("student_profile_photo_data", savedPhoto);
             if (savedSession) localStorage.setItem("student_tracked_session", savedSession);
             if (savedPortalId) localStorage.setItem("student_portal_student_id", savedPortalId);
+
+            // ✅ Agar Auto-Shift ki wajah se student ka ID badal gaya hai to alert dikhao
+            if (oldLocalId.startsWith("BCA-") && savedPortalId.startsWith("BCA-") && oldLocalId !== savedPortalId) {
+                if (typeof Swal !== "undefined") {
+                    Swal.fire({
+                        icon: "info",
+                        title: "🪪 Portal ID Updated",
+                        html: `<p style="font-size:1.15rem; line-height:1.5;">
+                            Admin directory re-indexing ke baad aapka naya Portal ID update ho gaya hai:<br><br>
+                            <span style="color:#94a3b8; text-decoration:line-through;">${oldLocalId}</span> ➔ 
+                            <strong style="color:#00ff88; font-size:1.3rem;">${savedPortalId}</strong><br><br>
+                            Kripya apna naya <b>Digital ID Card</b> download kar lein (QR code auto-update ho gaya hai).
+                        </p>`,
+                        confirmButtonText: "View New ID Card 🪪",
+                        confirmButtonColor: "#059669",
+                        background: "#0b1329",
+                        color: "#ffffff"
+                    }).then(() => {
+                        if (typeof window.openStudentIdCardModal === "function") {
+                            window.openStudentIdCardModal();
+                        }
+                    });
+                }
+            }
             updateStudentHeaderProfile();
 
             const nowTs = Date.now();
@@ -1095,11 +1120,20 @@ document.addEventListener("DOMContentLoaded", function() {
         "2026-2029": "2629"
     };
 
+    // ✅ Strict Session Normalizer (e.g. "2026 - 2029" -> "2026-2029", invalid -> "")
+    window.normalizeSessionYear = function(sessionStr) {
+        const raw = String(sessionStr || "").trim().replace(/\s+/g, "");
+        const match = raw.match(/^(\d{4})-(\d{4})$/);
+        if (match) return `${match[1]}-${match[2]}`;
+        return ""; // Invalid ya missing session
+    };
+
     window.getSessionShortCode = function(sessionStr) {
-        const key = (sessionStr || "").trim();
+        const key = window.normalizeSessionYear(sessionStr);
+        if (!key) return "";
         if (SESSION_CODES[key]) return SESSION_CODES[key];
         const digits = key.replace(/\D/g, "");
-        return digits.length >= 8 ? digits.slice(2, 4) + digits.slice(6, 8) : "2629";
+        return digits.length >= 8 ? digits.slice(2, 4) + digits.slice(6, 8) : "";
     };
 
 window.generateNextSessionStudentId = async function(sessionStr) {
@@ -1269,20 +1303,29 @@ window.generateNextSessionStudentId = async function(sessionStr) {
             e.stopImmediatePropagation();
             holdingEditSave = true;
 
+            // 1. Pehle NAYE session mein sabse chhota khaali ID (gap-fill) reserve karo
             const newId = await window.generateNextSessionStudentId(chosenSession);
-            localStorage.setItem("student_tracked_session", chosenSession);
-            localStorage.setItem("student_portal_student_id", newId);
 
+            // 2. Database mein student ka naya session aur ID save karo
             if (uid) {
                 await fetch(`${FB_NODE}/${uid}.json`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         sessionYear: chosenSession,
-                        portalStudentId: newId
+                        portalStudentId: newId,
+                        idChangedAt: nowReadable
                     })
                 }).catch(() => {});
             }
+
+            // 3. Ab PURANE session ko auto-shift karo taaki wahan koi gap na bache
+            if (prevSession && prevSession !== chosenSession && typeof window.reindexSingleSession === "function") {
+                await window.reindexSingleSession(prevSession);
+            }
+
+            localStorage.setItem("student_tracked_session", chosenSession);
+            localStorage.setItem("student_portal_student_id", newId);
 
             holdingEditSave = false;
             confirmBtn.click();
