@@ -202,7 +202,10 @@ function ensureAdminLockControlsInjected() {
     const adminModal = document.getElementById("adminAdControlModal");
     if (!adminModal || document.getElementById("bszAdminLockPanel")) return;
 
-    const scrollBox = adminModal.querySelector('div[style*="overflow-y: auto"]');
+    const scrollBox =
+        document.getElementById("erpLocksHost") ||
+        document.querySelector("#erp-tab-locks .erp-card") ||
+        document.getElementById("erp-tab-locks");
     if (!scrollBox) return;
 
     const itemsHtml = BSZ_LOCK_KEYS.map(item => `
@@ -568,6 +571,15 @@ document.addEventListener("DOMContentLoaded", function () {
             window.fetchCustomLocksFromFirebase();
             return res;
         };
+    }
+});
+
+document.addEventListener("click", function (e) {
+    if (e.target.closest('[data-tab="locks"]')) {
+        setTimeout(() => {
+            ensureAdminLockControlsInjected();
+            syncAdminLockPanelUI();
+        }, 60);
     }
 });
 
