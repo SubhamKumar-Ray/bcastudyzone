@@ -1958,10 +1958,10 @@ window.filterStudentUserMatrix = function() {
 
 
 // =========================================================================
-// 🛠️ 1-CLICK FIX ALL SESSION IDs (NO DELETE, AUTO GAP-FILL FOR ALL SESSIONS)
+// 🛠️ 1-CLICK FIX ALL SESSION IDs (SAFE NORMALIZE + REINDEX PER SESSION)
 // =========================================================================
 window.fixAllSessionStudentIds = async function() {
-    if (!confirm("🛠️ Saare Sessions (2326, 2427, 2528, 2629) ki IDs bina kisi ko delete kiye line se (001, 002, 003...) set karein?")) {
+    if (!confirm("🛠️ Saare valid sessions ki IDs bina kisi ko delete kiye line se (001, 002, 003...) set karein? (Invalid/missing session wale records safe rahenge)")) {
         return;
     }
 
@@ -1974,73 +1974,45 @@ window.fixAllSessionStudentIds = async function() {
             return;
         }
 
-        // Session ke hisaab se alag-alag group banao
-        const sessionGroups = {};
+        const validSessions = new Set();
+        let skippedInvalidCount = 0;
 
         Object.keys(allData).forEach(uid => {
             const rec = allData[uid];
             if (!rec || typeof rec !== "object") return;
 
-            const sess = (rec.sessionYear || "").trim();
-            const yyzz = (typeof window.getSessionShortCode === "function")
-                ? window.getSessionShortCode(sess)
-                : "2629";
-            const prefix = `BCA-${yyzz}-`;
-            const oldId = String(rec.portalStudentId || "").trim();
-            const parsedNum = parseInt(oldId.replace(prefix, ""), 10);
+            const cleanSess = (typeof window.normalizeSessionYear === "function")
+                ? window.normalizeSessionYear(rec.sessionYear)
+                : String(rec.sessionYear || "").trim();
 
-            if (!sessionGroups[yyzz]) sessionGroups[yyzz] = [];
-            sessionGroups[yyzz].push({
-                uid: uid,
-                oldId: oldId,
-                prefix: prefix,
-                num: (!isNaN(parsedNum) && parsedNum > 0) ? parsedNum : 999999,
-                ts: Number(rec.timestamp || uid || 0)
-            });
+            if (cleanSess) {
+                validSessions.add(cleanSess);
+            } else {
+                skippedInvalidCount++;
+            }
         });
 
-        const updates = [];
-        let summaryLines = [];
-
-        // Har session ko alag-alag 001, 002, 003... set karo
-        for (const yyzz of Object.keys(sessionGroups).sort()) {
-            const list = sessionGroups[yyzz];
-            list.sort((a, b) => (a.num - b.num) || (a.ts - b.ts));
-
-            let changedCount = 0;
-            list.forEach((student, idx) => {
-                const newId = `${student.prefix}${String(idx + 1).padStart(3, "0")}`;
-                if (student.oldId !== newId) {
-                    changedCount++;
-                    updates.push(
-                        fetch(`${FIREBASE_USERS_NODE_URL}/${student.uid}.json`, {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ portalStudentId: newId })
-                        })
-                    );
-                }
-            });
-
-            // Purane locks bhi saaf kar do
-            updates.push(
-                fetch(`https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/portalIdLocks/${yyzz}.json`, {
-                    method: "DELETE"
-                }).catch(() => {})
-            );
-
-            summaryLines.push(`• Session ${yyzz}: ${list.length} students (${changedCount} IDs updated)`);
+        const summaryLines = [];
+        for (const sess of Array.from(validSessions).sort()) {
+            const changedCount = (typeof window.reindexSingleSession === "function")
+                ? await window.reindexSingleSession(sess, allData)
+                : 0;
+            summaryLines.push(`• Session ${sess}: ${changedCount} IDs updated`);
         }
 
-        await Promise.all(updates);
+        const skippedNote = skippedInvalidCount > 0
+            ? `\n⚠️ ${skippedInvalidCount} records ka session missing/invalid tha (unhe safe chhod diya gaya — "Needs Session Fix" dekhein).`
+            : "";
 
-        alert(`✅ Sabhi Sessions ki IDs sahi se set ho gayi!\n\n${summaryLines.join("\n")}`);
+        alert(`✅ Sabhi valid sessions ki IDs sync ho gayi!\n\n${summaryLines.join("\n") || "Koi update zaroori nahi tha."}${skippedNote}`);
+
         if (typeof window.loadLiveStudentsList === "function") window.loadLiveStudentsList();
-        window.verifyStudentAccessStatus();
+        if (typeof window.verifyStudentAccessStatus === "function") window.verifyStudentAccessStatus();
     } catch (err) {
         alert("❌ Network Error! IDs fix nahi ho sakin.");
     }
 };
+
 
 // =========================================================================
 // 📅 DYNAMIC ACADEMIC SESSIONS CONTROL ENGINE (FIREBASE + ADMIN PANEL)
