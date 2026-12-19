@@ -1268,13 +1268,87 @@ window.closeAdminUserMatrix = function() {
     if (userModal) userModal.style.display = "none";
 };
 
+// ✅ Reusable helper: Kisi ek session ke sabhi students ko 001, 002, 003... shift karne ke liye
+window.reindexSingleSession = async function(sessionStr, allDataOverride = null) {
+    const cleanSess = (typeof window.normalizeSessionYear === "function")
+        ? window.normalizeSessionYear(sessionStr)
+        : String(sessionStr || "").trim();
+    if (!cleanSess) return 0;
+
+    const yyzz = (typeof window.getSessionShortCode === "function")
+        ? window.getSessionShortCode(cleanSess)
+        : "";
+    if (!yyzz) return 0;
+
+    const prefix = `BCA-${yyzz}-`;
+    let allData = allDataOverride;
+    if (!allData) {
+        const allRes = await fetch(`${FIREBASE_USERS_NODE_URL}.json`, { cache: "no-store" });
+        allData = await allRes.json();
+    }
+    if (!allData || typeof allData !== "object") return 0;
+
+    const sameSessionStudents = [];
+    Object.keys(allData).forEach(uid => {
+        const rec = allData[uid];
+        if (!rec || typeof rec !== "object") return;
+
+        const recSess = (typeof window.normalizeSessionYear === "function")
+            ? window.normalizeSessionYear(rec.sessionYear)
+            : String(rec.sessionYear || "").trim();
+        const recId = String(rec.portalStudentId || "").trim();
+
+        // Sirf usi valid session ke students ko lo (corrupt/empty session ko mat chhedo)
+        if (recSess === cleanSess || (!recSess && recId.startsWith(prefix))) {
+            const parsedNum = parseInt(recId.replace(prefix, ""), 10);
+            sameSessionStudents.push({
+                uid: uid,
+                oldId: recId,
+                num: (!isNaN(parsedNum) && parsedNum > 0) ? parsedNum : 999999,
+                ts: Number(rec.timestamp || uid || 0),
+                idVersion: Number(rec.idVersion || 1)
+            });
+        }
+    });
+
+    sameSessionStudents.sort((a, b) => (a.num - b.num) || (a.ts - b.ts));
+
+    const updates = [];
+    const nowReadable = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+    sameSessionStudents.forEach((student, idx) => {
+        const newId = `${prefix}${String(idx + 1).padStart(3, "0")}`;
+        if (student.oldId !== newId) {
+            updates.push(
+                fetch(`${FIREBASE_USERS_NODE_URL}/${student.uid}.json`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        portalStudentId: newId,
+                        idVersion: student.idVersion + 1,
+                        idChangedAt: nowReadable
+                    })
+                })
+            );
+        }
+    });
+
+    await Promise.all(updates);
+
+    // Purane temporary locks clear karo
+    await fetch(`https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/portalIdLocks/${yyzz}.json`, {
+        method: "DELETE"
+    }).catch(() => {});
+
+    return updates.length;
+};
+
 window.deleteUserPermanently = async function(targetUID, studentName) {
-    if (!confirm(`🚨 PERMANENT DELETE WARNING!\n\nKya aap truly Student "${studentName}" (ID: ${targetUID}) ko Database se permanently delete karna chahte hain?\n\nIske baad sirf is student ke session ke ID numbers apne aap upar shift ho jayenge.`)) {
+    if (!confirm(`🚨 PERMANENT DELETE WARNING!\n\nKya aap Student "${studentName}" (UID: ${targetUID}) ko Database se permanently delete karna chahte hain?\n\nIske baad sirf is student ke valid session ke ID numbers upar shift honge.`)) {
         return;
     }
 
     try {
-        // 1. Delete karne se pehle saare students ka data lao
         const allRes = await fetch(`${FIREBASE_USERS_NODE_URL}.json`, { cache: "no-store" });
         const allData = await allRes.json();
 
@@ -1284,70 +1358,35 @@ window.deleteUserPermanently = async function(targetUID, studentName) {
             return;
         }
 
-        // Delete hone wale student ka session aur prefix nikaalo
-        const targetSession = (targetUser.sessionYear || "").trim();
-        const yyzz = (typeof window.getSessionShortCode === "function")
-            ? window.getSessionShortCode(targetSession)
-            : "2629";
-        const prefix = `BCA-${yyzz}-`;
+        const targetSession = (typeof window.normalizeSessionYear === "function")
+            ? window.normalizeSessionYear(targetUser.sessionYear)
+            : String(targetUser.sessionYear || "").trim();
 
-        // 2. Pehle us student ko Firebase se DELETE karo
+        // 1. Pehle Firebase se student DELETE karo
         await fetch(`${FIREBASE_USERS_NODE_URL}/${targetUID}.json`, {
-            method: 'DELETE'
-        });
-
-        // 3. Ab usi session ke baaki sabhi students ko list me lo (purane order me)
-        const sameSessionStudents = [];
-        Object.keys(allData).forEach(uid => {
-            if (uid === targetUID) return; // deleted wale ko chhod do
-            const rec = allData[uid];
-            if (!rec || typeof rec !== "object") return;
-
-            const recSess = (rec.sessionYear || "").trim();
-            const recId = String(rec.portalStudentId || "").trim();
-
-            if (recSess === targetSession || recId.startsWith(prefix)) {
-                sameSessionStudents.push({
-                    uid: uid,
-                    oldId: recId,
-                    num: parseInt(recId.replace(prefix, ""), 10) || 999999,
-                    ts: Number(rec.timestamp || uid || 0)
-                });
-            }
-        });
-
-        // Chhote number se bade number ke order me sort karo (001, 002, 003...)
-        sameSessionStudents.sort((a, b) => (a.num - b.num) || (a.ts - b.ts));
-
-        // 4. Har student ko lagataar naya ID do (001, 002, 003...) aur sirf badle hue update karo
-        const updates = [];
-        sameSessionStudents.forEach((student, idx) => {
-            const newId = `${prefix}${String(idx + 1).padStart(3, "0")}`;
-            if (student.oldId !== newId) {
-                updates.push(
-                    fetch(`${FIREBASE_USERS_NODE_URL}/${student.uid}.json`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ portalStudentId: newId })
-                    })
-                );
-            }
-        });
-
-        await Promise.all(updates);
-
-        // 5. Us session ke purane ID locks saaf kar do taaki agla naya student sahi number se shuru ho
-        await fetch(`https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/portalIdLocks/${yyzz}.json`, {
             method: "DELETE"
-        }).catch(() => {});
+        });
 
-        alert(`🗑️ Student "${studentName}" delete ho gaya!\n✅ Session ${targetSession || yyzz} ke ${updates.length} ID numbers upar shift ho gaye.`);
+        // 2. Deleted record hata kar usi session ko re-index karo
+        delete allData[targetUID];
+        let shiftedCount = 0;
+        if (targetSession) {
+            shiftedCount = await window.reindexSingleSession(targetSession, allData);
+        }
+
+        alert(
+            targetSession
+                ? `🗑️ Student "${studentName}" delete ho gaya!\n✅ Session ${targetSession} ke ${shiftedCount} ID numbers auto-shift ho gaye.`
+                : `🗑️ Student "${studentName}" delete ho gaya!\nℹ️ Is record ka session invalid/missing tha, isliye kisi aur session ko shift nahi kiya gaya.`
+        );
         if (typeof window.loadLiveStudentsList === "function") window.loadLiveStudentsList();
         window.verifyStudentAccessStatus();
     } catch (err) {
         alert("❌ Network Error! Unable to delete or re-index records.");
     }
 };
+
+
 window.clearLocalTestingSession = function() {
     localStorage.clear();
     location.reload();
@@ -1842,9 +1881,17 @@ function renderSessionStudentCards(studentsList) {
         const isBanned = student.status === "banned";
         const cardBg = isBanned ? "rgba(255, 56, 56, 0.15)" : "#1e293b";
         const borderCol = isBanned ? "#ff3838" : "#334155";
-        const statusBadge = isBanned
+        const isValidSess = (typeof window.normalizeSessionYear === "function")
+            ? Boolean(window.normalizeSessionYear(student.sessionYear))
+            : Boolean(student.sessionYear && student.sessionYear !== "N/A");
+
+        const sessionFixBadge = !isValidSess
+            ? `<span style="background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.95rem; font-weight: 800;">⚠️ Needs Session Fix</span>`
+            : "";
+
+        const statusBadge = (isBanned
             ? `<span style="background: #ff3838; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 1rem; font-weight: bold;">BANNED 🚫</span>`
-            : `<span style="background: #00c853; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 1rem; font-weight: bold;">ACTIVE 🟢</span>`;
+            : `<span style="background: #00c853; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 1rem; font-weight: bold;">ACTIVE 🟢</span>`) + " " + sessionFixBadge;
 
         const avatarThumb = student.photoData
             ? `<img src="${student.photoData}" alt="Photo" style="width:46px; height:46px; border-radius:50%; object-fit:cover; border:2px solid #00f7ff;">`
