@@ -815,10 +815,30 @@ window.initIdentityTrackingVerification = function() {
             const oldLocalId = (localStorage.getItem("student_portal_student_id") || "").trim();
             const savedPortalId = (dbData.portalStudentId || oldLocalId || `BSZ-${studentUID.slice(-6)}`).trim();
 
+            localStorage.setItem("student_tracked_name", savedName);
+            localStorage.setItem("student_tracked_college", savedCollege);
+            localStorage.setItem("student_tracked_sem", savedSem);
             if (savedMob) localStorage.setItem("student_tracked_mobile", savedMob);
             if (savedPhoto) localStorage.setItem("student_profile_photo_data", savedPhoto);
             if (savedSession) localStorage.setItem("student_tracked_session", savedSession);
             if (savedPortalId) localStorage.setItem("student_portal_student_id", savedPortalId);
+
+            if (dbData.adminChangeNotice && dbData.adminChangeNotice.seen === false) {
+                const banner = document.getElementById("bszAdminChangeBanner");
+                const textEl = document.getElementById("bszAdminChangeText");
+                if (banner && textEl) {
+                    textEl.innerText = `🔔 Admin Update: ${dbData.adminChangeNotice.summary} (${dbData.adminChangeNotice.updatedAt || ""})`;
+                    banner.style.display = "block";
+                }
+                window.dismissAdminChangeNotice = function() {
+                    if (banner) banner.style.display = "none";
+                    fetch(`${FIREBASE_ACTIVE_USERS_URL}/${studentUID}/adminChangeNotice.json`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ seen: true })
+                    }).catch(() => {});
+                };
+            }
 
             // ✅ Agar Auto-Shift ki wajah se student ka ID badal gaya hai to alert dikhao
             if (oldLocalId.startsWith("BCA-") && savedPortalId.startsWith("BCA-") && oldLocalId !== savedPortalId) {
