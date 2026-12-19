@@ -1705,142 +1705,239 @@ function scrollToTopMatrix() {
     </div>
 </div>
 
-<!-- 🔐 SECRET ADMIN CONTROL PANEL POPUP (FIXED CLOSE BUTTON) -->
-<div id="adminAdControlModal" class="coaching-modal-overlay">
-    <!-- Card par padding-top badha di hai aur overflow: visible kiya hai -->
-    <div class="coaching-modal-card" style="max-width: 420px; border-color: #ffd700; position: relative; overflow: visible; padding-top: 30px;">
-        
-        <!-- 🔴 FIXED CLOSE BUTTON (Card ke andar right-top corner par safe position) -->
-        <button class="coaching-modal-close" onclick="closeAdminControlPanel()" style="position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; font-size: 18px; z-index: 99999; background: #ff3838; color: #fff; border: 2px solid #fff; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.5);">&times;</button>
-        
-        <h3 style="color:#ffd700; font-size: 2rem; margin-bottom: 5px;">👑 Owner Control Panel</h3>
-        <p style="color:#bcd3e8; font-size:1.2rem; margin-bottom: 15px;">Coaching Ad & Active Semester Settings:</p>
-        
-        <!-- Inner Scrollable Content Box (Taaki agar content lamba ho toh card ke andar scroll bane, bahar cut button par farq na pade) -->
-        <div style="max-height: 70vh; overflow-y: auto; padding-right: 4px;">
-            
-            <!-- 1. GLOBAL AD ON / OFF BUTTON -->
-            <div style="margin-bottom: 15px;">
-                <button id="toggleAdStatusBtn" onclick="toggleAdStatusFromAdmin()" style="width:100%; padding: 12px; font-size: 1.3rem; font-weight: bold; border-radius: 10px; border:none; cursor:pointer;">
-                    Loading Status...
+<!-- ================= 🏢 PROFESSIONAL ERP ADMIN PANEL (NEW) ================= -->
+<div id="adminAdControlModal" class="erp-admin-overlay" aria-hidden="true">
+    <div class="erp-admin-shell">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="erp-sidebar">
+            <div class="erp-brand">
+                <div class="erp-brand-icon">🎓</div>
+                <div>
+                    <h3>BCA Study Zone</h3>
+                    <span>Owner ERP Panel</span>
+                </div>
+            </div>
+
+            <nav class="erp-nav">
+                <button type="button" class="erp-nav-btn active" data-tab="students" onclick="switchErpTab('students', this)">
+                    <i class="fas fa-users"></i> Students Directory
+                </button>
+                <button type="button" class="erp-nav-btn" data-tab="sessions" onclick="switchErpTab('sessions', this)">
+                    <i class="fas fa-calendar-alt"></i> Sessions &amp; Semesters
+                </button>
+                <button type="button" class="erp-nav-btn" data-tab="locks" onclick="switchErpTab('locks', this)">
+                    <i class="fas fa-lock"></i> Section Locks
+                </button>
+                <button type="button" class="erp-nav-btn" data-tab="settings" onclick="switchErpTab('settings', this)">
+                    <i class="fas fa-cog"></i> Ads &amp; Security
+                </button>
+            </nav>
+
+            <div class="erp-sidebar-footer">
+                <button type="button" class="erp-side-action" onclick="fixAllSessionStudentIds()">
+                    <i class="fas fa-tools"></i> Fix All IDs (Gap Fill)
+                </button>
+                <button type="button" class="erp-side-close" onclick="closeAdminControlPanel()">
+                    <i class="fas fa-sign-out-alt"></i> Close Panel
                 </button>
             </div>
+        </aside>
 
-            <p id="adminStatusMsg" style="color:#00ff88; font-size:1.1rem; font-weight:bold; margin-bottom: 15px;"></p>
+        <!-- MAIN WORKSPACE -->
+        <main class="erp-main">
 
-            <!-- 2. ACTIVE SEMESTERS SELECTION (ADMIN TICK / UNTICK CONTROL) -->
-            <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 12px; padding: 12px; margin-bottom: 15px; text-align: left;">
-                <h4 style="color: #ffd700; font-size: 1.2rem; margin: 0 0 8px 0; text-transform: uppercase;">🎓 Active Semesters (Tick = Active)</h4>
-                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
-                    <label style="color: #fff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <input type="checkbox" id="adminSemCheck1" onchange="saveActiveSemestersConfig()" style="accent-color: #00f7ff; transform: scale(1.2);"> Semester 1
-                    </label>
-                    <label style="color: #fff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <input type="checkbox" id="adminSemCheck2" onchange="saveActiveSemestersConfig()" style="accent-color: #00f7ff; transform: scale(1.2);"> Semester 2
-                    </label>
-                    <label style="color: #fff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <input type="checkbox" id="adminSemCheck3" onchange="saveActiveSemestersConfig()" style="accent-color: #00f7ff; transform: scale(1.2);"> Semester 3
-                    </label>
-                    <label style="color: #fff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <input type="checkbox" id="adminSemCheck4" onchange="saveActiveSemestersConfig()" style="accent-color: #00f7ff; transform: scale(1.2);"> Semester 4
-                    </label>
-                    <label style="color: #fff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <input type="checkbox" id="adminSemCheck5" onchange="saveActiveSemestersConfig()" style="accent-color: #00f7ff; transform: scale(1.2);"> Semester 5
-                    </label>
-                    <label style="color: #fff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                        <input type="checkbox" id="adminSemCheck6" onchange="saveActiveSemestersConfig()" style="accent-color: #00f7ff; transform: scale(1.2);"> Semester 6
-                    </label>
+            <!-- TOP BAR -->
+            <header class="erp-topbar">
+                <div>
+                    <h2 id="erpPageTitle">Students Directory</h2>
+                    <p id="erpPageSubtitle">Session-by-session student management, details &amp; print</p>
                 </div>
-                <p id="semSaveStatus" style="color: #00f7ff; font-size: 1rem; margin: 6px 0 0 0; text-align: center;"></p>
-            </div>
-				
-				<!-- 2B. DYNAMIC ACADEMIC SESSIONS CONTROL (ON/OFF + ADD NEW SESSION) -->
-				<div style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 247, 255, 0.35); border-radius: 12px; padding: 12px; margin-bottom: 15px; text-align: left;">
-					<h4 style="color: #00f7ff; font-size: 1.2rem; margin: 0 0 8px 0; text-transform: uppercase;">📅 Dynamic Sessions Control (ON/OFF &amp; Add)</h4>
+                <div class="erp-topbar-actions">
+                    <button type="button" class="erp-btn erp-btn-outline" onclick="loadLiveStudentsList()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button type="button" class="erp-btn erp-btn-warning" onclick="openBulkSessionPromoteModal()">
+                        <i class="fas fa-layer-group"></i> Bulk Sem Update
+                    </button>
+                    <button type="button" class="erp-btn erp-btn-primary" onclick="printCurrentSessionList()">
+                        <i class="fas fa-print"></i> Print Session List
+                    </button>
+                    <button type="button" class="erp-btn erp-btn-success" onclick="exportCurrentSessionCSV()">
+                        <i class="fas fa-file-excel"></i> CSV
+                    </button>
+                    <button type="button" class="erp-mobile-close" onclick="closeAdminControlPanel()" title="Close">&times;</button>
+                </div>
+            </header>
 
-					<!-- Add New Session Input -->
-					<div style="display: flex; gap: 6px; margin-bottom: 10px;">
-						<input type="text" id="adminNewSessionInput" placeholder="e.g. 2027-2030" maxlength="9" style="flex: 1; padding: 7px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1.1rem; outline: none;">
-						<button type="button" onclick="addNewSessionFromAdmin()" style="padding: 7px 12px; background: linear-gradient(135deg, #00f7ff, #0284c7); color: #000; font-weight: 800; font-size: 1.05rem; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap;">
-							+ Add
-						</button>
-					</div>
+            <!-- TAB 1: STUDENTS DIRECTORY -->
+            <section id="erp-tab-students" class="erp-tab-pane active">
+                <!-- KPI STRIP -->
+                <div class="erp-kpi-grid">
+                    <div class="erp-kpi-card">
+                        <span class="erp-kpi-label">Total in View</span>
+                        <strong id="erpKpiTotal" class="erp-kpi-val text-indigo">0</strong>
+                    </div>
+                    <div class="erp-kpi-card">
+                        <span class="erp-kpi-label">Active Students</span>
+                        <strong id="erpKpiActive" class="erp-kpi-val text-emerald">0</strong>
+                    </div>
+                    <div class="erp-kpi-card">
+                        <span class="erp-kpi-label">Banned</span>
+                        <strong id="erpKpiBanned" class="erp-kpi-val text-red">0</strong>
+                    </div>
+                    <div class="erp-kpi-card">
+                        <span class="erp-kpi-label">Needs Session Fix</span>
+                        <strong id="erpKpiFix" class="erp-kpi-val text-amber">0</strong>
+                    </div>
+                </div>
 
-					<!-- Live Sessions List (Checkboxes auto-load honge) -->
-					<div id="adminSessionsListContainer" style="display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto;">
-						<p style="color: #94a3b8; font-size: 1.05rem; margin: 0;">Loading sessions...</p>
-					</div>
+                <!-- SESSION PILLS BAR -->
+                <div class="erp-session-bar">
+                    <span class="erp-session-label">📅 Session:</span>
+                    <div id="erpSessionTabs" class="erp-session-pills">
+                        <button type="button" class="erp-pill active" onclick="selectErpSession('ALL', this)">All Sessions</button>
+                    </div>
+                </div>
 
-					<p id="sessionSaveStatus" style="color: #00ff88; font-size: 1rem; margin: 6px 0 0 0; text-align: center;"></p>
-				</div>
-				
-            <!-- 3. CHANGE PASSWORD BUTTON -->
-            <button onclick="changeAdminPasswordOnline()" style="width:100%; padding: 10px; font-size: 1.2rem; font-weight: 600; background: #3b82f6; color: #fff; border:none; border-radius: 8px; cursor:pointer; margin-bottom: 12px;">
-                🔑 Change Password
-            </button>
+                <!-- FILTER BAR -->
+                <div class="erp-filter-bar">
+                    <input type="text" id="adminStudentSearch" onkeyup="filterStudentUserMatrix()" placeholder="🔍 Search Name, ID (BCA-2629-001) or Mobile...">
+                    <select id="adminCollegeFilter" onchange="filterStudentUserMatrix()">
+                        <option value="">🏫 All Colleges</option>
+                        <option value="Annada College, Hazaribag">Annada College, Hazaribag</option>
+                        <option value="St. Columba's College, Hazaribag">St. Columba's College, Hazaribag</option>
+                        <option value="Chatra College, Chatra">Chatra College, Chatra</option>
+                        <option value="Ramgarh College, Ramgarh">Ramgarh College, Ramgarh</option>
+                        <option value="J.J College, Jhumritelaiya, Koderma">J.J College, Jhumritelaiya, Koderma</option>
+                        <option value="K.B. Women's College, Hazaribag">K.B. Women's College, Hazaribag</option>
+                        <option value="Markham College of Commerce, Hazaribag">Markham College of Commerce, Hazaribag</option>
+                        <option value="VBU University Department, Hazaribag">VBU University Department</option>
+                        <option value="Other College">Other College</option>
+                    </select>
+                    <select id="adminSemFilter" onchange="filterStudentUserMatrix()">
+                        <option value="">📚 All Semesters</option>
+                        <option value="Semester 1">Semester 1</option>
+                        <option value="Semester 2">Semester 2</option>
+                        <option value="Semester 3">Semester 3</option>
+                        <option value="Semester 4">Semester 4</option>
+                        <option value="Semester 5">Semester 5</option>
+                        <option value="Semester 6">Semester 6</option>
+                    </select>
+                    <select id="adminStatusFilter" onchange="filterStudentUserMatrix()">
+                        <option value="">All Status</option>
+                        <option value="active">Active Only</option>
+                        <option value="banned">Banned Only</option>
+                    </select>
+                </div>
 
-            <!-- 4. DIRECT STUDENT MANAGEMENT & BAN LIST BUTTON -->
-            <button onclick="openAdminUserMatrixDirectly()" style="width:100%; padding: 12px; font-size: 1.2rem; font-weight: bold; background: linear-gradient(135deg, #00f7ff, #009dff); color: #000; border:none; border-radius: 8px; cursor:pointer; box-shadow: 0 4px 12px rgba(0, 247, 255, 0.3);">
-                👥 Manage Active Students & Ban List
-            </button>
-			<button onclick="fixAllSessionStudentIds()" style="width:100%; padding: 11px; font-size: 1.2rem; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border:none; border-radius: 8px; cursor:pointer; margin-top: 10px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
-				🛠️ Fix All Session IDs (Gap Fill)
-			</button>
-            
-        </div>
+                <!-- Hidden compatibility counter -->
+                <span id="totalStudentsCount" style="display:none;">0</span>
+
+                <!-- TABLE / LIST CONTAINER -->
+                <div class="erp-table-wrap">
+                    <table class="erp-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Portal ID</th>
+                                <th>Session</th>
+                                <th>Semester &amp; College</th>
+                                <th>Status</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminStudentCardsContainer">
+                            <tr><td colspan="6" class="erp-empty">Loading live student directory...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 2: SESSIONS & SEMESTERS -->
+            <section id="erp-tab-sessions" class="erp-tab-pane">
+                <div class="erp-two-col">
+                    <!-- Dynamic Sessions -->
+                    <div class="erp-card">
+                        <h4>📅 Dynamic Sessions Control (ON/OFF &amp; Add)</h4>
+                        <div class="erp-inline-form">
+                            <input type="text" id="adminNewSessionInput" placeholder="e.g. 2027-2030" maxlength="9">
+                            <button type="button" class="erp-btn erp-btn-primary" onclick="addNewSessionFromAdmin()">+ Add</button>
+                        </div>
+                        <div id="adminSessionsListContainer" class="erp-list-stack">
+                            <p class="erp-muted">Loading sessions...</p>
+                        </div>
+                        <p id="sessionSaveStatus" class="erp-status-msg"></p>
+                    </div>
+
+                    <!-- Active Semesters -->
+                    <div class="erp-card">
+                        <h4>🎓 Active Semesters (Tick = Active)</h4>
+                        <div class="erp-sem-grid">
+                            <label><input type="checkbox" id="adminSemCheck1" onchange="saveActiveSemestersConfig()"> Semester 1</label>
+                            <label><input type="checkbox" id="adminSemCheck2" onchange="saveActiveSemestersConfig()"> Semester 2</label>
+                            <label><input type="checkbox" id="adminSemCheck3" onchange="saveActiveSemestersConfig()"> Semester 3</label>
+                            <label><input type="checkbox" id="adminSemCheck4" onchange="saveActiveSemestersConfig()"> Semester 4</label>
+                            <label><input type="checkbox" id="adminSemCheck5" onchange="saveActiveSemestersConfig()"> Semester 5</label>
+                            <label><input type="checkbox" id="adminSemCheck6" onchange="saveActiveSemestersConfig()"> Semester 6</label>
+                        </div>
+                        <p id="semSaveStatus" class="erp-status-msg"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: SECTION LOCKS (Auto-injected by script2.js) -->
+            <section id="erp-tab-locks" class="erp-tab-pane">
+                <div id="erpLocksHost" class="erp-card">
+                    <h4>🛠️ Maintenance &amp; Section Locks</h4>
+                    <p class="erp-muted">Lock controls yahan automatically load honge.</p>
+                </div>
+            </section>
+
+            <!-- TAB 4: ADS & SECURITY -->
+            <section id="erp-tab-settings" class="erp-tab-pane">
+                <div class="erp-two-col">
+                    <div class="erp-card">
+                        <h4>📢 Global Coaching Popup Ad</h4>
+                        <button id="toggleAdStatusBtn" class="erp-btn-full" onclick="toggleAdStatusFromAdmin()">
+                            Loading Status...
+                        </button>
+                        <p id="adminStatusMsg" class="erp-status-msg"></p>
+                    </div>
+                    <div class="erp-card">
+                        <h4>🔑 Owner Password &amp; Maintenance</h4>
+                        <button type="button" class="erp-btn erp-btn-primary erp-btn-full" onclick="changeAdminPasswordOnline()">
+                            Change Admin Password
+                        </button>
+                        <button type="button" class="erp-btn erp-btn-warning erp-btn-full" style="margin-top:10px;" onclick="fixAllSessionStudentIds()">
+                            Fix All Session IDs (Gap Fill)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
     </div>
 </div>
 
-<!-- 🔐 UPGRADED ADMIN USER CONTROL MATRIX MODAL (WITH COLLEGE & SEMESTER DROPDOWNS) -->
-<div id="adminUserMatrixModal" class="coaching-modal-overlay">
-    <div class="coaching-modal-card" style="max-width: 680px; border-color: #00f7ff; padding: 25px 20px;">
-        <button class="coaching-modal-close" onclick="closeAdminUserMatrix()">&times;</button>
-        <h3 style="color:#00f7ff; font-size: 2.2rem; margin-bottom: 5px;">👥 Active Student Directory & Control</h3>
-        <p style="color:#bcd3e8; font-size:1.3rem; margin-bottom: 15px;">Monitor, Filter, Block, or Unblock Registered Portal Students</p>
-
-        <!-- Dynamic Dropdown Filters Bar -->
-        <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
-            
-            <!-- 1. Name/ID Search Input -->
-            <input type="text" id="adminStudentSearch" onkeyup="filterStudentUserMatrix()" placeholder="🔍 Search Name/ID..." style="flex: 1.2; min-width: 150px; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1.2rem;">
-
-            <!-- 2. College Full Name Select Dropdown -->
-            <select id="adminCollegeFilter" onchange="filterStudentUserMatrix()" style="flex: 1.5; min-width: 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1.2rem;">
-                <option value="">🏫 All Colleges (सभी कॉलेज)</option>
-                <option value="Annada College, Hazaribag">Annada College, Hazaribag</option>
-                <option value="St. Columba's College, Hazaribag">St. Columba's College, Hazaribag</option>
-                <option value="Chatra College, Chatra">Chatra College, Chatra</option>
-                <option value="Ramgarh College, Ramgarh">Ramgarh College, Ramgarh</option>
-                <option value="J.J College, Jhumritelaiya, Koderma">J.J College, Jhumritelaiya, Koderma</option>
-                <option value="K.B. Women's College, Hazaribag">K.B. Women's College, Hazaribag</option>
-                <option value="Markham College of Commerce, Hazaribag">Markham College of Commerce, Hazaribag</option>
-                <option value="VBU University Department, Hazaribag">VBU University Department</option>
-                <option value="Other College">Other College (अन्य कॉलेज)</option>
-            </select>
-
-            <!-- 3. Semester 1 to 6 Select Dropdown -->
-            <select id="adminSemFilter" onchange="filterStudentUserMatrix()" style="flex: 1; min-width: 120px; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1.2rem;">
-                <option value="">📚 All Semesters</option>
-                <option value="Semester 1">Semester 1</option>
-                <option value="Semester 2">Semester 2</option>
-                <option value="Semester 3">Semester 3</option>
-                <option value="Semester 4">Semester 4</option>
-                <option value="Semester 5">Semester 5</option>
-                <option value="Semester 6">Semester 6</option>
-            </select>
-
-            <!-- Total Counter Box -->
-            <div style="background: #1e293b; padding: 10px 15px; border-radius: 10px; border: 1px solid #00f7ff; color: #00f7ff; font-weight: bold; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; min-width: 90px;">
-                Total: <span id="totalStudentsCount" style="margin-left: 5px; color: #fff;">0</span>
-            </div>
+<!-- 👤 SINGLE STUDENT FULL DETAIL DRAWER / MODAL -->
+<div id="erpStudentDetailModal" class="erp-detail-overlay" onclick="closeStudentDetailModal()">
+    <div class="erp-detail-card" onclick="event.stopPropagation()">
+        <div class="erp-detail-head">
+            <h3>Student Profile Details &amp; Edit</h3>
+            <button type="button" class="erp-detail-close" onclick="closeStudentDetailModal()">&times;</button>
         </div>
-
-        <!-- Student Cards Scrollable Container -->
-        <div id="adminStudentCardsContainer" style="max-height: 380px; overflow-y: auto; padding-right: 5px; display: flex; flex-direction: column; gap: 12px;">
-            <p style="color: #94a3b8; font-size: 1.3rem;">Loading live student directory...</p>
-        </div>
+        <div id="erpStudentDetailBody" class="erp-detail-body"></div>
+        <div id="erpStudentDetailActions" class="erp-detail-actions"></div>
     </div>
 </div>
+
+<!-- 📢 STUDENT ADMIN-CHANGE NOTICE BANNER (TOP STICKY) -->
+<div id="bszAdminChangeBanner" style="display:none; position:sticky; top:0; z-index:2000; background:#eff6ff; border-bottom:2px solid #1e2a78; color:#0f172a; padding:9px 14px; font-size:1.25rem; text-align:center; box-shadow:0 4px 14px rgba(15,23,42,0.12);">
+    <span id="bszAdminChangeText"></span>
+    <button type="button" onclick="dismissAdminChangeNotice()" style="margin-left:10px; padding:4px 12px; border-radius:6px; background:#1e2a78; color:#fff; border:none; cursor:pointer; font-weight:700;">OK</button>
+</div>
+<!-- ================= 🏢 PROFESSIONAL ERP ADMIN PANEL END ================= -->
 
 <!-- 🚨 ULTIMATE COMPACT ONE-SCREEN BANNED MODAL (NO SCROLL FIT) -->
 <div id="bannedAccessScreen" style="position: fixed; inset: 0; background: rgba(3, 6, 17, 0.98); z-index: 99999999; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 10px; font-family: 'Poppins', sans-serif; box-sizing: border-box; overflow: hidden;">
