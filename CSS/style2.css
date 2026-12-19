@@ -916,3 +916,723 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================================================
+   🏢 PROFESSIONAL ERP ADMIN PANEL (CLEAN SLATE + ROYAL INDIGO THEME)
+========================================================================= */
+.erp-admin-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+.erp-admin-shell {
+    width: 100%;
+    max-width: 1220px;
+    height: min(90vh, 780px);
+    background: #f8fafc;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: 0 25px 60px rgba(15, 23, 42, 0.35);
+    border: 1px solid #cbd5e1;
+}
+
+/* SIDEBAR */
+.erp-sidebar {
+    width: 245px;
+    background: #1e2a78;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    flex-shrink: 0;
+}
+
+.erp-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 18px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    margin-bottom: 16px;
+}
+
+.erp-brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+.erp-brand h3 {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.erp-brand span {
+    font-size: 1.1rem;
+    color: #c7d2fe !important;
+}
+
+.erp-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.erp-nav-btn {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: transparent;
+    color: #e0e7ff;
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    border: none;
+}
+
+.erp-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.erp-nav-btn.active {
+    background: #ffffff;
+    color: #1e2a78;
+    font-weight: 700;
+}
+
+.erp-sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.erp-side-action,
+.erp-side-close {
+    width: 100%;
+    padding: 10px;
+    border-radius: 9px;
+    border: none;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+.erp-side-action {
+    background: #f59e0b;
+    color: #111827;
+}
+
+.erp-side-close {
+    background: rgba(239, 68, 68, 0.22);
+    color: #fecaca;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+}
+
+/* MAIN AREA */
+.erp-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.erp-topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.erp-topbar h2 {
+    margin: 0;
+    font-size: 2rem;
+    color: #0f172a;
+    font-weight: 800;
+}
+
+.erp-topbar p {
+    margin: 2px 0 0 0;
+    font-size: 1.2rem;
+    color: #64748b;
+}
+
+.erp-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.erp-mobile-close {
+    display: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 2rem;
+    border: none;
+    cursor: pointer;
+}
+
+/* BUTTONS */
+.erp-btn {
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.erp-btn-primary { background: #1e2a78; color: #fff; }
+.erp-btn-success { background: #059669; color: #fff; }
+.erp-btn-warning { background: #d97706; color: #fff; }
+.erp-btn-outline { background: #fff; color: #1e293b; border-color: #cbd5e1; }
+.erp-btn-danger  { background: #dc2626; color: #fff; }
+.erp-btn-full { width: 100%; justify-content: center; padding: 12px; border-radius: 10px; border: none; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+
+/* TABS */
+.erp-tab-pane {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+}
+
+.erp-tab-pane.active {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* KPI CARDS */
+.erp-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.erp-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.erp-kpi-label {
+    font-size: 1.15rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.erp-kpi-val {
+    font-size: 2.3rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.text-indigo { color: #1e2a78; }
+.text-emerald { color: #059669; }
+.text-red { color: #dc2626; }
+.text-amber { color: #d97706; }
+
+/* SESSION PILLS */
+.erp-session-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.erp-session-label {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.erp-session-pills {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.erp-pill {
+    padding: 6px 14px;
+    border-radius: 50px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 1.18rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.erp-pill.active {
+    background: #1e2a78;
+    color: #ffffff;
+    border-color: #1e2a78;
+}
+
+/* FILTER BAR */
+.erp-filter-bar {
+    display: grid;
+    grid-template-columns: 1.8fr 1.2fr 1fr 0.9fr;
+    gap: 10px;
+}
+
+.erp-filter-bar input,
+.erp-filter-bar select {
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 1.2rem;
+}
+
+/* TABLE */
+.erp-table-wrap {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: auto;
+    flex: 1;
+}
+
+.erp-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+}
+
+.erp-table th {
+    position: sticky;
+    top: 0;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid #cbd5e1;
+    z-index: 2;
+}
+
+.erp-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 1.2rem;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.erp-table tbody tr {
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.erp-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.erp-student-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.erp-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.erp-avatar-fallback {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    color: #1e2a78;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.erp-id-badge {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 1.12rem;
+}
+
+.erp-status-pill {
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.erp-status-active { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+.erp-status-banned { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.erp-status-fix    { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; margin-left: 4px; }
+
+.erp-row-btn {
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 1.12rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 4px;
+}
+
+.erp-row-btn:hover {
+    background: #f1f5f9;
+}
+
+.erp-empty {
+    text-align: center;
+    padding: 30px !important;
+    color: #64748b;
+}
+
+/* CARDS IN OTHER TABS */
+.erp-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.erp-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.erp-card h4 {
+    margin: 0 0 12px 0;
+    font-size: 1.45rem;
+    color: #1e2a78;
+}
+
+.erp-inline-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.erp-inline-form input {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 1.2rem;
+}
+
+.erp-list-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.erp-sem-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.erp-sem-grid label {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.erp-muted { color: #64748b; font-size: 1.2rem; }
+.erp-status-msg { color: #059669; font-size: 1.15rem; font-weight: 700; margin: 10px 0 0 0; }
+
+/* SINGLE STUDENT DETAIL MODAL */
+.erp-detail-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    z-index: 1000002;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+}
+
+.erp-detail-card {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+    font-family: 'Poppins', sans-serif;
+}
+
+.erp-detail-head {
+    background: #1e2a78;
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.erp-detail-head h3 { margin: 0; font-size: 1.6rem; color: #fff; }
+
+.erp-detail-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 1.8rem;
+    cursor: pointer;
+}
+
+.erp-detail-body {
+    padding: 18px;
+    color: #1e293b;
+}
+
+.erp-detail-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed #cbd5e1;
+}
+
+.erp-detail-photo {
+    width: 78px;
+    height: 92px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid #1e2a78;
+}
+
+.erp-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    font-size: 1.2rem;
+}
+
+.erp-detail-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 8px 10px;
+}
+
+.erp-detail-item span {
+    display: block;
+    font-size: 1rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.erp-detail-actions {
+    padding: 14px 18px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+    .erp-admin-overlay {
+        padding: 6px;
+    }
+    .erp-admin-shell {
+        flex-direction: column;
+        height: 96vh;
+        border-radius: 14px;
+    }
+    .erp-sidebar {
+        width: 100%;
+        padding: 8px;
+        flex-direction: row;
+        align-items: stretch;
+        overflow-x: visible;
+        gap: 0;
+        flex-shrink: 0;
+    }
+    .erp-brand,
+    .erp-sidebar-footer {
+        display: none;
+    }
+    .erp-nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+        gap: 6px;
+    }
+    .erp-nav-btn {
+        white-space: nowrap;
+        width: 100%;
+        justify-content: center;
+        padding: 8px 8px;
+        font-size: 1.12rem;
+        gap: 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Compact single-row mobile topbar */
+    .erp-topbar {
+        padding: 10px 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .erp-topbar h2 {
+        font-size: 1.65rem;
+    }
+    .erp-topbar p {
+        font-size: 1.08rem;
+        display: none;
+    }
+    .erp-topbar {
+        position: relative;
+        padding: 10px 44px 10px 12px;
+    }
+    .erp-topbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .erp-topbar-actions .erp-btn {
+        padding: 6px 9px;
+        font-size: 1.05rem;
+    }
+    .erp-mobile-close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        font-size: 1.7rem;
+    }
+
+    /* Mobile mein table ko compact/card-like banayein taaki kuch kate nahi */
+    .erp-table {
+        min-width: 100%;
+    }
+    .erp-table thead {
+        display: none;
+    }
+    .erp-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .erp-table td {
+        padding: 0;
+        border: none;
+        font-size: 1.15rem;
+    }
+    .erp-table td:nth-child(1) { grid-column: 1 / -1; }
+    .erp-table td:nth-child(6) { grid-column: 1 / -1; text-align: left !important; margin-top: 4px; }
+
+    .erp-tab-pane {
+        padding: 12px;
+    }
+    .erp-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .erp-kpi-card {
+        padding: 10px 12px;
+    }
+    .erp-kpi-val {
+        font-size: 1.9rem;
+    }
+    .erp-filter-bar,
+    .erp-two-col,
+    .erp-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    .erp-table-wrap {
+        min-height: 260px;
+    }
+}
