@@ -876,6 +876,7 @@ function openAdminControlPanel() {
                 if (adminModal) {
                     fetchAdminAdStatusFromFirebase();
                     adminModal.style.display = "flex";
+					window.loadLiveStudentsList();
                 }
             } else {
                 alert("❌ Incorrect Password!\n\nअगर आप पासवर्ड भूल गए हैं तो पासवर्ड बॉक्स में 'forget' लिखें।");
@@ -1867,95 +1868,560 @@ window.loadLiveStudentsList = function() {
         });
 };
 
+// =========================================================================
+// 🏢 PROFESSIONAL ERP ADMIN LOGIC (SESSION TABS + DETAIL + XEROX + PRINT)
+// =========================================================================
+let ERP_SELECTED_SESSION = "ALL";
+let ERP_CURRENT_FILTERED_LIST = [];
+
+window.switchErpTab = function(tabName, btnEl) {
+    document.querySelectorAll(".erp-nav-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+
+    document.querySelectorAll(".erp-tab-pane").forEach(p => p.classList.remove("active"));
+    const target = document.getElementById(`erp-tab-${tabName}`);
+    if (target) target.classList.add("active");
+
+    const titles = {
+        students: ["Students Directory", "Session-by-session student management, details & print"],
+        sessions: ["Sessions & Semesters", "Add/toggle academic sessions and active semesters"],
+        locks:    ["Section Locks", "Lock or unlock Notes, PYQ & Syllabus semester-wise"],
+        settings: ["Ads & Security", "Global coaching ad toggle & owner password settings"]
+    };
+    const t = titles[tabName] || titles.students;
+    const h = document.getElementById("erpPageTitle");
+    const s = document.getElementById("erpPageSubtitle");
+    if (h) h.innerText = t[0];
+    if (s) s.innerText = t[1];
+
+    if (tabName === "students" && typeof window.loadLiveStudentsList === "function") {
+        window.loadLiveStudentsList();
+    }
+    if (tabName === "sessions" && typeof window.fetchActiveSessionsConfig === "function") {
+        window.fetchActiveSessionsConfig();
+    }
+    if (tabName === "locks" && typeof window.fetchCustomLocksFromFirebase === "function") {
+        window.fetchCustomLocksFromFirebase();
+    }
+};
+
+window.selectErpSession = function(sessionKey, btnEl) {
+    ERP_SELECTED_SESSION = sessionKey || "ALL";
+    document.querySelectorAll("#erpSessionTabs .erp-pill").forEach(p => p.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    window.filterStudentUserMatrix();
+};
+
+function buildErpSessionPills() {
+    const host = document.getElementById("erpSessionTabs");
+    if (!host) return;
+
+    const sessionSet = new Set();
+    globalStudentsCache.forEach(st => {
+        if (st.sessionYear && st.sessionYear !== "N/A") {
+            sessionSet.add(st.sessionYear);
+        }
+    });
+
+    const sortedSessions = Array.from(sessionSet).sort();
+    let html = `<button type="button" class="erp-pill ${ERP_SELECTED_SESSION === 'ALL' ? 'active' : ''}" onclick="selectErpSession('ALL', this)">All Sessions (${globalStudentsCache.length})</button>`;
+
+    sortedSessions.forEach(sess => {
+        const count = globalStudentsCache.filter(st => st.sessionYear === sess).length;
+        html += `<button type="button" class="erp-pill ${ERP_SELECTED_SESSION === sess ? 'active' : ''}" onclick="selectErpSession('${sess}', this)">${sess} (${count})</button>`;
+    });
+
+    host.innerHTML = html;
+}
+
+function updateErpKpis(list) {
+    const totalEl = document.getElementById("erpKpiTotal");
+    const activeEl = document.getElementById("erpKpiActive");
+    const bannedEl = document.getElementById("erpKpiBanned");
+    const fixEl = document.getElementById("erpKpiFix");
+
+    const total = list.length;
+    const banned = list.filter(s => s.status === "banned").length;
+    const active = total - banned;
+    const needsFix = list.filter(s => !s.sessionYear || s.sessionYear === "N/A").length;
+
+    if (totalEl) totalEl.innerText = total;
+    if (activeEl) activeEl.innerText = active;
+    if (bannedEl) bannedEl.innerText = banned;
+    if (fixEl) fixEl.innerText = needsFix;
+}
+
 function renderSessionStudentCards(studentsList) {
-    const container = document.getElementById("adminStudentCardsContainer");
-    if (!container) return;
+    const tbody = document.getElementById("adminStudentCardsContainer");
+    if (!tbody) return;
+
+    ERP_CURRENT_FILTERED_LIST = studentsList || [];
+    buildErpSessionPills();
+    updateErpKpis(ERP_CURRENT_FILTERED_LIST);
 
     if (!studentsList || studentsList.length === 0) {
-        container.innerHTML = `<p style="color: #94a3b8; font-size: 1.3rem;">No matching student found for this ID/Name.</p>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="erp-empty">Is session/filter me koi student nahi mila.</td></tr>`;
         return;
     }
 
-    let html = "";
-    studentsList.slice().reverse().forEach(student => {
+    tbody.innerHTML = studentsList.slice().reverse().map(student => {
         const isBanned = student.status === "banned";
-        const cardBg = isBanned ? "rgba(255, 56, 56, 0.15)" : "#1e293b";
-        const borderCol = isBanned ? "#ff3838" : "#334155";
-        const isValidSess = (typeof window.normalizeSessionYear === "function")
-            ? Boolean(window.normalizeSessionYear(student.sessionYear))
-            : Boolean(student.sessionYear && student.sessionYear !== "N/A");
+        const avatar = student.photoData
+            ? `<img src="${student.photoData}" class="erp-avatar" alt="Photo">`
+            : `<div class="erp-avatar-fallback">${(student.studentName || "S").charAt(0).toUpperCase()}</div>`;
 
-        const sessionFixBadge = !isValidSess
-            ? `<span style="background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.95rem; font-weight: 800;">⚠️ Needs Session Fix</span>`
+        const statusHtml = isBanned
+            ? `<span class="erp-status-pill erp-status-banned">Banned</span>`
+            : `<span class="erp-status-pill erp-status-active">Active</span>`;
+
+        const fixHtml = (!student.sessionYear || student.sessionYear === "N/A")
+            ? `<span class="erp-status-pill erp-status-fix">Fix</span>`
             : "";
 
-        const statusBadge = (isBanned
-            ? `<span style="background: #ff3838; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 1rem; font-weight: bold;">BANNED 🚫</span>`
-            : `<span style="background: #00c853; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 1rem; font-weight: bold;">ACTIVE 🟢</span>`) + " " + sessionFixBadge;
-
-        const avatarThumb = student.photoData
-            ? `<img src="${student.photoData}" alt="Photo" style="width:46px; height:46px; border-radius:50%; object-fit:cover; border:2px solid #00f7ff;">`
-            : `<div style="width:46px; height:46px; border-radius:50%; background:#0f172a; color:#00f7ff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.5rem; border:1px solid #00f7ff;">${(student.studentName || "S").charAt(0).toUpperCase()}</div>`;
-
-        const banBtn = isBanned
-            ? `<button onclick="toggleUserBanStatus('${student.uid}', 'active')" style="padding: 8px 12px; font-size: 1.15rem; font-weight: bold; background: #00c853; color: #fff; border: none; border-radius: 8px; cursor: pointer;">🟢 UNBLOCK</button>`
-            : `<button onclick="toggleUserBanStatus('${student.uid}', 'banned')" style="padding: 8px 12px; font-size: 1.15rem; font-weight: bold; background: #ff3838; color: #fff; border: none; border-radius: 8px; cursor: pointer;">🚫 BAN</button>`;
-
-        const deleteBtn = `<button onclick="deleteUserPermanently('${student.uid}', '${student.studentName}')" style="padding: 8px 12px; font-size: 1.15rem; font-weight: bold; background: #dc2626; color: #fff; border: none; border-radius: 8px; cursor: pointer; margin-left: 6px;">🗑️ DELETE</button>`;
-
-        html += `
-            <div class="student-matrix-card" style="background: ${cardBg}; border: 1px solid ${borderCol}; padding: 14px; border-radius: 12px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <div style="display:flex; align-items:flex-start; gap:12px; flex: 1; min-width: 220px;">
-                    ${avatarThumb}
-                    <div>
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
-                            <span style="background:#0f172a; color:#00f7ff; border:1px solid #00f7ff; padding:2px 8px; border-radius:6px; font-size:1.15rem; font-weight:800;">${student.portalStudentId}</span>
-                            <h4 style="color: #fff; font-size: 1.45rem; margin: 0; font-weight: 700;">${student.studentName}</h4>
-                            ${statusBadge}
+        return `
+            <tr onclick="openStudentDetailModal('${student.uid}')">
+                <td>
+                    <div class="erp-student-cell">
+                        ${avatar}
+                        <div>
+                            <strong style="display:block; color:#0f172a;">${student.studentName}</strong>
+                            <span style="font-size:1.05rem; color:#64748b;">${student.mobileNumber !== "N/A" ? "+91 " + student.mobileNumber : "No mobile"}</span>
                         </div>
-                        <p style="color: #ffd700; font-size: 1.18rem; margin: 0 0 3px 0;">🏫 ${student.collegeName} • 📚 ${student.currentSemester} • 📅 Session: ${student.sessionYear}</p>
-                        <p style="color: #cbd5e1; font-size: 1.12rem; margin: 0 0 3px 0;">📱 Mobile: ${student.mobileNumber !== "N/A" ? "+91 " + student.mobileNumber : "N/A"}</p>
-                        <p style="color: #94a3b8; font-size: 1.02rem; margin: 0;">🕒 Joined: ${student.entryTime} | UID: ${student.uid}</p>
                     </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;">
-                    ${banBtn}
-                    ${deleteBtn}
-                </div>
-            </div>
+                </td>
+                <td><span class="erp-id-badge">${student.portalStudentId}</span></td>
+                <td><strong>${student.sessionYear}</strong></td>
+                <td>
+                    <div style="font-weight:600;">${student.currentSemester}</div>
+                    <div style="font-size:1.05rem; color:#64748b;">${student.collegeName}</div>
+                </td>
+                <td>${statusHtml}${fixHtml}</td>
+                <td style="text-align:right; white-space:nowrap;" onclick="event.stopPropagation()">
+                    <button type="button" class="erp-row-btn" title="View Details" onclick="openStudentDetailModal('${student.uid}')">👁️</button>
+                    <button type="button" class="erp-row-btn" title="Xerox / Print Slip" onclick="printSingleStudentXerox('${student.uid}')">🖨️</button>
+                    <button type="button" class="erp-row-btn" title="${isBanned ? 'Unblock' : 'Ban'}" onclick="toggleUserBanStatus('${student.uid}', '${isBanned ? 'active' : 'banned'}')">${isBanned ? '🟢' : '🚫'}</button>
+                    <button type="button" class="erp-row-btn" title="Delete" onclick="deleteUserPermanently('${student.uid}', '${student.studentName.replace(/'/g, "\\'")}')">🗑️</button>
+                </td>
+            </tr>
         `;
-    });
-
-    container.innerHTML = html;
+    }).join("");
 }
 
 window.filterStudentUserMatrix = function() {
-    const searchVal = document.getElementById("adminStudentSearch");
-    const collegeVal = document.getElementById("adminCollegeFilter");
-    const semVal = document.getElementById("adminSemFilter");
+    const query = (document.getElementById("adminStudentSearch")?.value || "").toLowerCase().trim();
+    const selectedCollege = document.getElementById("adminCollegeFilter")?.value || "";
+    const selectedSem = document.getElementById("adminSemFilter")?.value || "";
+    const selectedStatus = document.getElementById("adminStatusFilter")?.value || "";
 
-    const query = searchVal ? searchVal.value.toLowerCase().trim() : "";
-    const selectedCollege = collegeVal ? collegeVal.value : "";
-    const selectedSem = semVal ? semVal.value : "";
-
-    const filteredList = globalStudentsCache.filter(student => {
+    const filtered = globalStudentsCache.filter(student => {
+        const matchesSession = ERP_SELECTED_SESSION === "ALL" || student.sessionYear === ERP_SELECTED_SESSION;
         const matchesText =
             (student.studentName || "").toLowerCase().includes(query) ||
             (student.portalStudentId || "").toLowerCase().includes(query) ||
             (student.uid || "").toLowerCase().includes(query) ||
             (student.mobileNumber || "").toLowerCase().includes(query);
+        const matchesCollege = !selectedCollege || student.collegeName === selectedCollege;
+        const matchesSem = !selectedSem || student.currentSemester === selectedSem;
+        const matchesStatus = !selectedStatus || student.status === selectedStatus;
 
-        const matchesCollege = selectedCollege === "" || (student.collegeName || "") === selectedCollege;
-        const matchesSem = selectedSem === "" || (student.currentSemester || "") === selectedSem;
-
-        return matchesText && matchesCollege && matchesSem;
+        return matchesSession && matchesText && matchesCollege && matchesSem && matchesStatus;
     });
 
     const countSpan = document.getElementById("totalStudentsCount");
-    if (countSpan) countSpan.innerText = filteredList.length.toString();
-    renderSessionStudentCards(filteredList);
+    if (countSpan) countSpan.innerText = filtered.length.toString();
+    renderSessionStudentCards(filtered);
 };
 
+// 👤 OPEN FULL STUDENT DETAIL MODAL
+window.openStudentDetailModal = function(uid) {
+    const st = globalStudentsCache.find(x => x.uid === uid);
+    if (!st) return;
+
+    const modal = document.getElementById("erpStudentDetailModal");
+    const body = document.getElementById("erpStudentDetailBody");
+    const actions = document.getElementById("erpStudentDetailActions");
+    if (!modal || !body || !actions) return;
+
+    const photoHtml = st.photoData
+        ? `<img src="${st.photoData}" class="erp-detail-photo" alt="Photo">`
+        : `<div class="erp-detail-photo" style="display:flex;align-items:center;justify-content:center;background:#e0e7ff;color:#1e2a78;font-size:2.4rem;font-weight:800;">${(st.studentName || "S").charAt(0)}</div>`;
+
+    const isBanned = st.status === "banned";
+
+    body.innerHTML = `
+        <div class="erp-detail-profile">
+            ${photoHtml}
+            <div>
+                <h4 style="margin:0 0 4px 0; font-size:1.7rem; color:#0f172a;">${st.studentName}</h4>
+                <div class="erp-id-badge" style="display:inline-block; margin-bottom:6px;">${st.portalStudentId}</div>
+                <div>
+                    <span class="erp-status-pill ${isBanned ? 'erp-status-banned' : 'erp-status-active'}">
+                        ${isBanned ? 'BANNED 🚫' : 'ACTIVE 🟢'}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="erp-detail-grid">
+            <div class="erp-detail-item"><span>Session</span><strong>${st.sessionYear}</strong></div>
+            <div class="erp-detail-item"><span>Semester</span><strong>${st.currentSemester}</strong></div>
+            <div class="erp-detail-item"><span>Mobile Number</span><strong>${st.mobileNumber !== "N/A" ? "+91 " + st.mobileNumber : "N/A"}</strong></div>
+            <div class="erp-detail-item"><span>Joined Date</span><strong>${st.entryTime}</strong></div>
+            <div class="erp-detail-item" style="grid-column:1 / -1;"><span>College</span><strong>${st.collegeName}</strong></div>
+            <div class="erp-detail-item" style="grid-column:1 / -1;"><span>Firebase UID</span><strong>${st.uid}</strong></div>
+            ${isBanned ? `<div class="erp-detail-item" style="grid-column:1 / -1; background:#fef2f2; border-color:#fecaca;"><span>Ban Reason</span><strong style="color:#b91c1c;">${st.banReason || "Policy Violation"}</strong></div>` : ""}
+        </div>
+    `;
+
+// ✏️ 1. SINGLE STUDENT EDIT (ADMIN SE POORA RECORD BADLENA)
+window.openAdminEditStudentModal = function(uid) {
+    const st = globalStudentsCache.find(x => x.uid === uid);
+    if (!st || typeof Swal === "undefined") return;
+
+    const sessions = Object.keys(window.BSZ_SESSIONS_CONFIG || {
+        "2023-2026": false, "2024-2027": true, "2025-2028": true, "2026-2029": true
+    }).sort();
+
+    Swal.fire({
+        title: `Edit Student — ${st.portalStudentId}`,
+        html: `
+            <div style="text-align:left; display:flex; flex-direction:column; gap:8px; font-size:1.15rem;">
+                <label>Full Name</label>
+                <input id="adm-edit-name" class="swal2-input" style="margin:0; width:100%;" value="${(st.studentName || "").replace(/"/g, "&quot;")}">
+                <label>Mobile (10-digit)</label>
+                <input id="adm-edit-mobile" class="swal2-input" style="margin:0; width:100%;" value="${st.mobileNumber === "N/A" ? "" : st.mobileNumber}">
+                <label>Session</label>
+                <select id="adm-edit-session" class="swal2-select" style="margin:0; width:100%;">
+                    ${sessions.map(s => `<option value="${s}" ${s === st.sessionYear ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+                <label>Semester</label>
+                <select id="adm-edit-sem" class="swal2-select" style="margin:0; width:100%;">
+                    ${[1,2,3,4,5,6].map(n => {
+                        const val = `Semester ${n}`;
+                        return `<option value="${val}" ${val === st.currentSemester ? "selected" : ""}>${val}</option>`;
+                    }).join("")}
+                </select>
+                <label>College</label>
+                <input id="adm-edit-college" class="swal2-input" style="margin:0; width:100%;" value="${(st.collegeName || "").replace(/"/g, "&quot;")}">
+                <label>Student ko dikhne wala Note (Optional)</label>
+                <input id="adm-edit-note" class="swal2-input" style="margin:0; width:100%;" placeholder="e.g. Promoted to Semester 4 by Admin">
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: "Save & Notify Student",
+        preConfirm: () => ({
+            studentName: document.getElementById("adm-edit-name").value.trim(),
+            mobileNumber: document.getElementById("adm-edit-mobile").value.trim(),
+            sessionYear: document.getElementById("adm-edit-session").value,
+            currentSemester: document.getElementById("adm-edit-sem").value,
+            collegeName: document.getElementById("adm-edit-college").value.trim(),
+            adminNote: document.getElementById("adm-edit-note").value.trim()
+        })
+    }).then(async (res) => {
+        if (!res.isConfirmed || !res.value) return;
+        const v = res.value;
+
+        const changes = [];
+        if (v.studentName && v.studentName !== st.studentName) changes.push(`Name: ${st.studentName} ➔ ${v.studentName}`);
+        if (v.mobileNumber !== (st.mobileNumber === "N/A" ? "" : st.mobileNumber)) changes.push(`Mobile: ${st.mobileNumber} ➔ ${v.mobileNumber || "N/A"}`);
+        if (v.sessionYear !== st.sessionYear) changes.push(`Session: ${st.sessionYear} ➔ ${v.sessionYear}`);
+        if (v.currentSemester !== st.currentSemester) changes.push(`Semester: ${st.currentSemester} ➔ ${v.currentSemester}`);
+        if (v.collegeName && v.collegeName !== st.collegeName) changes.push(`College: ${st.collegeName} ➔ ${v.collegeName}`);
+
+        const summary = changes.length ? changes.join(" | ") : (v.adminNote || "Profile updated by Admin");
+        const nowStr = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+        await fetch(`${FIREBASE_USERS_NODE_URL}/${uid}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                studentName: v.studentName || st.studentName,
+                mobileNumber: v.mobileNumber || "",
+                sessionYear: v.sessionYear,
+                currentSemester: v.currentSemester,
+                collegeName: v.collegeName || st.collegeName,
+                adminChangeNotice: {
+                    summary: v.adminNote ? `${summary} (${v.adminNote})` : summary,
+                    changes,
+                    updatedAt: nowStr,
+                    seen: false
+                }
+            })
+        });
+
+        if (v.sessionYear !== st.sessionYear && typeof window.reindexSingleSession === "function") {
+            await window.reindexSingleSession(st.sessionYear);
+            await window.reindexSingleSession(v.sessionYear);
+        }
+
+        Swal.fire("Updated", "Student record aur notification save ho gaya.", "success");
+        window.loadLiveStudentsList();
+        window.openStudentDetailModal(uid);
+    });
+};
+
+async function getActiveSessionsForBulkModal() {
+    let cfg = window.BSZ_SESSIONS_CONFIG;
+    if (typeof window.fetchActiveSessionsConfig === "function") {
+        try {
+            await window.fetchActiveSessionsConfig();
+            cfg = window.BSZ_SESSIONS_CONFIG;
+        } catch (e) {}
+    }
+    const source = (cfg && typeof cfg === "object")
+        ? cfg
+        : { "2023-2026": false, "2024-2027": true, "2025-2028": true, "2026-2029": true };
+
+    return Object.keys(source)
+        .filter(sess => source[sess] === true)
+        .sort();
+}
+
+// 📦 2. BULK SESSION PROMOTE / UPDATE (SIRF ACTIVE/ON SESSIONS + LIVE SYNC)
+window.openBulkSessionPromoteModal = async function() {
+    if (typeof Swal === "undefined") return;
+
+    const sessions = await getActiveSessionsForBulkModal();
+    if (!sessions.length) {
+        Swal.fire("Info", "Koi active session ON nahi hai. Pehle Sessions tab me session ON karein.", "info");
+        return;
+    }
+
+    const defaultSess = sessions.includes(ERP_SELECTED_SESSION)
+        ? ERP_SELECTED_SESSION
+        : sessions[0];
+
+    Swal.fire({
+        title: "Bulk Session Semester Update",
+        html: `
+            <div style="text-align:left; display:flex; flex-direction:column; gap:8px; font-size:1.15rem;">
+                <label>Target Session (Active Only)</label>
+                <select id="bulk-sess" class="swal2-select" style="margin:0; width:100%;">
+                    ${sessions.map(s => `<option value="${s}" ${s === defaultSess ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+                <label>Sirf Is Semester Walo Ko (Optional)</label>
+                <select id="bulk-from-sem" class="swal2-select" style="margin:0; width:100%;">
+                    <option value="">Any Semester</option>
+                    ${[1,2,3,4,5,6].map(n => `<option value="Semester ${n}">Semester ${n}</option>`).join("")}
+                </select>
+                <label>Naya Semester Set Karein</label>
+                <select id="bulk-to-sem" class="swal2-select" style="margin:0; width:100%;">
+                    ${[1,2,3,4,5,6].map(n => `<option value="Semester ${n}" ${n === 4 ? "selected" : ""}>Semester ${n}</option>`).join("")}
+                </select>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: "Update Session Students",
+        preConfirm: () => ({
+            sess: document.getElementById("bulk-sess").value,
+            fromSem: document.getElementById("bulk-from-sem").value,
+            toSem: document.getElementById("bulk-to-sem").value
+        })
+    }).then(async (res) => {
+        if (!res.isConfirmed || !res.value) return;
+        const { sess, fromSem, toSem } = res.value;
+        const targets = globalStudentsCache.filter(st =>
+            st.sessionYear === sess && (!fromSem || st.currentSemester === fromSem)
+        );
+        if (!targets.length) {
+            Swal.fire("Info", "Is session/semester me koi student nahi mila.", "info");
+            return;
+        }
+
+        const nowStr = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+        await Promise.all(targets.map(st =>
+            fetch(`${FIREBASE_USERS_NODE_URL}/${st.uid}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    currentSemester: toSem,
+                    adminChangeNotice: {
+                        summary: `Semester: ${st.currentSemester} ➔ ${toSem} (Session ${sess})`,
+                        changes: [`Semester: ${st.currentSemester} ➔ ${toSem}`],
+                        updatedAt: nowStr,
+                        seen: false
+                    }
+                })
+            })
+        ));
+
+        Swal.fire("Done", `${targets.length} students ka semester ${toSem} kar diya gaya.`, "success");
+        window.loadLiveStudentsList();
+    });
+};
+
+// Detail modal actions mein Edit button add karein
+const _origOpenDetail = window.openStudentDetailModal;
+window.openStudentDetailModal = function(uid) {
+    _origOpenDetail(uid);
+    const actions = document.getElementById("erpStudentDetailActions");
+    if (actions && !actions.querySelector("[data-adm-edit]")) {
+        actions.insertAdjacentHTML("afterbegin", `
+            <button type="button" data-adm-edit="1" class="erp-btn erp-btn-warning" onclick="openAdminEditStudentModal('${uid}')">
+                ✏️ Edit Student
+            </button>
+        `);
+    }
+};
+
+    modal.style.display = "flex";
+};
+
+window.closeStudentDetailModal = function() {
+    const modal = document.getElementById("erpStudentDetailModal");
+    if (modal) modal.style.display = "none";
+};
+
+// 🖨️ SINGLE STUDENT XEROX / A4 PROFILE SLIP
+window.printSingleStudentXerox = function(uid) {
+    const st = globalStudentsCache.find(x => x.uid === uid);
+    if (!st) return;
+
+    const qrData = encodeURIComponent(`BCA STUDY ZONE\nID: ${st.portalStudentId}\nName: ${st.studentName}\nSession: ${st.sessionYear}\nCollege: ${st.collegeName}`);
+    const win = window.open("", "_blank", "width=800,height=650");
+    win.document.write(`
+        <html>
+        <head>
+            <title>Student Slip - ${st.portalStudentId}</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 24px; color: #0f172a; }
+                .slip { border: 2px solid #1e2a78; border-radius: 10px; padding: 20px; max-width: 700px; margin: auto; }
+                .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #1e2a78; padding-bottom: 12px; margin-bottom: 16px; }
+                .head h2 { margin: 0; color: #1e2a78; }
+                .top { display: flex; gap: 18px; align-items: flex-start; }
+                .photo { width: 110px; height: 132px; object-fit: cover; border: 2px solid #334155; border-radius: 6px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+                td { border: 1px solid #cbd5e1; padding: 8px 10px; font-size: 14px; }
+                td.lbl { font-weight: bold; background: #f1f5f9; width: 32%; }
+                .foot { margin-top: 22px; display: flex; justify-content: space-between; font-size: 12px; color: #475569; }
+                @media print { button { display: none; } }
+            </style>
+        </head>
+        <body>
+            <div class="slip">
+                <div class="head">
+                    <div>
+                        <h2>BCA STUDY ZONE — STUDENT XEROX SLIP</h2>
+                        <div>VBU Academic Hub • Official Portal Record</div>
+                    </div>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=85x85&data=${qrData}" alt="QR">
+                </div>
+                <div class="top">
+                    ${st.photoData ? `<img src="${st.photoData}" class="photo">` : `<div class="photo" style="display:flex;align-items:center;justify-content:center;font-size:36px;background:#e2e8f0;">${st.studentName.charAt(0)}</div>`}
+                    <div>
+                        <h3 style="margin:0 0 6px 0; font-size:20px;">${st.studentName}</h3>
+                        <p style="margin:3px 0;"><strong>Portal ID:</strong> ${st.portalStudentId}</p>
+                        <p style="margin:3px 0;"><strong>Session:</strong> ${st.sessionYear}</p>
+                        <p style="margin:3px 0;"><strong>Status:</strong> ${st.status.toUpperCase()}</p>
+                    </div>
+                </div>
+                <table>
+                    <tr><td class="lbl">College Name</td><td>${st.collegeName}</td></tr>
+                    <tr><td class="lbl">Current Semester</td><td>${st.currentSemester}</td></tr>
+                    <tr><td class="lbl">Mobile Number</td><td>${st.mobileNumber !== "N/A" ? "+91 " + st.mobileNumber : "N/A"}</td></tr>
+                    <tr><td class="lbl">Joined Date</td><td>${st.entryTime}</td></tr>
+                    <tr><td class="lbl">Portal UID</td><td>${st.uid}</td></tr>
+                </table>
+                <div class="foot">
+                    <span>Printed: ${new Date().toLocaleString("en-IN")}</span>
+                    <span>Authorized by: Subham Kumar Ray</span>
+                </div>
+            </div>
+            <div style="text-align:center; margin-top:16px;">
+                <button onclick="window.print()" style="padding:10px 20px; font-size:15px; cursor:pointer;">🖨️ Print / Save PDF</button>
+            </div>
+        </body>
+        </html>
+    `);
+    win.document.close();
+};
+
+// 🖨️ FULL SESSION LIST PRINT (XEROX READY A4 TABLE)
+window.printCurrentSessionList = function() {
+    const list = ERP_CURRENT_FILTERED_LIST || [];
+    if (list.length === 0) {
+        alert("Print karne ke liye koi student nahi hai.");
+        return;
+    }
+
+    const sessionLabel = ERP_SELECTED_SESSION === "ALL" ? "All Sessions" : `Session ${ERP_SELECTED_SESSION}`;
+    const rowsHtml = list.map((s, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${s.portalStudentId}</td>
+            <td>${s.studentName}</td>
+            <td>${s.sessionYear}</td>
+            <td>${s.currentSemester}</td>
+            <td>${s.collegeName}</td>
+            <td>${s.mobileNumber !== "N/A" ? "+91 " + s.mobileNumber : "-"}</td>
+            <td>${s.status.toUpperCase()}</td>
+        </tr>
+    `).join("");
+
+    const win = window.open("", "_blank", "width=1050,height=700");
+    win.document.write(`
+        <html>
+        <head>
+            <title>Students List - ${sessionLabel}</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 18px; color: #0f172a; }
+                h2 { margin: 0 0 4px 0; color: #1e2a78; }
+                table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+                th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+                th { background: #1e2a78; color: #fff; }
+                tr:nth-child(even) { background: #f8fafc; }
+                @media print { button { display: none; } }
+            </style>
+        </head>
+        <body>
+            <h2>BCA Study Zone — Registered Students Directory (${sessionLabel})</h2>
+            <div>Total Students: <strong>${list.length}</strong> | Printed: ${new Date().toLocaleString("en-IN")}</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th><th>Portal ID</th><th>Student Name</th><th>Session</th>
+                        <th>Semester</th><th>College</th><th>Mobile</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+            <div style="text-align:center; margin-top:16px;">
+                <button onclick="window.print()" style="padding:10px 20px; font-size:14px; cursor:pointer;">🖨️ Print / Save PDF</button>
+            </div>
+        </body>
+        </html>
+    `);
+    win.document.close();
+};
+
+// 📊 EXPORT CURRENT SESSION TO CSV (EXCEL)
+window.exportCurrentSessionCSV = function() {
+    const list = ERP_CURRENT_FILTERED_LIST || [];
+    if (list.length === 0) {
+        alert("Export karne ke liye koi student nahi hai.");
+        return;
+    }
+
+    const headers = ["Portal ID", "Name", "Session", "Semester", "College", "Mobile", "Status", "Joined Date"];
+    const rows = list.map(s => [
+        s.portalStudentId,
+        `"${(s.studentName || "").replace(/"/g, '""')}"`,
+        s.sessionYear,
+        s.currentSemester,
+        `"${(s.collegeName || "").replace(/"/g, '""')}"`,
+        s.mobileNumber,
+        s.status,
+        `"${s.entryTime}"`
+    ].join(","));
+
+    const csv = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `BCA_Students_${ERP_SELECTED_SESSION}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+};
 
 // =========================================================================
 // 🛠️ 1-CLICK FIX ALL SESSION IDs (SAFE NORMALIZE + REINDEX PER SESSION)
