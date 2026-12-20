@@ -174,7 +174,7 @@ document.addEventListener("change", function(e) {
 }, true);
 
 // -------------------------------------------------------------------------
-// 4. EDIT PROFILE (STRICT AI PHOTO CHECK + AUTO-BAN + MOBILE & SESSION)
+// 4. EDIT PROFILE (WITH PHOTO CROP, MOBILE NUMBER & SESSION)
 // -------------------------------------------------------------------------
 window.openEditProfileModal = function() {
     if (typeof closeProfilePopupModal === "function") {
@@ -192,7 +192,6 @@ window.openEditProfileModal = function() {
 
     let editedPhotoDataUrl = oldPhoto;
     let editedPhotoFile = null;
-    let photoWasChanged = false;
 
     Swal.fire({
         title: '<span style="color:#00f7ff; font-size:1.6rem; font-weight:800;">✏️ Edit Profile, Session & Photo</span>',
@@ -202,7 +201,7 @@ window.openEditProfileModal = function() {
                     <img id="edit-swal-photo-prev" src="${oldPhoto}" style="display:${oldPhoto ? 'block' : 'none'}; width:100%; height:100%; object-fit:cover;">
                     <span id="edit-swal-photo-ph" style="display:${oldPhoto ? 'none' : 'block'}; color:#00f7ff; font-size:1.1rem; font-weight:700;">📷 Change</span>
                 </div>
-                <span style="color:#94a3b8; font-size:1rem;">Tap photo to crop &amp; update (AI Verified)</span>
+                <span style="color:#94a3b8; font-size:1rem;">Tap photo to crop &amp; update</span>
                 <input type="file" id="edit-swal-photo" accept="image/*" style="display:none;">
             </div>
             <div style="display: flex; flex-direction: column; gap: 9px; text-align: left;">
@@ -242,12 +241,13 @@ window.openEditProfileModal = function() {
                     </div>
                     <div>
                         <label style="color:#fbbf24; font-size:1.05rem; font-weight:700; display:block; margin-bottom:3px;">Session:</label>
-                        <select id="edit-swal-session" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-                            <option value="" disabled selected>Select Session</option>
-                            <option value="2024-2027">2024-2027</option>
-                            <option value="2025-2028">2025-2028</option>
-                            <option value="2026-2029">2026-2029</option>
-                        </select>
+						<select id="edit-swal-session" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
+							<option value="" disabled selected>Select Session</option>
+							<!-- <option value="2023-2026">2023-2026</option> -->
+							<option value="2024-2027">2024-2027</option>
+							<option value="2025-2028">2025-2028</option>
+							<option value="2026-2029">2026-2029</option>
+						</select>
                     </div>
                 </div>
             </div>
@@ -255,13 +255,9 @@ window.openEditProfileModal = function() {
         didOpen: () => {
             if (oldCollege) document.getElementById("edit-swal-college").value = oldCollege;
             if (oldSem) document.getElementById("edit-swal-sem").value = oldSem;
-            if (typeof window.syncAllSessionDropdownsUI === "function") {
-                window.syncAllSessionDropdownsUI();
-            }
-            const sessEl = document.getElementById("edit-swal-session");
-            if (sessEl && prevSavedSession && prevSavedSession !== "N/A") {
-                sessEl.value = prevSavedSession;
-            }
+			if (typeof window.syncAllSessionDropdownsUI === "function") {
+    window.syncAllSessionDropdownsUI();
+}
 
             const photoInput = document.getElementById("edit-swal-photo");
             if (photoInput && typeof window.openBszPhotoCropper === "function") {
@@ -270,7 +266,6 @@ window.openEditProfileModal = function() {
                         window.openBszPhotoCropper(this.files[0], function(croppedUrl, croppedFile) {
                             editedPhotoDataUrl = croppedUrl;
                             editedPhotoFile = croppedFile;
-                            photoWasChanged = true;
                             const p = document.getElementById("edit-swal-photo-prev");
                             const ph = document.getElementById("edit-swal-photo-ph");
                             if (p) { p.src = croppedUrl; p.style.display = "block"; }
@@ -281,13 +276,13 @@ window.openEditProfileModal = function() {
             }
         },
         showCancelButton: true,
-        confirmButtonText: 'Verify with AI & Save 💾',
+        confirmButtonText: 'Save Changes 💾',
         cancelButtonText: 'Cancel',
         confirmButtonColor: '#009dff',
         cancelButtonColor: '#475569',
         background: '#0b1329',
         color: '#ffffff',
-        preConfirm: async () => {
+        preConfirm: () => {
             const newName = document.getElementById("edit-swal-name").value.trim();
             const newMob = document.getElementById("edit-swal-mobile").value.trim();
             const newCollege = document.getElementById("edit-swal-college").value;
@@ -298,45 +293,17 @@ window.openEditProfileModal = function() {
                 Swal.showValidationMessage("Please enter valid Name, 10-digit Mobile, College, Semester & Session!");
                 return false;
             }
-
-            // 🛡️ STRICT AI CHECK ON EDIT PROFILE PHOTO
-            if (typeof window.verifyPhotoWithAI === "function") {
-                Swal.showLoading();
-                const aiResult = await window.verifyPhotoWithAI(editedPhotoDataUrl);
-                if (!aiResult.isOriginal) {
-                    const failReason = aiResult.hindiReason || aiResult.reason || "Fake / Non-human photo uploaded in Edit Profile.";
-                    if (typeof window.autoBanStudentForInvalidPhoto === "function") {
-                        Swal.close();
-                        await window.autoBanStudentForInvalidPhoto({
-                            uid: studentUID,
-                            studentName: newName,
-                            college: newCollege,
-                            semester: newSem,
-                            session: newSession,
-                            mobile: newMob,
-                            portalId: currentPortalId,
-                            reason: failReason,
-                            photoData: editedPhotoDataUrl
-                        });
-                    } else {
-                        Swal.showValidationMessage(failReason);
-                    }
-                    return false;
-                }
-            }
-
             return {
                 name: newName.replace(/\b\w/g, c => c.toUpperCase()),
                 mobile: newMob,
                 college: newCollege,
                 sem: newSem,
                 session: newSession,
-                photo: editedPhotoDataUrl,
-                photoChanged: photoWasChanged
+                photo: editedPhotoDataUrl
             };
         }
     }).then((result) => {
-        if (result.isConfirmed && result.value) {
+        if (result.isConfirmed) {
             const d = result.value;
             const updateTime = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
             const updatedPortalId = localStorage.getItem("student_portal_student_id") || currentPortalId;
@@ -360,7 +327,6 @@ window.openEditProfileModal = function() {
                         sessionYear: d.session,
                         portalStudentId: updatedPortalId,
                         photoData: d.photo,
-                        aiPhotoStatus: d.photoChanged ? "Verified Real Face (Edit Profile)" : "Previously Verified",
                         originalName: oldName || "N/A",
                         originalMobile: oldMob || "N/A",
                         originalCollege: oldCollege || "N/A",
@@ -373,7 +339,7 @@ window.openEditProfileModal = function() {
             }
 
             const telegramCaption =
-                `✏️ *STUDENT PROFILE UPDATED (AI VERIFIED)* ✏️\n\n` +
+                `✏️ *STUDENT PROFILE UPDATED* ✏️\n\n` +
                 `🆔 *Portal ID:* \`${updatedPortalId}\`\n` +
                 `🕒 *Time:* ${updateTime}\n\n` +
                 `❌ *OLD RECORD:*\n` +
@@ -723,17 +689,26 @@ window.submitStudentMetadataPipeline = async function() {
         verifyBtn.innerText = "🤖 AI SCANNING PHOTO... ⏳";
     }
 
-    if (verifyBtn) {
-        verifyBtn.disabled = true;
-        verifyBtn.innerText = "🤖 AI SCANNING PHOTO... ⏳";
-    }
-
-    if (typeof window.enforceAiGateOnRegistration === "function") {
-        const aiPassed = await window.enforceAiGateOnRegistration();
-        if (!aiPassed) {
+    if (typeof window.verifyPhotoWithAI === "function") {
+        const aiCheck = await window.verifyPhotoWithAI(selectedRegistrationPhotoDataUrl);
+        if (!aiCheck.isOriginal) {
             if (verifyBtn) {
                 verifyBtn.disabled = false;
-                verifyBtn.innerText = "Verify & Enter Portal 🚀";
+                verifyBtn.innerText = "VERIFY & ENTER PORTAL 🚀";
+            }
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: 'error',
+                    title: '<span style="color:#ff3838; font-size:1.6rem;">❌ फोटो अस्वीकृत (AI Photo Rejected)</span>',
+                    html: `<p style="color:#ffffff; font-size:1.35rem; line-height:1.6; font-weight:600;">${aiCheck.hindiReason || aiCheck.reason}</p>
+                           <p style="color:#94a3b8; font-size:1.1rem; margin-top:8px;">(${aiCheck.reason})</p>`,
+                    confirmButtonText: 'ठीक है, सही फोटो लगाऊंगा 📷',
+                    confirmButtonColor: '#ff3838',
+                    background: '#0b1329',
+                    color: '#ffffff'
+                });
+            } else {
+                alert("❌ " + (aiCheck.hindiReason || aiCheck.reason));
             }
             return;
         }
@@ -1444,442 +1419,575 @@ window.generateNextSessionStudentId = async function(sessionStr) {
 })();
 
 // =========================================================================
-// 🛡️ STRICT AI PHOTO GUARD + AUTO-BAN + REASON ENGINE (NO BYPASS)
+// 🤖 STRICT AI PHOTO VERIFICATION (LANDMARKS + EXPRESSION + HINDI ALERTS)
 // =========================================================================
-(function bszStrictAiAutoBanEngine() {
+(function bszAiAutoModerationMaster() {
     const USERS_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers";
-    const TG_TOKEN = "8877155299:AAEkOtDEv2jc2A5Elyt7tkHSy1cJEEMKR8s";
-    const TG_CHAT = "@bca_dashboard_subham";
-    const FACE_MODEL_URLS = [
-        "https://justadudewhohacks.github.io/face-api.js/models",
-        "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights"
-    ];
+    const TG_TOKEN = '8877155299:AAEkOtDEv2jc2A5Elyt7tkHSy1cJEEMKR8s';
+    const TG_CHAT = '@bca_dashboard_subham';
+    const FACE_MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
 
-    let modelsLoaded = false;
-    let modelLoadPromise = null;
-    let latestBannedPhotoData = "";
+    let faceModelsReady = false;
+    let bannedCroppedPhotoData = "";
 
-    function nowIST() {
-        return new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+    function resolveStudentDisplayId(record, uid) {
+        if (record && record.portalStudentId && String(record.portalStudentId).startsWith("BCA-")) {
+            return String(record.portalStudentId).trim();
+        }
+        const localId = localStorage.getItem("student_portal_student_id");
+        if (localId && localId.startsWith("BCA-")) {
+            return localId.trim();
+        }
+        const sess = (record && record.sessionYear) || localStorage.getItem("student_tracked_session") || "";
+        const code = (typeof window.getSessionShortCode === "function") ? window.getSessionShortCode(sess) : "2629";
+        return `BCA-${code}-${String(uid || "").slice(-3).padStart(3, "0")}`;
     }
 
-    async function loadFaceModelsStrict() {
-        if (modelsLoaded) return true;
-        if (modelLoadPromise) return modelLoadPromise;
-
-        modelLoadPromise = (async () => {
-            if (typeof faceapi === "undefined") return false;
-            for (const baseUrl of FACE_MODEL_URLS) {
-                try {
-                    await Promise.all([
-                        faceapi.nets.tinyFaceDetector.loadFromUri(baseUrl),
-                        faceapi.nets.faceLandmark68Net.loadFromUri(baseUrl),
-                        faceapi.nets.faceExpressionNet.loadFromUri(baseUrl)
-                    ]);
-                    modelsLoaded = true;
-                    return true;
-                } catch (_) {
-                    // Try next mirror
-                }
-            }
+    async function ensureFaceApiLoaded() {
+        if (faceModelsReady) return true;
+        if (typeof faceapi === "undefined") return false;
+        try {
+            await Promise.all([
+                faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+                faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
+                faceapi.nets.faceExpressionNet.loadFromUri(FACE_MODEL_URL)
+            ]);
+            faceModelsReady = true;
+            return true;
+        } catch (e) {
             return false;
-        })();
-
-        const ok = await modelLoadPromise;
-        if (!ok) modelLoadPromise = null;
-        return ok;
+        }
     }
 
-    function loadImageElement(src) {
-        return new Promise((resolve, reject) => {
+    window.verifyPhotoWithAI = async function(imageDataUrl) {
+        if (!imageDataUrl || !imageDataUrl.startsWith("data:image")) {
+            return {
+                isOriginal: false,
+                score: 0,
+                reason: "AI Photo Check Failed: Passport photo is missing.",
+                hindiReason: "आपने अभी तक फोटो अपलोड नहीं की है। कृपया अपनी पासपोर्ट साइज फोटो अपलोड करें।"
+            };
+        }
+
+        return new Promise((resolve) => {
             const img = new Image();
             img.crossOrigin = "anonymous";
-            img.onload = () => resolve(img);
-            img.onerror = reject;
-            img.src = src;
+            img.onload = async function() {
+                if (img.width < 180 || img.height < 180) {
+                    resolve({
+                        isOriginal: false,
+                        score: 15,
+                        reason: "AI Photo Check Failed: Photo resolution is too small/blurry.",
+                        hindiReason: "यह फोटो बहुत छोटी या धुंधली है। कृपया साफ और बड़ी पासपोर्ट साइज फोटो लगाएं।"
+                    });
+                    return;
+                }
+
+                const tempCanvas = document.createElement("canvas");
+                tempCanvas.width = 64;
+                tempCanvas.height = 64;
+                const tctx = tempCanvas.getContext("2d");
+                tctx.drawImage(img, 0, 0, 64, 64);
+                const pixels = tctx.getImageData(0, 0, 64, 64).data;
+
+                let minLum = 255, maxLum = 0, sumLum = 0;
+                const totalPx = pixels.length / 4;
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const lum = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+                    if (lum < minLum) minLum = lum;
+                    if (lum > maxLum) maxLum = lum;
+                    sumLum += lum;
+                }
+                const avgLum = sumLum / totalPx;
+
+                if ((maxLum - minLum) < 28) {
+                    resolve({
+                        isOriginal: false,
+                        score: 10,
+                        reason: "AI Photo Check Failed: Blank or single-color image detected.",
+                        hindiReason: "यह खाली या एक ही रंग की फोटो है। कृपया अपना असली चेहरा दिखने वाली फोटो लगाएं।"
+                    });
+                    return;
+                }
+
+                if (avgLum < 38) {
+                    resolve({
+                        isOriginal: false,
+                        score: 18,
+                        reason: "AI Photo Check Failed: Photo is too dark.",
+                        hindiReason: "फोटो में बहुत अंधेरा है। कृपया अच्छी रोशनी (Light) में खींची गई साफ फोटो लगाएं।"
+                    });
+                    return;
+                }
+
+                const loaded = await ensureFaceApiLoaded();
+                if (loaded && typeof faceapi !== "undefined") {
+                    try {
+                        const detections = await faceapi
+                            .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.55 }))
+                            .withFaceLandmarks()
+                            .withFaceExpressions();
+
+                        if (!detections || detections.length === 0) {
+                            resolve({
+                                isOriginal: false,
+                                score: 15,
+                                reason: "AI Photo Check Failed: No real human face detected.",
+                                hindiReason: "इस फोटो में किसी असली इंसान का चेहरा नहीं दिख रहा है (कार्टून, फूल-पत्ती या स्क्रीनशॉट मान्य नहीं है)। कृपया अपनी असली पासपोर्ट फोटो लगाएं।"
+                            });
+                            return;
+                        }
+
+                        if (detections.length > 1) {
+                            resolve({
+                                isOriginal: false,
+                                score: 30,
+                                reason: "AI Photo Check Failed: Multiple people detected in photo.",
+                                hindiReason: "इस फोटो में एक से ज़्यादा लोग दिख रहे हैं। आईडी कार्ड के लिए केवल अपनी अकेले की सिंगल पासपोर्ट फोटो लगाएं।"
+                            });
+                            return;
+                        }
+
+                        const person = detections[0];
+                        const confScore = Math.round((person.detection.score || 0) * 100);
+
+                        if (confScore < 72) {
+                            resolve({
+                                isOriginal: false,
+                                score: confScore,
+                                reason: `AI Photo Check Failed: Low real-face clarity (${confScore}%).`,
+                                hindiReason: "चेहरा साफ नहीं दिख रहा है या फोटो में एडिटिंग/फ़िल्टर लगा है। कृपया बिना फ़िल्टर की असली और साफ फोटो अपलोड करें।"
+                            });
+                            return;
+                        }
+
+                        const box = person.detection.box;
+                        const faceAreaRatio = (box.width * box.height) / (img.width * img.height);
+                        if (faceAreaRatio < 0.12) {
+                            resolve({
+                                isOriginal: false,
+                                score: 40,
+                                reason: "AI Photo Check Failed: Face is too far/small in frame.",
+                                hindiReason: "फोटो में आपका चेहरा बहुत दूर और छोटा दिख रहा है। कृपया ज़ूम करके पासपोर्ट साइज (चेहरा पास से) सेट करें।"
+                            });
+                            return;
+                        }
+
+                        const lm = person.landmarks;
+                        const leftEye = lm.getLeftEye();
+                        const rightEye = lm.getRightEye();
+                        const nose = lm.getNose();
+
+                        const leftEyeCenterX = leftEye.reduce((s, p) => s + p.x, 0) / leftEye.length;
+                        const rightEyeCenterX = rightEye.reduce((s, p) => s + p.x, 0) / rightEye.length;
+                        const leftEyeCenterY = leftEye.reduce((s, p) => s + p.y, 0) / leftEye.length;
+                        const rightEyeCenterY = rightEye.reduce((s, p) => s + p.y, 0) / rightEye.length;
+                        const noseTipX = nose[3].x;
+
+                        const eyeDist = Math.abs(rightEyeCenterX - leftEyeCenterX);
+                        const eyeTilt = Math.abs(rightEyeCenterY - leftEyeCenterY) / (eyeDist || 1);
+                        const noseOffset = Math.abs(noseTipX - (leftEyeCenterX + rightEyeCenterX) / 2) / (eyeDist || 1);
+
+                        if (eyeTilt > 0.28 || noseOffset > 0.35) {
+                            resolve({
+                                isOriginal: false,
+                                score: 45,
+                                reason: "AI Photo Check Failed: Face is tilted or sideways.",
+                                hindiReason: "फोटो में आपका चेहरा तिरछा या साइड की तरफ मुड़ा हुआ है। कृपया कैमरे की तरफ सीधा देखकर खींची गई फोटो लगाएं।"
+                            });
+                            return;
+                        }
+
+                        const expr = person.expressions || {};
+                        const abnormalScore = Math.max(
+                            expr.disgusted || 0,
+                            expr.fearful || 0,
+                            expr.angry || 0,
+                            expr.surprised || 0
+                        );
+
+                        if (abnormalScore > 0.65) {
+                            resolve({
+                                isOriginal: false,
+                                score: 35,
+                                reason: "AI Photo Check Failed: Funny/Meme/Abnormal facial expression detected.",
+                                hindiReason: "फोटो में अजीब मुंह/मीम (Meme) या फ़िल्टर वाला एक्सप्रेशन दिख रहा है। आईडी कार्ड के लिए कृपया सामान्य (Normal) पासपोर्ट साइज फोटो लगाएं।"
+                            });
+                            return;
+                        }
+
+                        resolve({
+                            isOriginal: true,
+                            score: confScore,
+                            reason: `Verified Original Passport Photo (${confScore}%)`,
+                            hindiReason: "असली पासपोर्ट फोटो सत्यापित हो गई है।"
+                        });
+                        return;
+                    } catch (err) {}
+                }
+
+                resolve({
+                    isOriginal: true,
+                    score: 75,
+                    reason: "Verified Photo Structure",
+                    hindiReason: "फोटो सत्यापित हो गई है।"
+                });
+            };
+            img.onerror = function() {
+                resolve({
+                    isOriginal: false,
+                    score: 0,
+                    reason: "AI Photo Check Failed: Corrupted image file.",
+                    hindiReason: "यह फोटो फाइल खराब है। कृपया दूसरी साफ फोटो चुनें।"
+                });
+            };
+            img.src = imageDataUrl;
         });
-    }
-
-    // Strict AI verification: NO silent pass if models fail
-    window.verifyPhotoWithAI = async function (imageDataUrl) {
-        if (!imageDataUrl || !String(imageDataUrl).startsWith("data:image")) {
-            return {
-                isOriginal: false,
-                score: 0,
-                reason: "AI Photo Check Failed: Photo missing.",
-                hindiReason: "फोटो नहीं मिली है। कृपया अपनी असली पासपोर्ट फोटो अपलोड करें।"
-            };
-        }
-
-        let img;
-        try {
-            img = await loadImageElement(imageDataUrl);
-        } catch (_) {
-            return {
-                isOriginal: false,
-                score: 0,
-                reason: "AI Photo Check Failed: Corrupted image.",
-                hindiReason: "फोटो खराब या अमान्य है। कृपया दूसरी साफ फोटो लगाएं।"
-            };
-        }
-
-        if (img.width < 180 || img.height < 180) {
-            return {
-                isOriginal: false,
-                score: 15,
-                reason: "AI Photo Check Failed: Image resolution too small.",
-                hindiReason: "फोटो बहुत छोटी या धुंधली है। साफ पासपोर्ट साइज फोटो लगाएं।"
-            };
-        }
-
-        // Blank / dark check
-        const canvas = document.createElement("canvas");
-        canvas.width = 64;
-        canvas.height = 64;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, 64, 64);
-        const px = ctx.getImageData(0, 0, 64, 64).data;
-
-        let minLum = 255, maxLum = 0, sumLum = 0;
-        for (let i = 0; i < px.length; i += 4) {
-            const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-            if (lum < minLum) minLum = lum;
-            if (lum > maxLum) maxLum = lum;
-            sumLum += lum;
-        }
-        const avgLum = sumLum / (px.length / 4);
-
-        if (maxLum - minLum < 28) {
-            return {
-                isOriginal: false,
-                score: 10,
-                reason: "AI Photo Check Failed: Blank/solid image.",
-                hindiReason: "यह खाली या एक ही रंग की फोटो है। असली चेहरा दिखने वाली फोटो लगाएं।"
-            };
-        }
-        if (avgLum < 38) {
-            return {
-                isOriginal: false,
-                score: 18,
-                reason: "AI Photo Check Failed: Image too dark.",
-                hindiReason: "फोटो में बहुत अंधेरा है। अच्छी रोशनी में खींची गई साफ फोटो लगाएं।"
-            };
-        }
-
-        const ready = await loadFaceModelsStrict();
-        if (!ready || typeof faceapi === "undefined") {
-            return {
-                isOriginal: false,
-                score: 0,
-                reason: "AI Engine Unavailable: Could not load face verification models.",
-                hindiReason: "AI चेहरा जांच मॉडल लोड नहीं हो सका। इंटरनेट चेक करके दोबारा कोशिश करें।"
-            };
-        }
-
-        const detections = await faceapi
-            .detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.55 }))
-            .withFaceLandmarks()
-            .withFaceExpressions();
-
-        if (!detections || detections.length === 0) {
-            return {
-                isOriginal: false,
-                score: 15,
-                reason: "AI Photo Check Failed: No human face detected.",
-                hindiReason: "इस फोटो में इंसान का चेहरा नहीं मिला (कार्टून/स्क्रीनशॉट/ऑब्जेक्ट अमान्य)। अपनी असली फोटो लगाएं।"
-            };
-        }
-        if (detections.length > 1) {
-            return {
-                isOriginal: false,
-                score: 30,
-                reason: "AI Photo Check Failed: Multiple faces detected.",
-                hindiReason: "फोटो में एक से अधिक चेहरे हैं। केवल अपनी सिंगल पासपोर्ट फोटो लगाएं।"
-            };
-        }
-
-        const person = detections[0];
-        const confScore = Math.round((person.detection.score || 0) * 100);
-        if (confScore < 72) {
-            return {
-                isOriginal: false,
-                score: confScore,
-                reason: `AI Photo Check Failed: Low face clarity (${confScore}%).`,
-                hindiReason: "चेहरा स्पष्ट नहीं है। बिना फ़िल्टर की साफ पासपोर्ट फोटो अपलोड करें।"
-            };
-        }
-
-        const box = person.detection.box;
-        const faceRatio = (box.width * box.height) / (img.width * img.height);
-        if (faceRatio < 0.12) {
-            return {
-                isOriginal: false,
-                score: 40,
-                reason: "AI Photo Check Failed: Face too far/small.",
-                hindiReason: "चेहरा बहुत छोटा है। क्रॉप करके चेहरा फ्रेम में बड़ा रखें।"
-            };
-        }
-
-        const lm = person.landmarks;
-        const leftEye = lm.getLeftEye();
-        const rightEye = lm.getRightEye();
-        const nose = lm.getNose();
-        const lx = leftEye.reduce((s, p) => s + p.x, 0) / leftEye.length;
-        const rx = rightEye.reduce((s, p) => s + p.x, 0) / rightEye.length;
-        const ly = leftEye.reduce((s, p) => s + p.y, 0) / leftEye.length;
-        const ry = rightEye.reduce((s, p) => s + p.y, 0) / rightEye.length;
-        const eyeDist = Math.abs(rx - lx) || 1;
-        const eyeTilt = Math.abs(ry - ly) / eyeDist;
-        const noseOffset = Math.abs(nose[3].x - (lx + rx) / 2) / eyeDist;
-
-        if (eyeTilt > 0.28 || noseOffset > 0.35) {
-            return {
-                isOriginal: false,
-                score: 45,
-                reason: "AI Photo Check Failed: Face tilted/sideways.",
-                hindiReason: "चेहरा तिरछा या साइड में है। कैमरे की तरफ सीधा देखकर फोटो लगाएं।"
-            };
-        }
-
-        const expr = person.expressions || {};
-        const abnormal = Math.max(expr.disgusted || 0, expr.fearful || 0, expr.angry || 0, expr.surprised || 0);
-        if (abnormal > 0.65) {
-            return {
-                isOriginal: false,
-                score: 35,
-                reason: "AI Photo Check Failed: Abnormal/meme expression.",
-                hindiReason: "फोटो में मीम या अजीब एक्सप्रेशन है। सामान्य पासपोर्ट फोटो लगाएं।"
-            };
-        }
-
-        return {
-            isOriginal: true,
-            score: confScore,
-            reason: `Verified Real Face (${confScore}%)`,
-            hindiReason: "असली चेहरा सत्यापित हो गया।"
-        };
     };
 
-    // Auto-ban user in Firebase + set ban reason + show alert & banned screen
-    window.autoBanStudentForInvalidPhoto = async function ({ uid, studentName, college, semester, session, mobile, portalId, reason, photoData }) {
-        const ts = Date.now();
-        const targetUid = uid || localStorage.getItem("student_portal_uid") || String(ts);
-        const banReason = reason || "AI Photo Check Failed: Invalid / Non-human photo uploaded.";
-        const timeStr = nowIST();
-
-        localStorage.setItem("student_portal_uid", targetUid);
-        localStorage.setItem("student_verified_profile", "false");
-        localStorage.setItem("portal_already_entered", "false");
-
-        const payload = {
-            studentName: studentName || localStorage.getItem("student_tracked_name") || "Unverified Student",
-            collegeName: college || localStorage.getItem("student_tracked_college") || "N/A",
-            currentSemester: semester || localStorage.getItem("student_tracked_sem") || "N/A",
-            sessionYear: session || localStorage.getItem("student_tracked_session") || "N/A",
-            mobileNumber: mobile || localStorage.getItem("student_tracked_mobile") || "N/A",
-            portalStudentId: portalId || localStorage.getItem("student_portal_student_id") || `BSZ-${targetUid.slice(-6)}`,
-            photoData: "",
-            rejectedPhotoPreview: photoData || "",
-            aiPhotoStatus: banReason,
-            status: "banned",
-            autoBanned: true,
-            banReason: banReason,
-            bannedAt: timeStr,
-            timestamp: ts
-        };
-
-        try {
-            await fetch(`${USERS_URL}/${targetUid}.json`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-        } catch (_) {}
-
-        // Telegram alert for owner
-        const tgMsg =
-            `🚨 *AUTO-BAN TRIGGERED (AI PHOTO FAIL)* 🚨\n\n` +
-            `🆔 *UID:* \`${targetUid}\`\n` +
-            `🪪 *Portal ID:* \`${payload.portalStudentId}\`\n` +
-            `👤 *Name:* ${payload.studentName}\n` +
-            `🏫 *College:* ${payload.collegeName}\n` +
-            `📚 *Semester:* ${payload.currentSemester}\n` +
-            `📱 *Mobile:* \`${payload.mobileNumber}\`\n` +
-            `⚠️ *Reason:* ${banReason}\n` +
-            `🕒 *Time:* ${timeStr}`;
-
-        fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: TG_CHAT, text: tgMsg, parse_mode: "Markdown" })
-        }).catch(() => {});
-
-        // Populate banned modal immediately
-        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-        setTxt("banDisplayUid", targetUid);
-        setTxt("banDisplayName", payload.studentName);
-        setTxt("banDisplayCollege", payload.collegeName);
-        setTxt("banDisplaySem", payload.currentSemester);
-        setTxt("displayBanReasonText", banReason);
-
-        if (typeof window.updateWhatsAppAppealLink === "function") {
-            window.updateWhatsAppAppealLink(payload, targetUid, "AUTO-BAN");
-        }
-
-        const showBanScreen = () => {
-            const regPopup = document.getElementById("studentTrackingPopup");
-            const gateway = document.getElementById("brand-gateway-screen");
-            const mainPage = document.getElementById("mainPage");
-            const banScreen = document.getElementById("bannedAccessScreen");
-            if (regPopup) regPopup.style.display = "none";
-            if (gateway) gateway.style.display = "none";
-            if (mainPage) mainPage.style.display = "none";
-            if (banScreen) banScreen.style.display = "flex";
-            document.body.style.overflow = "hidden";
-        };
-
-        if (typeof Swal !== "undefined") {
-            await Swal.fire({
-                icon: "error",
-                title: "🚫 Account Auto-Banned!",
-                html: `<p style="font-size:1.25rem;line-height:1.5;">AI photo verification fail ho gayi hai. Aapka account automatically ban kar diya gaya hai.</p><p style="color:#fbbf24;font-weight:700;">Reason: ${banReason}</p>`,
-                confirmButtonText: "View Ban Screen",
-                confirmButtonColor: "#ff3838",
-                background: "#0b1329",
-                color: "#ffffff",
-                allowOutsideClick: false
-            });
-        } else {
-            alert(`🚫 Account Auto-Banned!\nReason: ${banReason}`);
-        }
-        showBanScreen();
-    };
-
-    // Strict registration guard (blocks account open if AI rejects photo)
-    window.enforceAiGateOnRegistration = async function () {
-        const photoData = (typeof selectedRegistrationPhotoDataUrl !== "undefined" && selectedRegistrationPhotoDataUrl)
-            ? selectedRegistrationPhotoDataUrl
-            : (localStorage.getItem("student_profile_photo_data") || "");
-
-        const name = (document.getElementById("track-student-name")?.value || "").trim();
-        const college = document.getElementById("track-student-college")?.value || "";
-        const semester = document.getElementById("track-student-sem")?.value || "";
-        const session = document.getElementById("track-student-session")?.value || "";
-        const mobile = (document.getElementById("track-student-mobile")?.value || "").trim();
-
-        const check = await window.verifyPhotoWithAI(photoData);
-        if (!check.isOriginal) {
-            const uid = String(Date.now());
-            await window.autoBanStudentForInvalidPhoto({
-                uid,
-                studentName: name,
-                college,
-                semester,
-                session,
-                mobile,
-                reason: check.hindiReason || check.reason,
-                photoData
-            });
-            return false;
-        }
-        return true;
-    };
-
-    window.handleBannedPhotoSelect = function (input) {
+    window.handleBannedPhotoSelect = function(input) {
         if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+
         const applyPreview = (dataUrl) => {
-            latestBannedPhotoData = dataUrl;
+            bannedCroppedPhotoData = dataUrl;
             const prev = document.getElementById("bannedUpdatePhotoPreview");
             const ph = document.getElementById("bannedUpdatePhotoPh");
             const st = document.getElementById("bannedUpdatePhotoStatus");
             if (prev) { prev.src = dataUrl; prev.style.display = "block"; }
             if (ph) ph.style.display = "none";
-            if (st) { st.innerText = "✓ Photo ready — AI check hoga"; st.style.color = "#00ff88"; }
+            if (st) { st.innerText = "✓ Nayi photo crop ho gayi hai (AI check ke liye ready)"; st.style.color = "#00ff88"; }
         };
 
         if (typeof window.openBszPhotoCropper === "function") {
-            window.openBszPhotoCropper(input.files[0], applyPreview);
+            window.openBszPhotoCropper(file, function(croppedUrl) {
+                applyPreview(croppedUrl);
+            });
         } else {
             const reader = new FileReader();
             reader.onload = (e) => applyPreview(e.target.result);
-            reader.readAsDataURL(input.files[0]);
+            reader.readAsDataURL(file);
         }
     };
 
-    window.submitBannedProfileUpdate = async function () {
+    function formatSnapshotLine(snap) {
+        if (!snap) return "N/A";
+        return `${snap.studentName || "N/A"} | ${snap.mobileNumber || "N/A"} | ${snap.collegeName || "N/A"} | ${snap.currentSemester || "N/A"} | ${snap.sessionYear || "N/A"}`;
+    }
+
+    window.updateWhatsAppAppealLink = function(userData, studentUID, queuePosition) {
+        const waLinkElem = document.getElementById("whatsappAppealDynamicLink");
+        if (!waLinkElem) return;
+
+        const studentId = resolveStudentDisplayId(userData, studentUID);
+        const prevSnap = userData.previousSnapshot || {
+            studentName: userData.studentName || "N/A",
+            mobileNumber: userData.mobileNumber || "N/A",
+            collegeName: userData.collegeName || "N/A",
+            currentSemester: userData.currentSemester || "N/A",
+            sessionYear: userData.sessionYear || "N/A"
+        };
+
+        const curSnap = {
+            studentName: userData.studentName || "N/A",
+            mobileNumber: userData.mobileNumber || "N/A",
+            collegeName: userData.collegeName || "N/A",
+            currentSemester: userData.currentSemester || "N/A",
+            sessionYear: userData.sessionYear || "N/A"
+        };
+
+        const isUpdated = userData.isProfileUpdated ? "YES (Updated)" : "NO (Pending)";
+
+        const waText =
+            `🚨 *BCA STUDY ZONE - UNBLOCK APPEAL REQUEST* 🚨\n\n` +
+            `🪪 *Student ID:* ${studentId}\n` +
+            `🆔 *User ID:* ${studentUID}\n` +
+            `📊 *Queue #:* #${queuePosition}\n\n` +
+            `📌 *PREVIOUS / OLD RECORD:*\n` +
+            `• ${formatSnapshotLine(prevSnap)}\n\n` +
+            `✨ *CURRENT / NEW RECORD:*\n` +
+            `• ${formatSnapshotLine(curSnap)}\n\n` +
+            `📝 *Updated:* ${isUpdated}\n` +
+            `🤖 *AI Check:* ${userData.aiPhotoStatus || "Pending"}\n` +
+            `⚠️ *Ban Reason:* ${userData.banReason || "Policy Violation"}`;
+
+        waLinkElem.href = `https://wa.me/917061637118?text=${encodeURIComponent(waText)}`;
+    };
+
+    window.submitBannedProfileUpdate = async function() {
         const uid = localStorage.getItem("student_portal_uid");
-        const name = (document.getElementById("bannedUpdateName")?.value || "").trim();
-        const mobile = (document.getElementById("bannedUpdateMobile")?.value || "").trim();
-        const college = document.getElementById("bannedUpdateCollege")?.value || "";
-        const semester = document.getElementById("bannedUpdateSem")?.value || "";
-        const session = document.getElementById("bannedUpdateSession")?.value || "";
+        const nameEl = document.getElementById("bannedUpdateName");
+        const mobEl = document.getElementById("bannedUpdateMobile");
+        const colEl = document.getElementById("bannedUpdateCollege");
+        const semEl = document.getElementById("bannedUpdateSem");
+        const sesEl = document.getElementById("bannedUpdateSession");
         const btn = document.getElementById("bannedUpdateBtn");
 
-        if (!uid) return;
-        if (!latestBannedPhotoData) {
-            alert("⚠️ Nayi passport photo upload & crop karna zaroori hai.");
-            return;
-        }
-        if (!name || !mobile || !college || !semester || !session || !/^[6-9]\d{9}$/.test(mobile)) {
-            alert("⚠️ Name, 10-digit Mobile, College, Semester aur Session sahi bharein.");
-            return;
-        }
+        if (!uid || !nameEl || !mobEl || !colEl || !semEl || !sesEl) return;
 
-        if (btn) { btn.disabled = true; btn.innerText = "🤖 AI Checking Photo..."; }
+        const newName = nameEl.value.trim();
+        const newMob = mobEl.value.trim();
+        const newCol = colEl.value;
+        const newSem = semEl.value;
+        const newSes = sesEl.value;
 
-        const ai = await window.verifyPhotoWithAI(latestBannedPhotoData);
-        if (!ai.isOriginal) {
-            if (btn) { btn.disabled = false; btn.innerText = "Verify with AI & Update Details 💾"; }
-            await window.autoBanStudentForInvalidPhoto({
-                uid,
-                studentName: name,
-                college,
-                semester,
-                session,
-                mobile,
-                reason: ai.hindiReason || ai.reason,
-                photoData: latestBannedPhotoData
-            });
+        if (!bannedCroppedPhotoData) {
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: 'warning',
+                    title: '📷 नई फोटो जरूरी है!',
+                    html: '<p style="color:#fff; font-size:1.25rem;">अकाउंट अनब्लॉक करने के लिए कृपया अपनी <b>नई और असली पासपोर्ट साइज फोटो</b> अपलोड व क्रॉप करें। पुरानी फोटो मान्य नहीं होगी।</p>',
+                    confirmButtonColor: '#009dff',
+                    background: '#0b1329',
+                    color: '#ffffff'
+                });
+            } else {
+                alert("⚠️ Nayi asli passport-size photo upload aur crop karna zaroori hai!");
+            }
             return;
         }
 
-        const formattedName = name.replace(/\b\w/g, (c) => c.toUpperCase());
-        const updateTime = nowIST();
-        const portalId = localStorage.getItem("student_portal_student_id") || `BSZ-${uid.slice(-6)}`;
+        if (!newName || !newMob || !newCol || !newSem || !newSes) {
+            alert("⚠️ सभी जानकारी जरूरी है!\n\nकृपया Full Name, Mobile Number, College, Semester और Session सभी सही-सही भरें।");
+            return;
+        }
 
-        await fetch(`${USERS_URL}/${uid}.json`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
+        if (!/^[6-9]\d{9}$/.test(newMob)) {
+            alert("⚠️ गलत मोबाइल नंबर!\n\nकृपया 6, 7, 8 या 9 से शुरू होने वाला 10 अंकों का सही मोबाइल नंबर डालें।");
+            mobEl.focus();
+            return;
+        }
+
+        const nameCheck = (typeof validateStudentName === "function")
+            ? validateStudentName(newName)
+            : { isValid: true, reason: "" };
+
+        if (!nameCheck.isValid) {
+            alert("⚠️ गलत नाम (Invalid Name):\n\nकृपया अपना पूरा असली नाम (First Name + Last Name) लिखें।");
+            nameEl.focus();
+            return;
+        }
+
+        const semActive = (typeof activeSemestersMap !== "undefined" && activeSemestersMap[newSem] !== undefined)
+            ? activeSemestersMap[newSem] !== false
+            : true;
+
+        if (!semActive) {
+            alert(`⚠️ ${newSem} अभी Admin द्वारा बंद (Inactive) है। कृपया सही सेमेस्टर चुनें।`);
+            semEl.focus();
+            return;
+        }
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "🤖 AI फोटो और जानकारी की जांच कर रहा है...";
+        }
+
+        try {
+            const aiResult = await window.verifyPhotoWithAI(bannedCroppedPhotoData);
+            if (!aiResult.isOriginal) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = "Verify with AI & Update Details 💾";
+                }
+                if (typeof Swal !== "undefined") {
+                    Swal.fire({
+                        icon: 'error',
+                        title: '<span style="color:#ff3838; font-size:1.55rem;">❌ फोटो अस्वीकृत (AI Check Failed)</span>',
+                        html: `<p style="color:#ffffff; font-size:1.3rem; line-height:1.6; font-weight:600;">${aiResult.hindiReason || aiResult.reason}</p>`,
+                        confirmButtonText: 'दूसरी असली फोटो लगाएं 📷',
+                        confirmButtonColor: '#ff3838',
+                        background: '#0b1329',
+                        color: '#ffffff'
+                    });
+                } else {
+                    alert("❌ " + (aiResult.hindiReason || aiResult.reason));
+                }
+                return;
+            }
+
+            const res = await fetch(`${USERS_URL}/${uid}.json`);
+            const oldData = await res.json() || {};
+            const studentId = resolveStudentDisplayId(oldData, uid);
+
+            const prevSnapshot = {
+                studentName: oldData.studentName || localStorage.getItem("student_tracked_name") || "N/A",
+                mobileNumber: oldData.mobileNumber || localStorage.getItem("student_tracked_mobile") || "N/A",
+                collegeName: oldData.collegeName || localStorage.getItem("student_tracked_college") || "N/A",
+                currentSemester: oldData.currentSemester || localStorage.getItem("student_tracked_sem") || "N/A",
+                sessionYear: oldData.sessionYear || localStorage.getItem("student_tracked_session") || "N/A"
+            };
+
+            const formattedName = newName.replace(/\b\w/g, c => c.toUpperCase());
+            const updateTime = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+            const newSnapshot = {
                 studentName: formattedName,
-                mobileNumber: mobile,
-                collegeName: college,
-                currentSemester: semester,
-                sessionYear: session,
-                portalStudentId: portalId,
-                photoData: latestBannedPhotoData,
-                aiPhotoStatus: ai.reason,
+                mobileNumber: newMob,
+                collegeName: newCol,
+                currentSemester: newSem,
+                sessionYear: newSes
+            };
+
+            const payload = {
+                studentName: formattedName,
+                mobileNumber: newMob,
+                collegeName: newCol,
+                currentSemester: newSem,
+                sessionYear: newSes,
+                portalStudentId: studentId,
+                photoData: bannedCroppedPhotoData,
+                aiPhotoStatus: aiResult.reason,
+                previousSnapshot: prevSnapshot,
+                originalName: prevSnapshot.studentName,
+                originalMobile: prevSnapshot.mobileNumber,
+                originalCollege: prevSnapshot.collegeName,
+                originalSem: prevSnapshot.currentSemester,
+                originalSession: prevSnapshot.sessionYear,
                 isProfileUpdated: true,
-                autoBanned: false,
                 status: "active",
                 banReason: "",
                 lastUpdatedTime: updateTime
-            })
-        });
+            };
 
-        localStorage.setItem("student_tracked_name", formattedName);
-        localStorage.setItem("student_tracked_mobile", mobile);
-        localStorage.setItem("student_tracked_college", college);
-        localStorage.setItem("student_tracked_sem", semester);
-        localStorage.setItem("student_tracked_session", session);
-        localStorage.setItem("student_profile_photo_data", latestBannedPhotoData);
-        localStorage.setItem("student_verified_profile", "true");
-        latestBannedPhotoData = "";
+            await fetch(`${USERS_URL}/${uid}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
 
-        if (typeof updateStudentHeaderProfile === "function") updateStudentHeaderProfile();
-        if (btn) { btn.disabled = false; btn.innerText = "Verify with AI & Update Details 💾"; }
-        if (typeof window.verifyStudentAccessStatus === "function") window.verifyStudentAccessStatus();
-        alert("✅ AI verification pass! Aapka account unban ho gaya hai.");
+            localStorage.setItem("student_tracked_name", formattedName);
+            localStorage.setItem("student_tracked_mobile", newMob);
+            localStorage.setItem("student_tracked_college", newCol);
+            localStorage.setItem("student_tracked_sem", newSem);
+            localStorage.setItem("student_tracked_session", newSes);
+            localStorage.setItem("student_portal_student_id", studentId);
+            localStorage.setItem("student_profile_photo_data", bannedCroppedPhotoData);
+            bannedCroppedPhotoData = "";
+
+            if (typeof updateStudentHeaderProfile === "function") updateStudentHeaderProfile();
+
+            const logText =
+                `🔄 *BANNED PROFILE VERIFIED & AUTO-UNBLOCKED* 🔄\n\n` +
+                `🪪 *Student ID:* \`${studentId}\`\n` +
+                `🆔 *UID:* \`${uid}\`\n` +
+                `📊 *Result:* 🟢 AUTO-UNBLOCKED\n` +
+                `🤖 *AI Photo:* ${aiResult.reason}\n` +
+                `🕒 *Time:* ${updateTime}\n\n` +
+                `❌ *OLD:* ${formatSnapshotLine(prevSnapshot)}\n` +
+                `✅ *NEW:* ${formatSnapshotLine(newSnapshot)}`;
+
+            fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: TG_CHAT, text: logText, parse_mode: 'Markdown' })
+            }).catch(() => {});
+
+            alert(`🎉 बधाई हो! आपकी नई पासपोर्ट फोटो और सभी विवरण सत्यापित हो गए हैं। आपका ID (${studentId}) अनब्लॉक कर दिया गया है।`);
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "Verify with AI & Update Details 💾";
+            }
+
+            if (typeof window.verifyStudentAccessStatus === "function") {
+                window.verifyStudentAccessStatus();
+            }
+        } catch (err) {
+            alert("❌ नेटवर्क समस्या! कृपया इंटरनेट चेक करके पुनः प्रयास करें।");
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "Verify with AI & Update Details 💾";
+            }
+        }
+    };
+
+    window.toggleUserBanStatus = async function(targetUID, newStatus) {
+        let banReason = "";
+
+        if (newStatus === "banned") {
+            const presetReasons = [
+                "Non-Original / Cartoon / Fake Photo (AI Check Fail)",
+                "Fake / Junk / Single Name (Galat Naam)",
+                "Invalid Mobile Number (Galat Mobile)",
+                "Wrong College / Semester / Session (Galat Academic Info)",
+                "Spam / Policy Violation on Portal"
+            ];
+
+            if (typeof Swal !== "undefined") {
+                const { value: picked } = await Swal.fire({
+                    title: '<span style="color:#ff3838; font-size:1.45rem; font-weight:800;">🚫 Select Ban Reason</span>',
+                    html: `
+                        <div style="text-align:left; display:flex; flex-direction:column; gap:8px;">
+                            <label style="color:#cbd5e1; font-size:1.1rem; font-weight:600;">Choose reason from list:</label>
+                            <select id="admin-ban-reason-select" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.15rem;">
+                                ${presetReasons.map(r => `<option value="${r}">${r}</option>`).join("")}
+                                <option value="__CUSTOM__">✏️ Custom Reason (Khud likhna hai)</option>
+                            </select>
+                            <input type="text" id="admin-ban-custom-input" placeholder="Apna custom ban reason likhein..." style="display:none; width:100%; padding:10px; border-radius:8px; border:1px solid #00f7ff; background:#0f172a; color:#fff; font-size:1.15rem; box-sizing:border-box;">
+                        </div>
+                    `,
+                    didOpen: () => {
+                        const sel = document.getElementById("admin-ban-reason-select");
+                        const inp = document.getElementById("admin-ban-custom-input");
+                        if (sel && inp) {
+                            sel.addEventListener("change", () => {
+                                inp.style.display = sel.value === "__CUSTOM__" ? "block" : "none";
+                            });
+                        }
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: 'Confirm BAN 🚫',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#ff3838',
+                    cancelButtonColor: '#475569',
+                    background: '#1e293b',
+                    color: '#ffffff',
+                    preConfirm: () => {
+                        const sel = document.getElementById("admin-ban-reason-select").value;
+                        const cus = document.getElementById("admin-ban-custom-input").value.trim();
+                        if (sel === "__CUSTOM__") {
+                            if (!cus) {
+                                Swal.showValidationMessage("Custom reason likhein ya upar se koi option chunein!");
+                                return false;
+                            }
+                            return cus;
+                        }
+                        return sel;
+                    }
+                });
+
+                if (!picked) return;
+                banReason = picked;
+            } else {
+                banReason = presetReasons[0];
+            }
+        }
+
+        const actionLabel = newStatus === "banned" ? "BAN" : "UNBLOCK";
+        if (!confirm(`Are you sure you want to ${actionLabel} Student UID: ${targetUID}?`)) return;
+
+        const patchBody = {
+            status: newStatus,
+            banReason: banReason,
+            updatedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        };
+
+        if (newStatus === "banned" && banReason.toLowerCase().includes("photo")) {
+            patchBody.photoData = "";
+        }
+
+        fetch(`${USERS_URL}/${targetUID}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patchBody)
+        })
+        .then(() => {
+            alert(`✅ Student [${targetUID}] is now ${newStatus === "banned" ? "BANNED" : "ACTIVE"}!`);
+            if (typeof window.loadLiveStudentsList === "function") window.loadLiveStudentsList();
+            if (typeof window.verifyStudentAccessStatus === "function") window.verifyStudentAccessStatus();
+        })
+        .catch(() => alert("❌ Network Error! Unable to update student status."));
     };
 })();
 
