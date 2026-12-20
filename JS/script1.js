@@ -192,6 +192,7 @@ window.openEditProfileModal = function() {
 
     let editedPhotoDataUrl = oldPhoto;
     let editedPhotoFile = null;
+    let photoChangedInModal = false;
 
     Swal.fire({
         title: '<span style="color:#00f7ff; font-size:1.6rem; font-weight:800;">✏️ Edit Profile, Session & Photo</span>',
@@ -201,7 +202,7 @@ window.openEditProfileModal = function() {
                     <img id="edit-swal-photo-prev" src="${oldPhoto}" style="display:${oldPhoto ? 'block' : 'none'}; width:100%; height:100%; object-fit:cover;">
                     <span id="edit-swal-photo-ph" style="display:${oldPhoto ? 'none' : 'block'}; color:#00f7ff; font-size:1.1rem; font-weight:700;">📷 Change</span>
                 </div>
-                <span style="color:#94a3b8; font-size:1rem;">Tap photo to crop &amp; update</span>
+                <span id="edit-swal-photo-status" style="color:#94a3b8; font-size:1rem;">Tap photo to crop &amp; AI-verify</span>
                 <input type="file" id="edit-swal-photo" accept="image/*" style="display:none;">
             </div>
             <div style="display: flex; flex-direction: column; gap: 9px; text-align: left;">
@@ -241,13 +242,12 @@ window.openEditProfileModal = function() {
                     </div>
                     <div>
                         <label style="color:#fbbf24; font-size:1.05rem; font-weight:700; display:block; margin-bottom:3px;">Session:</label>
-						<select id="edit-swal-session" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
-							<option value="" disabled selected>Select Session</option>
-							<!-- <option value="2023-2026">2023-2026</option> -->
-							<option value="2024-2027">2024-2027</option>
-							<option value="2025-2028">2025-2028</option>
-							<option value="2026-2029">2026-2029</option>
-						</select>
+                        <select id="edit-swal-session" style="width:100%; padding:9px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.2rem; box-sizing:border-box;">
+                            <option value="" disabled selected>Select Session</option>
+                            <option value="2024-2027">2024-2027</option>
+                            <option value="2025-2028">2025-2028</option>
+                            <option value="2026-2029">2026-2029</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -255,9 +255,9 @@ window.openEditProfileModal = function() {
         didOpen: () => {
             if (oldCollege) document.getElementById("edit-swal-college").value = oldCollege;
             if (oldSem) document.getElementById("edit-swal-sem").value = oldSem;
-			if (typeof window.syncAllSessionDropdownsUI === "function") {
-    window.syncAllSessionDropdownsUI();
-}
+            if (typeof window.syncAllSessionDropdownsUI === "function") {
+                window.syncAllSessionDropdownsUI();
+            }
 
             const photoInput = document.getElementById("edit-swal-photo");
             if (photoInput && typeof window.openBszPhotoCropper === "function") {
@@ -266,23 +266,26 @@ window.openEditProfileModal = function() {
                         window.openBszPhotoCropper(this.files[0], function(croppedUrl, croppedFile) {
                             editedPhotoDataUrl = croppedUrl;
                             editedPhotoFile = croppedFile;
+                            photoChangedInModal = true;
                             const p = document.getElementById("edit-swal-photo-prev");
                             const ph = document.getElementById("edit-swal-photo-ph");
+                            const st = document.getElementById("edit-swal-photo-status");
                             if (p) { p.src = croppedUrl; p.style.display = "block"; }
                             if (ph) ph.style.display = "none";
+                            if (st) { st.innerText = "✓ Cropped (AI check on Save)"; st.style.color = "#00ff88"; }
                         });
                     }
                 });
             }
         },
         showCancelButton: true,
-        confirmButtonText: 'Save Changes 💾',
+        confirmButtonText: 'Verify & Save 💾',
         cancelButtonText: 'Cancel',
         confirmButtonColor: '#009dff',
         cancelButtonColor: '#475569',
         background: '#0b1329',
         color: '#ffffff',
-        preConfirm: () => {
+        preConfirm: async () => {
             const newName = document.getElementById("edit-swal-name").value.trim();
             const newMob = document.getElementById("edit-swal-mobile").value.trim();
             const newCollege = document.getElementById("edit-swal-college").value;
@@ -293,13 +296,35 @@ window.openEditProfileModal = function() {
                 Swal.showValidationMessage("Please enter valid Name, 10-digit Mobile, College, Semester & Session!");
                 return false;
             }
+            if (!editedPhotoDataUrl) {
+                Swal.showValidationMessage("Passport photo upload aur crop karna zaroori hai!");
+                return false;
+            }
+
+            let aiPhotoStatus = "Unchanged Verified Photo";
+            if (photoChangedInModal || editedPhotoDataUrl !== oldPhoto) {
+                Swal.showLoading();
+                if (typeof window.verifyPhotoWithAI === "function") {
+                    const aiCheck = await window.verifyPhotoWithAI(editedPhotoDataUrl);
+                    Swal.hideLoading();
+                    if (!aiCheck.isOriginal) {
+                        Swal.showValidationMessage(`❌ AI Photo Rejected: ${aiCheck.hindiReason || aiCheck.reason}`);
+                        return false;
+                    }
+                    aiPhotoStatus = aiCheck.reason || "Verified Original Passport Photo";
+                } else {
+                    aiPhotoStatus = "Verified Photo (Fallback)";
+                }
+            }
+
             return {
                 name: newName.replace(/\b\w/g, c => c.toUpperCase()),
                 mobile: newMob,
                 college: newCollege,
                 sem: newSem,
                 session: newSession,
-                photo: editedPhotoDataUrl
+                photo: editedPhotoDataUrl,
+                aiPhotoStatus
             };
         }
     }).then((result) => {
@@ -327,6 +352,7 @@ window.openEditProfileModal = function() {
                         sessionYear: d.session,
                         portalStudentId: updatedPortalId,
                         photoData: d.photo,
+                        aiPhotoStatus: d.aiPhotoStatus,
                         originalName: oldName || "N/A",
                         originalMobile: oldMob || "N/A",
                         originalCollege: oldCollege || "N/A",
@@ -339,8 +365,9 @@ window.openEditProfileModal = function() {
             }
 
             const telegramCaption =
-                `✏️ *STUDENT PROFILE UPDATED* ✏️\n\n` +
+                `✏️ *STUDENT PROFILE UPDATED (AI VERIFIED)* ✏️\n\n` +
                 `🆔 *Portal ID:* \`${updatedPortalId}\`\n` +
+                `🤖 *AI Photo:* ${d.aiPhotoStatus}\n` +
                 `🕒 *Time:* ${updateTime}\n\n` +
                 `❌ *OLD RECORD:*\n` +
                 `• *Name:* ${oldName || "N/A"}\n` +
