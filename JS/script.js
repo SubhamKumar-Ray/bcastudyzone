@@ -2638,3 +2638,126 @@ window.deleteSessionFromAdmin = function(sess) {
 document.addEventListener("DOMContentLoaded", function() {
     window.fetchActiveSessionsConfig();
 });
+
+
+// =====================================================================
+    // 🚫 FIXED ADMIN BAN / UNBLOCK BUTTON HANDLER (100% RELIABLE)
+    // =====================================================================
+    window.toggleUserBanStatus = async function(targetUID, newStatus) {
+        if (!targetUID) {
+            alert("❌ Invalid Student UID.");
+            return;
+        }
+
+        const isBanning = (newStatus === "banned");
+        let banReason = "";
+
+        if (isBanning) {
+            const presetReasons = [
+                "Non-Original / Cartoon / Fake Photo (AI Check Fail)",
+                "Fake / Junk / Single Name (Galat Naam)",
+                "Invalid Mobile Number (Galat Mobile)",
+                "Wrong College / Semester / Session (Galat Academic Info)",
+                "Spam / Policy Violation on Portal"
+            ];
+
+            if (typeof Swal !== "undefined") {
+                const modalRes = await Swal.fire({
+                    title: '<span style="color:#ff3838; font-size:1.45rem; font-weight:800;">🚫 Select Ban Reason</span>',
+                    html: `
+                        <div style="text-align:left; display:flex; flex-direction:column; gap:8px;">
+                            <label style="color:#cbd5e1; font-size:1.1rem; font-weight:600;">Choose reason from list:</label>
+                            <select id="admin-ban-reason-select" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.15rem;">
+                                ${presetReasons.map(r => `<option value="${r}">${r}</option>`).join("")}
+                                <option value="__CUSTOM__">✏️ Custom Reason (Khud likhna hai)</option>
+                            </select>
+                            <input type="text" id="admin-ban-custom-input" placeholder="Apna custom ban reason likhein..." style="display:none; width:100%; padding:10px; border-radius:8px; border:1px solid #00f7ff; background:#0f172a; color:#fff; font-size:1.15rem; box-sizing:border-box;">
+                        </div>
+                    `,
+                    didOpen: () => {
+                        const sel = document.getElementById("admin-ban-reason-select");
+                        const inp = document.getElementById("admin-ban-custom-input");
+                        if (sel && inp) {
+                            sel.addEventListener("change", () => {
+                                inp.style.display = sel.value === "__CUSTOM__" ? "block" : "none";
+                            });
+                        }
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: 'Confirm BAN 🚫',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#ff3838',
+                    cancelButtonColor: '#475569',
+                    background: '#1e293b',
+                    color: '#ffffff',
+                    preConfirm: () => {
+                        const sel = document.getElementById("admin-ban-reason-select").value;
+                        const cus = document.getElementById("admin-ban-custom-input").value.trim();
+                        if (sel === "__CUSTOM__") {
+                            if (!cus) {
+                                Swal.showValidationMessage("Custom reason likhein ya upar se koi option chunein!");
+                                return false;
+                            }
+                            return cus;
+                        }
+                        return sel;
+                    }
+                });
+
+                if (!modalRes.isConfirmed || !modalRes.value) return;
+                banReason = modalRes.value;
+            } else {
+                const picked = prompt("Enter Ban Reason:", presetReasons[0]);
+                if (!picked) return;
+                banReason = picked.trim();
+            }
+        } else {
+            if (!confirm(`Are you sure you want to UNBLOCK Student UID: ${targetUID}?`)) return;
+        }
+
+        const patchBody = {
+            status: isBanning ? "banned" : "active",
+            banReason: isBanning ? banReason : "",
+            autoBanned: false,
+            updatedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        };
+
+        if (isBanning && banReason.toLowerCase().includes("photo")) {
+            patchBody.photoData = "";
+        }
+
+        try {
+            const res = await fetch(`${USERS_URL}/${targetUID}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(patchBody)
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: isBanning ? "warning" : "success",
+                    title: isBanning ? "🚫 Student Banned" : "🟢 Student Unblocked",
+                    text: `UID: ${targetUID} is now ${isBanning ? "BANNED" : "ACTIVE"}.`,
+                    background: "#1e293b",
+                    color: "#ffffff",
+                    timer: 1800,
+                    showConfirmButton: false
+                });
+            } else {
+                alert(`✅ Student [${targetUID}] is now ${isBanning ? "BANNED" : "ACTIVE"}!`);
+            }
+
+            if (typeof window.loadLiveStudentsList === "function") {
+                window.loadLiveStudentsList();
+            }
+            if (typeof window.verifyStudentAccessStatus === "function") {
+                window.verifyStudentAccessStatus();
+            }
+        } catch (err) {
+            alert("❌ Network / Firebase Error! Ban status update nahi hua.");
+        }
+    };
