@@ -603,14 +603,28 @@ document.addEventListener("DOMContentLoaded", () => {
 				</div>
 
 				<!-- Bottom Official Portal Strip -->
-				<div class="vbu-board-footer">
-					<span>📌 Hover or touch to pause scrolling</span>
-					<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" target="_blank" rel="noopener noreferrer">
-						<i class="fab fa-whatsapp"></i> Join WhatsApp Channel
-					</a>
-					<a href="https://www.vbu.ac.in/" target="_blank">Visit Official VBU Website <i class="fas fa-arrow-right"></i></a>
-				</div>
+				<!-- WhatsApp Broadcast Box (Separate Full-Width Row) -->
+					<div class="bsz-wa-strip">
+						<div class="bsz-wa-meta">
+							<span class="bsz-wa-badge">
+								<i class="fab fa-whatsapp"></i>
+								<span>OFFICIAL CHANNEL</span>
+							</span>
+							<div>
+								<strong>WhatsApp Broadcast Channel</strong>
+								<span>Receive VBU notices, notes, and PDFs directly on WhatsApp</span>
+							</div>
+						</div>
+						<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" target="_blank" rel="noopener noreferrer" class="bsz-wa-cta">
+							<i class="fab fa-whatsapp"></i> Follow Channel
+						</a>
+					</div>
 
+					<!-- Bottom Official Portal Strip -->
+					<div class="vbu-board-footer">
+						<span>📌 Hover or touch to pause scrolling</span>
+						<a href="https://www.vbu.ac.in/" target="_blank">Visit Official VBU Website <i class="fas fa-arrow-right"></i></a>
+					</div>
 			</div>
 		</section>
 		<!-- ================= QUICK ACCESS START (SMOOTH SCROLLING) ================= -->
@@ -756,8 +770,14 @@ document.addEventListener("DOMContentLoaded", () => {
         <!-- Buttons -->
 
         <div class="hero-btn">
-			<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" target="_blank" rel="noopener noreferrer" class="btn" style="background: linear-gradient(45deg, #16a34a, #25d366);">
-				<i class="fab fa-whatsapp"></i> Join WhatsApp Channel
+			<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" target="_blank" rel="noopener noreferrer" class="bsz-wa-channel-pill">
+				<span class="bsz-wa-dot"></span>
+				<i class="fab fa-whatsapp"></i>
+				<span class="bsz-wa-copy">
+					<strong>BCA Study Zone Channel</strong>
+					<small>Notes • PYQ • Exam Alerts</small>
+				</span>
+				<span class="bsz-wa-join">Join →</span>
 			</a>
             <a href="#notes" class="btn">
                 📘 Explore Notes
