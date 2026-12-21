@@ -1711,3 +1711,15 @@ await window.loadWebsiteRatingsFromFirebase();
         window.loadWebsiteRatingsFromFirebase();
     });
 })();
+
+
+
+window.openWhatsAppChannelDirect = function (e) {
+    const channelUrl = "https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E";
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isMobile) {
+        e.preventDefault();
+        window.location.href = channelUrl;
+    }
+};
