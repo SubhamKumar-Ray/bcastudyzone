@@ -363,7 +363,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                     <div class="inst-topbar-right">
                         <div class="inst-social-mini">
-							<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" target="_blank" rel="noopener noreferrer" title="WhatsApp Channel">
+							<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" onclick="openWhatsAppChannelDirect(event)" rel="noopener noreferrer" title="WhatsApp Channel">
 								<i class="fab fa-whatsapp"></i>
 							</a>
                             <a href="https://www.facebook.com/subhamray6207" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
@@ -514,6 +514,9 @@ document.addEventListener("DOMContentLoaded", () => {
 				<div id="popupText" class="vbu-popup-body"></div>
 
 				<div class="vbu-popup-actions">
+				<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" onclick="openWhatsAppChannelDirect(event)" rel="noopener noreferrer" class="bsz-wa-pill-btn">
+					<i class="fab fa-whatsapp"></i> Channel
+				</a>
 					<a href="#notice" onclick="closePopup()" class="vbu-popup-board-btn">
 						<i class="fas fa-list-ul"></i> View Notice Board
 					</a>
@@ -604,19 +607,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
 				<!-- Bottom Official Portal Strip -->
 				<!-- WhatsApp Broadcast Box (Separate Full-Width Row) -->
-					<div class="bsz-wa-strip">
-						<div class="bsz-wa-meta">
-							<span class="bsz-wa-badge">
-								<i class="fab fa-whatsapp"></i>
-								<span>OFFICIAL CHANNEL</span>
-							</span>
-							<div>
-								<strong>WhatsApp Broadcast Channel</strong>
-								<span>Receive VBU notices, notes, and PDFs directly on WhatsApp</span>
-							</div>
-						</div>
-						<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" target="_blank" rel="noopener noreferrer" class="bsz-wa-cta">
-							<i class="fab fa-whatsapp"></i> Follow Channel
+					<div class="bsz-wa-notice-bar">
+						<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E"
+						   onclick="openWhatsAppChannelDirect(event)"
+						   rel="noopener noreferrer"
+						   class="bsz-wa-pill-btn">
+							<i class="fab fa-whatsapp"></i> Join WhatsApp Channel
 						</a>
 					</div>
 
@@ -770,21 +766,18 @@ document.addEventListener("DOMContentLoaded", () => {
         <!-- Buttons -->
 
         <div class="hero-btn">
-			<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" target="_blank" rel="noopener noreferrer" class="bsz-wa-channel-pill">
-				<span class="bsz-wa-dot"></span>
-				<i class="fab fa-whatsapp"></i>
-				<span class="bsz-wa-copy">
-					<strong>BCA Study Zone Channel</strong>
-					<small>Notes • PYQ • Exam Alerts</small>
-				</span>
-				<span class="bsz-wa-join">Join →</span>
-			</a>
             <a href="#notes" class="btn">
                 📘 Explore Notes
             </a>
 
             <a href="#notice" class="btn2">
                 🔔 Latest Notice
+            </a>
+			<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E"
+               onclick="openWhatsAppChannelDirect(event)"
+               rel="noopener noreferrer"
+               class="btn bsz-hero-wa-btn">
+                <i class="fab fa-whatsapp"></i> WhatsApp Channel
             </a>
 
         </div>
@@ -1319,7 +1312,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <h4 class="inst-footer-heading">Important Links</h4>
                     <ul class="inst-footer-links">
 						<li>
-							<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" target="_blank" rel="noopener noreferrer">
+							<a href="https://whatsapp.com/channel/0029VbD4PqGFMqrTebV4sZ0E" onclick="openWhatsAppChannelDirect(event)" rel="noopener noreferrer">
 								WhatsApp Channel (Updates)
 							</a>
 						</li>
