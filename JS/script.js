@@ -2038,9 +2038,11 @@ window.filterStudentUserMatrix = function() {
     renderSessionStudentCards(filtered);
 };
 
+
 // 👤 OPEN FULL STUDENT DETAIL MODAL
 window.openStudentDetailModal = function(uid) {
-    const st = globalStudentsCache.find(x => x.uid === uid);
+    const targetUid = String(uid || "").trim();
+    const st = globalStudentsCache.find(x => String(x.uid).trim() === targetUid);
     if (!st) return;
 
     const modal = document.getElementById("erpStudentDetailModal");
@@ -2078,9 +2080,25 @@ window.openStudentDetailModal = function(uid) {
         </div>
     `;
 
+    actions.innerHTML = `
+        <button type="button" class="erp-btn erp-btn-warning" onclick="openAdminEditStudentModal('${st.uid}')">
+            ✏️ Edit Student
+        </button>
+        <button type="button" class="erp-btn erp-btn-outline" onclick="printSingleStudentXerox('${st.uid}')">
+            🖨️ Print Slip
+        </button>
+        <button type="button" class="erp-btn ${isBanned ? 'erp-btn-success' : 'erp-btn-danger'}" onclick="closeStudentDetailModal(); toggleUserBanStatus('${st.uid}', '${isBanned ? 'active' : 'banned'}')">
+            ${isBanned ? '🟢 Unblock' : '🚫 Ban'}
+        </button>
+    `;
+
+    modal.style.display = "flex";
+};
+
 // ✏️ 1. SINGLE STUDENT EDIT (ADMIN SE POORA RECORD BADLENA)
 window.openAdminEditStudentModal = function(uid) {
-    const st = globalStudentsCache.find(x => x.uid === uid);
+    const targetUid = String(uid || "").trim();
+    const st = globalStudentsCache.find(x => String(x.uid).trim() === targetUid);
     if (!st || typeof Swal === "undefined") return;
 
     const sessions = Object.keys(window.BSZ_SESSIONS_CONFIG || {
@@ -2092,36 +2110,46 @@ window.openAdminEditStudentModal = function(uid) {
         html: `
             <div style="text-align:left; display:flex; flex-direction:column; gap:8px; font-size:1.15rem;">
                 <label>Full Name</label>
-                <input id="adm-edit-name" class="swal2-input" style="margin:0; width:100%;" value="${(st.studentName || "").replace(/"/g, "&quot;")}">
+                <input id="adm-edit-name" class="swal2-input" style="margin:0; width:100%;">
                 <label>Mobile (10-digit)</label>
-                <input id="adm-edit-mobile" class="swal2-input" style="margin:0; width:100%;" value="${st.mobileNumber === "N/A" ? "" : st.mobileNumber}">
+                <input id="adm-edit-mobile" class="swal2-input" style="margin:0; width:100%;">
                 <label>Session</label>
-                <select id="adm-edit-session" class="swal2-select" style="margin:0; width:100%;">
-                    ${sessions.map(s => `<option value="${s}" ${s === st.sessionYear ? "selected" : ""}>${s}</option>`).join("")}
-                </select>
+                <select id="adm-edit-session" class="swal2-select" style="margin:0; width:100%;"></select>
                 <label>Semester</label>
-                <select id="adm-edit-sem" class="swal2-select" style="margin:0; width:100%;">
-                    ${[1,2,3,4,5,6].map(n => {
-                        const val = `Semester ${n}`;
-                        return `<option value="${val}" ${val === st.currentSemester ? "selected" : ""}>${val}</option>`;
-                    }).join("")}
-                </select>
+                <select id="adm-edit-sem" class="swal2-select" style="margin:0; width:100%;"></select>
                 <label>College</label>
-                <input id="adm-edit-college" class="swal2-input" style="margin:0; width:100%;" value="${(st.collegeName || "").replace(/"/g, "&quot;")}">
+                <input id="adm-edit-college" class="swal2-input" style="margin:0; width:100%;">
                 <label>Student ko dikhne wala Note (Optional)</label>
                 <input id="adm-edit-note" class="swal2-input" style="margin:0; width:100%;" placeholder="e.g. Promoted to Semester 4 by Admin">
             </div>
         `,
+        didOpen: () => {
+            const popup = Swal.getPopup();
+            popup.querySelector("#adm-edit-name").value = st.studentName || "";
+            popup.querySelector("#adm-edit-mobile").value = st.mobileNumber === "N/A" ? "" : (st.mobileNumber || "");
+            popup.querySelector("#adm-edit-college").value = st.collegeName || "";
+
+            const sessSel = popup.querySelector("#adm-edit-session");
+            sessSel.innerHTML = sessions.map(s => `<option value="${s}">${s}</option>`).join("");
+            if (sessions.includes(st.sessionYear)) sessSel.value = st.sessionYear;
+
+            const semSel = popup.querySelector("#adm-edit-sem");
+            semSel.innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<option value="Semester ${n}">Semester ${n}</option>`).join("");
+            semSel.value = st.currentSemester || "Semester 1";
+        },
         showCancelButton: true,
         confirmButtonText: "Save & Notify Student",
-        preConfirm: () => ({
-            studentName: document.getElementById("adm-edit-name").value.trim(),
-            mobileNumber: document.getElementById("adm-edit-mobile").value.trim(),
-            sessionYear: document.getElementById("adm-edit-session").value,
-            currentSemester: document.getElementById("adm-edit-sem").value,
-            collegeName: document.getElementById("adm-edit-college").value.trim(),
-            adminNote: document.getElementById("adm-edit-note").value.trim()
-        })
+        preConfirm: () => {
+            const popup = Swal.getPopup();
+            return {
+                studentName: popup.querySelector("#adm-edit-name").value.trim(),
+                mobileNumber: popup.querySelector("#adm-edit-mobile").value.trim(),
+                sessionYear: popup.querySelector("#adm-edit-session").value,
+                currentSemester: popup.querySelector("#adm-edit-sem").value,
+                collegeName: popup.querySelector("#adm-edit-college").value.trim(),
+                adminNote: popup.querySelector("#adm-edit-note").value.trim()
+            };
+        }
     }).then(async (res) => {
         if (!res.isConfirmed || !res.value) return;
         const v = res.value;
@@ -2136,7 +2164,7 @@ window.openAdminEditStudentModal = function(uid) {
         const summary = changes.length ? changes.join(" | ") : (v.adminNote || "Profile updated by Admin");
         const nowStr = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
-        await fetch(`${FIREBASE_USERS_NODE_URL}/${uid}.json`, {
+        await fetch(`${FIREBASE_USERS_NODE_URL}/${encodeURIComponent(targetUid)}.json`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -2159,9 +2187,13 @@ window.openAdminEditStudentModal = function(uid) {
             await window.reindexSingleSession(v.sessionYear);
         }
 
-        Swal.fire("Updated", "Student record aur notification save ho gaya.", "success");
-        window.loadLiveStudentsList();
-        window.openStudentDetailModal(uid);
+        await Swal.fire("Updated", `${st.portalStudentId} (${v.studentName || st.studentName}) ka record update ho gaya.`, "success");
+        if (typeof window.loadLiveStudentsList === "function") {
+            window.loadLiveStudentsList();
+        }
+        if (typeof window.openStudentDetailModal === "function") {
+            setTimeout(() => window.openStudentDetailModal(targetUid), 200);
+        }
     });
 };
 
@@ -2207,11 +2239,11 @@ window.openBulkSessionPromoteModal = async function() {
                 <label>Sirf Is Semester Walo Ko (Optional)</label>
                 <select id="bulk-from-sem" class="swal2-select" style="margin:0; width:100%;">
                     <option value="">Any Semester</option>
-                    ${[1,2,3,4,5,6].map(n => `<option value="Semester ${n}">Semester ${n}</option>`).join("")}
+                    ${[1, 2, 3, 4, 5, 6].map(n => `<option value="Semester ${n}">Semester ${n}</option>`).join("")}
                 </select>
                 <label>Naya Semester Set Karein</label>
                 <select id="bulk-to-sem" class="swal2-select" style="margin:0; width:100%;">
-                    ${[1,2,3,4,5,6].map(n => `<option value="Semester ${n}" ${n === 4 ? "selected" : ""}>Semester ${n}</option>`).join("")}
+                    ${[1, 2, 3, 4, 5, 6].map(n => `<option value="Semester ${n}" ${n === 4 ? "selected" : ""}>Semester ${n}</option>`).join("")}
                 </select>
             </div>
         `,
@@ -2255,22 +2287,7 @@ window.openBulkSessionPromoteModal = async function() {
     });
 };
 
-// Detail modal actions mein Edit button add karein
-const _origOpenDetail = window.openStudentDetailModal;
-window.openStudentDetailModal = function(uid) {
-    _origOpenDetail(uid);
-    const actions = document.getElementById("erpStudentDetailActions");
-    if (actions && !actions.querySelector("[data-adm-edit]")) {
-        actions.insertAdjacentHTML("afterbegin", `
-            <button type="button" data-adm-edit="1" class="erp-btn erp-btn-warning" onclick="openAdminEditStudentModal('${uid}')">
-                ✏️ Edit Student
-            </button>
-        `);
-    }
-};
 
-    modal.style.display = "flex";
-};
 
 window.closeStudentDetailModal = function() {
     const modal = document.getElementById("erpStudentDetailModal");
