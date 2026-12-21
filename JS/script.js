@@ -703,7 +703,7 @@ function filterSemesterDashboard(selectedSem) {
 // =========================================================================
 
 const coachingAdsList = [
-    {
+   /* {
         id: "bca_memories_poster",
         badge: "❤️ BCA MEMORIES • BATCH 2023-2026",
         badgeStyle: "badge-red",
@@ -752,7 +752,7 @@ const coachingAdsList = [
         badge: "🎓 BCA FAREWELL • 2023-2026",
         badgeStyle: "badge-gold",
         poster: "Gallary/poster1.jpeg"
-    },
+    },*/
     {
         id: "randhir_coaching",
         badge: "🎓 SPECIAL BCA COACHING ADMISSION OPEN",
@@ -775,7 +775,7 @@ const coachingAdsList = [
             }
         ]
     },
-    {
+   /* {
         id: "randhir_coaching_2",
         badge: "🎓 SPECIAL BCA COACHING ADMISSION OPEN",
         badgeStyle: "badge-purple",
@@ -796,6 +796,12 @@ const coachingAdsList = [
                 style: "background: linear-gradient(135deg, #25d366, #128c7e);"
             }
         ]
+    },*/
+	{
+        id: "bsz_pro_academic_banner",
+        badge: "VERIFIED VBU ACADEMIC RESOURCE",
+        badgeStyle: "badge-blue",
+        poster: "Gallary/Poster3.png"
     }
 ];
 
