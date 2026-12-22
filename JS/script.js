@@ -369,15 +369,15 @@ function openNotesPopup(sem) {
                 <a href="${getWaShareLink('Basic Mathematics-I Notes (F1002)', 'Notes/sem1/F1002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem1/F1003.html" target="_blank" class="swal-link-btn swal-notes-active">Business Practices And Mgmt (F1003)</a>
+                <a href="Notes/sem1/F1003.html" target="_blank" class="swal-link-btn swal-notes-active">Business Practices And Managament (F1003)</a>
                 <a href="${getWaShareLink('Business Practices and Management Notes (F1003)', 'Notes/sem1/F1003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem1/C1004.html" target="_blank" class="swal-link-btn swal-notes-active">Intro to Computer Science (C1004)</a>
+                <a href="Notes/sem1/C1004.html" target="_blank" class="swal-link-btn swal-notes-active">Introduction to Computer Science (C1004)</a>
                 <a href="${getWaShareLink('Introduction to Computer Science Notes (C1004)', 'Notes/sem1/C1004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem1/C1005.html" target="_blank" class="swal-link-btn swal-notes-active">Programming in C (C1005)</a>
+                <a href="Notes/sem1/C1005.html" target="_blank" class="swal-link-btn swal-notes-active">Problem Solving and Programming in C (C1005)</a>
                 <a href="${getWaShareLink('Problem Solving and C Programming Notes (C1005)', 'Notes/sem1/C1005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
@@ -405,7 +405,7 @@ function openNotesPopup(sem) {
                 <a href="${getWaShareLink('Database Management System Notes (C2003)', 'Notes/sem2/C2003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem2/C2004.html" target="_blank" class="swal-link-btn swal-notes-active">OOP using C++ (C2004)</a>
+                <a href="Notes/sem2/C2004.html" target="_blank" class="swal-link-btn swal-notes-active">Object Oriented Programming Ussing C++ (C2004)</a>
                 <a href="${getWaShareLink('Object Oriented Programming C++ Notes (C2004)', 'Notes/sem2/C2004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
@@ -447,7 +447,7 @@ function openNotesPopup(sem) {
                 <a href="${getWaShareLink('Operating System Notes (C4002)', 'Notes/sem4/C4002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem4/C4003.html" target="_blank" class="swal-link-btn swal-notes-active">HTML Engine Docs (C4003)</a>
+                <a href="Notes/sem4/C4003.html" target="_blank" class="swal-link-btn swal-notes-active">HTML (C4003)</a>
                 <a href="${getWaShareLink('HTML Core Subject Notes (C4003)', 'Notes/sem4/C4003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
@@ -462,11 +462,11 @@ function openNotesPopup(sem) {
     } else if(sem === 5) {
         notesHtml = `
             <div class="swal-link-container">
-                <a href="Notes/sem5/C5001.html" target="_blank" class="swal-link-btn swal-notes-active">Internet Concept & Web Design</a>
+                <a href="Notes/sem5/C5001.html" target="_blank" class="swal-link-btn swal-notes-active">Internet Concept & Web Design (C5001)</a>
                 <a href="${getWaShareLink('Internet Concept & Web Design Notes (C5001)', 'Notes/sem5/C5001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem5/C5002.html" target="_blank" class="swal-link-btn swal-notes-active">Design & Analysis of Algorithms</a>
+                <a href="Notes/sem5/C5002.html" target="_blank" class="swal-link-btn swal-notes-active">Design & Analysis of Algorithms (C5002)</a>
                 <a href="${getWaShareLink('Design and Analysis of Algorithms Notes (C5002)', 'Notes/sem5/C5002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
@@ -474,11 +474,11 @@ function openNotesPopup(sem) {
                 <a href="${getWaShareLink('Linux Programming Notes (C5003)', 'Notes/sem5/C5003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem5/C5004.html" target="_blank" class="swal-link-btn swal-notes-active">Numerical Methods (C5004)</a>
+                <a href="Notes/sem5/C5004.html" target="_blank" class="swal-link-btn swal-notes-active">Computer Oriented Numerical Methods (C5004)</a>
                 <a href="${getWaShareLink('Computer Oriented Numerical Methods Notes (C5004)', 'Notes/sem5/C5004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem5/E5007.html" target="_blank" class="swal-link-btn swal-notes-active">E-Commerce Matrix (E5007)</a>
+                <a href="Notes/sem5/E5007.html" target="_blank" class="swal-link-btn swal-notes-active">(Elective -1) E-Commerce (E5007)</a>
                 <a href="${getWaShareLink('E-Commerce Subject Notes (E5007)', 'Notes/sem5/E5007.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
         `;
@@ -493,7 +493,7 @@ function openNotesPopup(sem) {
                 <a href="${getWaShareLink('Principle of Management Notes (C6002)', 'Notes/sem6/C6002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem6/C6003.html" target="_blank" class="swal-link-btn swal-notes-active">Accounting & Finance (C6003)</a>
+                <a href="Notes/sem6/C6003.html" target="_blank" class="swal-link-btn swal-notes-active">Accounting & Financial Management (C6003)</a>
                 <a href="${getWaShareLink('Accounting and Financial Management Notes (C6003)', 'Notes/sem6/C6003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
@@ -501,7 +501,7 @@ function openNotesPopup(sem) {
                 <a href="${getWaShareLink('Network Security Notes (C6004)', 'Notes/sem6/C6004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
             <div class="swal-link-container">
-                <a href="Notes/sem6/E6007.html" target="_blank" class="swal-link-btn swal-notes-active">Management Info System (E6007)</a>
+                <a href="Notes/sem6/E6007.html" target="_blank" class="swal-link-btn swal-notes-active">(Elective -2) Management Information System (E6007)</a>
                 <a href="${getWaShareLink('Management Information System Notes (E6007)', 'Notes/sem6/E6007.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
             </div>
         `;
