@@ -14,64 +14,306 @@ if (slides.length > 0) {
     setInterval(showNextMember, 3000);
 }
 
-// ==================== SWEETALERT INLINE CUSTOM STYLES ====================
-const styleTag = document.createElement('style');
-styleTag.innerHTML = `
+// ==================== 3D PROFESSIONAL SWEETALERT POPUP STYLES ====================
+const bszStudyPopupStyle = document.createElement('style');
+bszStudyPopupStyle.id = 'bsz-study-popup-style';
+bszStudyPopupStyle.innerHTML = `
+    .bsz-study-popup {
+        position: relative !important;
+        border-radius: 22px !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border: 1px solid rgba(255, 255, 255, 0.7) !important;
+        box-shadow:
+            0 30px 70px rgba(15, 23, 42, 0.35),
+            0 12px 24px rgba(15, 23, 42, 0.18),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+        transform-style: preserve-3d;
+        animation: bsz3dPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes bsz3dPopIn {
+        from { opacity: 0; transform: perspective(900px) rotateX(10deg) translateY(18px) scale(0.95); }
+        to   { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0) scale(1); }
+    }
+
+    .bsz-study-popup .swal2-html-container {
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    .bsz-popup-banner {
+        position: relative;
+        padding: 18px 58px 16px 22px;
+        text-align: left;
+        color: #ffffff;
+        border-bottom: 4px solid #f59e0b;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        overflow: hidden;
+    }
+    .bsz-popup-banner::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 48%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.18), transparent);
+        pointer-events: none;
+    }
+    .bsz-popup-banner.pyq-theme {
+        background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 55%, #1e2a78 100%);
+    }
+    .bsz-popup-banner.notes-theme {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+    }
+
+    .bsz-popup-close-btn {
+        position: absolute !important;
+        top: 12px !important;
+        right: 12px !important;
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 50% !important;
+        background: #dc2626 !important;
+        color: #ffffff !important;
+        border: 2px solid #ffffff !important;
+        font-size: 23px !important;
+        line-height: 1 !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        z-index: 9999 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45) !important;
+        pointer-events: auto !important;
+        transition: transform 0.15s ease, background 0.15s ease !important;
+    }
+    .bsz-popup-close-btn:hover {
+        background: #ffffff !important;
+        color: #dc2626 !important;
+        transform: scale(1.08) !important;
+    }
+
+    .bsz-popup-kicker {
+        position: relative;
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.9px;
+        text-transform: uppercase;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.35);
+        border: 1px solid rgba(253, 224, 71, 0.5);
+        color: #fde047;
+        margin-bottom: 7px;
+    }
+    .bsz-popup-heading {
+        position: relative;
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.25;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    .bsz-popup-sub {
+        position: relative;
+        margin: 4px 0 0 0;
+        font-size: 12px;
+        color: #e2e8f0;
+        font-weight: 500;
+    }
+
+    .bsz-popup-scroll {
+        max-height: 380px;
+        overflow-y: auto;
+        padding: 16px 16px 20px 16px;
+        background: linear-gradient(180deg, #e2e8f0 0%, #f1f5f9 100%);
+        box-shadow: inset 0 6px 14px rgba(15, 23, 42, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+    .bsz-popup-scroll::-webkit-scrollbar { width: 6px; }
+    .bsz-popup-scroll::-webkit-scrollbar-thumb { background: #64748b; border-radius: 999px; }
+
     .swal-link-container {
         display: flex !important;
         align-items: center !important;
-        gap: 8px !important;
+        gap: 10px !important;
         width: 100% !important;
-        margin: 8px 0 !important;
+        margin: 0 !important;
         box-sizing: border-box !important;
     }
+
     .swal-link-btn {
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
         flex: 1 !important;
-        padding: 12px 15px !important;
-        font-size: 14px !important;
-        font-weight: 500 !important;
-        color: #fff !important;
-        border-radius: 8px !important;
+        min-height: 48px !important;
+        padding: 11px 15px !important;
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        border-radius: 13px !important;
         text-decoration: none !important;
-        transition: 0.2s ease !important;
         box-sizing: border-box !important;
+        text-align: left !important;
+        line-height: 1.35 !important;
+        position: relative !important;
+        transition: transform 0.16s ease, box-shadow 0.16s ease !important;
     }
+
+    .swal-pyq-active {
+        background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%) !important;
+        color: #0f172a !important;
+        border: 1px solid #fecaca !important;
+        border-left: 5px solid #dc2626 !important;
+        box-shadow: 0 5px 0 #fca5a5, 0 8px 16px rgba(185, 28, 28, 0.14), inset 0 1px 0 #ffffff !important;
+        cursor: pointer !important;
+    }
+    .swal-pyq-active:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 7px 0 #f87171, 0 12px 22px rgba(185, 28, 28, 0.2), inset 0 1px 0 #ffffff !important;
+    }
+    .swal-pyq-active::after {
+        content: "OPEN →" !important;
+        background: linear-gradient(135deg, #dc2626, #991b1b) !important;
+        color: #ffffff !important;
+        font-size: 10px !important;
+        font-weight: 800 !important;
+        padding: 4px 10px !important;
+        border-radius: 999px !important;
+        margin-left: 10px !important;
+        white-space: nowrap !important;
+    }
+
+    .swal-notes-active {
+        background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%) !important;
+        color: #0f172a !important;
+        border: 1px solid #bfdbfe !important;
+        border-left: 5px solid #1d4ed8 !important;
+        box-shadow: 0 5px 0 #93c5fd, 0 8px 16px rgba(30, 58, 138, 0.14), inset 0 1px 0 #ffffff !important;
+        cursor: pointer !important;
+    }
+    .swal-notes-active:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 7px 0 #60a5fa, 0 12px 22px rgba(30, 58, 138, 0.2), inset 0 1px 0 #ffffff !important;
+    }
+    .swal-notes-active::after {
+        content: "READ →" !important;
+        background: linear-gradient(135deg, #2563eb, #1e2a78) !important;
+        color: #ffffff !important;
+        font-size: 10px !important;
+        font-weight: 800 !important;
+        padding: 4px 10px !important;
+        border-radius: 999px !important;
+        margin-left: 10px !important;
+        white-space: nowrap !important;
+    }
+
     .swal-share-wa-btn {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        width: 44px !important;
-        height: 44px !important;
-        background: #25D366 !important;
-        color: white !important;
-        font-size: 18px !important;
-        border-radius: 8px !important;
+        width: 48px !important;
+        height: 48px !important;
+        flex-shrink: 0 !important;
+        background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
+        color: #ffffff !important;
+        border: 1px solid #16a34a !important;
+        font-size: 20px !important;
+        border-radius: 13px !important;
         cursor: pointer !important;
-        transition: transform 0.2s ease, filter 0.2s ease !important;
         text-decoration: none !important;
         box-sizing: border-box !important;
+        box-shadow: 0 5px 0 #14532d, 0 8px 14px rgba(21, 128, 61, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
     }
-    .swal-share-wa-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
-    
-    .swal-pyq-active { background: #f44336 !important; cursor: pointer !important; }
-    .swal-pyq-active:hover { transform: scale(1.01); filter: brightness(1.1); }
-    .swal-pyq-active::after { content: " ✓" !important; color: #00ff88 !important; font-weight: bold !important; font-size: 16px !important; }
 
-    .swal-notes-active { background: #2196f3 !important; cursor: pointer !important; }
-    .swal-notes-active:hover { transform: scale(1.01); filter: brightness(1.1); }
-    .swal-notes-active::after { content: " ✓" !important; color: #00ff88 !important; font-weight: bold !important; font-size: 16px !important; }
+    .swal-res-na {
+        background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%) !important;
+        color: #64748b !important;
+        pointer-events: none !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12) !important;
+    }
+    .swal-res-na::after {
+        content: "N/A" !important;
+        background: #fee2e2 !important;
+        color: #b91c1c !important;
+        font-size: 10px !important;
+        font-weight: 800 !important;
+        padding: 3px 9px !important;
+        border-radius: 999px !important;
+        margin-left: 10px !important;
+    }
 
-    .swal-res-na { background: #e2e8f0 !important; color: #94a3b8 !important; pointer-events: none !important; border: 1px dashed #cbd5e1 !important; cursor: not-allowed !important; }
-    .swal-res-na::after { content: " (N/A)" !important; color: #ef4444 !important; font-size: 11px !important; font-weight: bold !important; }
+    .swal-res-cs {
+        background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%) !important;
+        color: #92400e !important;
+        pointer-events: none !important;
+        border: 1px solid #fcd34d !important;
+        box-shadow: inset 0 2px 4px rgba(146, 64, 14, 0.12) !important;
+    }
+    .swal-res-cs::after {
+        content: "SOON" !important;
+        background: #b45309 !important;
+        color: #ffffff !important;
+        font-size: 10px !important;
+        font-weight: 800 !important;
+        padding: 3px 9px !important;
+        border-radius: 999px !important;
+        margin-left: 10px !important;
+    }
 
-    .swal-res-cs { background: #f8fafc !important; color: #94a3b8 !important; pointer-events: none !important; border: 1px solid #e2e8f0 !important; cursor: not-allowed !important; }
-    .swal-res-cs::after { content: " (Soon)" !important; color: #f59e0b !important; font-size: 11px !important; font-weight: bold !important; }
+    body.dark-mode .bsz-study-popup { border-color: rgba(56, 189, 248, 0.28) !important; }
+    body.dark-mode .bsz-popup-scroll { background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%); }
+    body.dark-mode .swal-pyq-active {
+        background: linear-gradient(180deg, #1e293b 0%, #172032 100%) !important;
+        color: #f8fafc !important;
+        border-color: #334155 !important;
+        border-left-color: #ef4444 !important;
+        box-shadow: 0 5px 0 #7f1d1d, 0 8px 18px rgba(0, 0, 0, 0.45) !important;
+    }
+    body.dark-mode .swal-notes-active {
+        background: linear-gradient(180deg, #1e293b 0%, #172032 100%) !important;
+        color: #f8fafc !important;
+        border-color: #334155 !important;
+        border-left-color: #3b82f6 !important;
+        box-shadow: 0 5px 0 #1e3a8a, 0 8px 18px rgba(0, 0, 0, 0.45) !important;
+    }
 `;
-document.head.appendChild(styleTag);
+if (!document.getElementById('bsz-study-popup-style')) {
+    document.head.appendChild(bszStudyPopupStyle);
+}
 
+// Guaranteed close helper (capture-safe)
+window.closeBszStudyPopup = function () {
+    if (typeof Swal !== 'undefined') {
+        Swal.close();
+    }
+    const container = document.querySelector('.swal2-container');
+    if (container && container.querySelector('.bsz-study-popup')) {
+        container.remove();
+        document.body.classList.remove('swal2-shown', 'swal2-height-auto');
+    }
+};
+
+function bindPopupCloseFallback(popup) {
+    if (!popup) return;
+    const closeBtn = popup.querySelector('.bsz-popup-close-btn');
+    if (closeBtn && !closeBtn.dataset.bszBound) {
+        closeBtn.dataset.bszBound = '1';
+        const handler = function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            window.closeBszStudyPopup();
+        };
+        closeBtn.addEventListener('pointerdown', handler, true);
+        closeBtn.addEventListener('click', handler, true);
+    }
+}
 
 // ⚡ CORE ENGINE FUNCTION: GENERATE SHARE LINK MATRIX
 function getWaShareLink(resourceTitle, fileUrl) {
@@ -80,440 +322,251 @@ function getWaShareLink(resourceTitle, fileUrl) {
     return `https://wa.me/?text=${encodeURIComponent(textMessage)}`;
 }
 
+function buildStudyPopupHeader(themeClass, kicker, heading, sub) {
+    return `
+        <div class="bsz-popup-banner ${themeClass}">
+            <button type="button" class="bsz-popup-close-btn" aria-label="Close popup" onclick="window.closeBszStudyPopup()">&times;</button>
+            <span class="bsz-popup-kicker">${kicker}</span>
+            <h3 class="bsz-popup-heading">${heading}</h3>
+            <p class="bsz-popup-sub">${sub}</p>
+        </div>
+    `;
+}
 
-// ==================== MASTER PYQ POPUP ENGINE (WITH WHATSAPP SHARE) ====================
+// ==================== MASTER PYQ POPUP ENGINE ====================
 function openPyqPopup(sem) {
-    let pyqData = {};
-    
-    if(sem === 1) {
-        pyqData = {
-            title: '📄 Semester 1 PYQ Papers',
-            html: `
-                <div class="swal-link-container">
-                    <a href="PYQ/sem1/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a>
-                    <a href="${getWaShareLink('Semester 1 PYQ (2016-2019)', 'PYQ/sem1/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem1/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a>
-                    <a href="${getWaShareLink('Semester 1 PYQ (2017-2020)', 'PYQ/sem1/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2018-2021</a></div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem1/2019_22.html" target="_blank" class="swal-link-btn swal-pyq-active">2019-2022</a>
-                    <a href="${getWaShareLink('Semester 1 PYQ (2019-2022)', 'PYQ/sem1/2019_22.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2020-2023</a></div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem1/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a>
-                    <a href="${getWaShareLink('Semester 1 PYQ (2021-2024)', 'PYQ/sem1/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem1/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a>
-                    <a href="${getWaShareLink('Semester 1 PYQ (2022-2025)', 'PYQ/sem1/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem1/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a>
-                    <a href="${getWaShareLink('Semester 1 PYQ (2023-2026)', 'PYQ/sem1/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem1/2024_27.html" target="_blank" class="swal-link-btn swal-pyq-active">2024-2027</a>
-                    <a href="${getWaShareLink('Semester 1 PYQ (2024-2027)', 'PYQ/sem1/2024_27.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem1/2025_28.html" target="_blank" class="swal-link-btn swal-pyq-active">2025-2028</a>
-                    <a href="${getWaShareLink('Semester 1 PYQ (2025-2028)', 'PYQ/sem1/2025_28.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a class="swal-link-btn swal-res-cs">2026-2029</a>
-                </div>
-            `
-        };
-    } else if(sem === 2) {
-        pyqData = {
-            title: '📄 Semester 2 PYQ Papers',
-            html: `
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2016-2019)', 'PYQ/sem2/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2017-2020)', 'PYQ/sem2/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2018_21.html" target="_blank" class="swal-link-btn swal-pyq-active">2018-2021</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2018-2021)', 'PYQ/sem2/2018_21.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2019-2022</a></div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2020-2023)', 'PYQ/sem2/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2021-2024)', 'PYQ/sem2/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2022-2025)', 'PYQ/sem2/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2023-2026)', 'PYQ/sem2/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2024_27.html" target="_blank" class="swal-link-btn swal-pyq-active">2024-2027</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2024-2027)', 'PYQ/sem2/2024_27.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem2/2025_28.html" target="_blank" class="swal-link-btn swal-pyq-active">2025-2028</a>
-                    <a href="${getWaShareLink('Semester 2 PYQ (2025-2028)', 'PYQ/sem2/2025_28.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a class="swal-link-btn swal-res-cs">2026-2029</a>
-                </div>
-            `
-        };
-    } else if(sem === 3) {
-        pyqData = {
-            title: '📄 Semester 3 PYQ Papers',
-            html: `
-                <div class="swal-link-container">
-                    <a href="PYQ/sem3/2015_18.html" target="_blank" class="swal-link-btn swal-pyq-active">2015-2018</a>
-                    <a href="${getWaShareLink('Semester 3 PYQ (2015-2018)', 'PYQ/sem3/2015_18.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem3/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a>
-                    <a href="${getWaShareLink('Semester 3 PYQ (2016-2019)', 'PYQ/sem3/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem3/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a>
-                    <a href="${getWaShareLink('Semester 3 PYQ (2017-2020)', 'PYQ/sem3/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2018-2021</a></div>
-                <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2019-2022</a></div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem3/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a>
-                    <a href="${getWaShareLink('Semester 3 PYQ (2020-2023)', 'PYQ/sem3/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem3/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a>
-                    <a href="${getWaShareLink('Semester 3 PYQ (2021-2024)', 'PYQ/sem3/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem3/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a>
-                    <a href="${getWaShareLink('Semester 3 PYQ (2022-2025)', 'PYQ/sem3/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem3/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a>
-                    <a href="${getWaShareLink('Semester 3 PYQ (2023-2026)', 'PYQ/sem3/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem3/2024_27.html" target="_blank" class="swal-link-btn swal-pyq-active">2024-2027</a>
-                    <a href="${getWaShareLink('Semester 3 PYQ (2024-2027)', 'PYQ/sem3/2024_27.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a class="swal-link-btn swal-res-cs">2025-2028</a>
-                </div>
-            `
-        };
-    } else if(sem === 4) {
-        pyqData = { 
-            title: '📄 Semester 4 PYQ Papers', 
-            html: `
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2015_18.html" target="_blank" class="swal-link-btn swal-pyq-active">2015-2018</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2015-2018)', 'PYQ/sem4/2015_18.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2016-2019)', 'PYQ/sem4/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2017-2020)', 'PYQ/sem4/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2018_21.html" target="_blank" class="swal-link-btn swal-pyq-active">2018-2021</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2018-2021)', 'PYQ/sem4/2018_21.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2019_22.html" target="_blank" class="swal-link-btn swal-pyq-active">2019-2022</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2019-2022)', 'PYQ/sem4/2019_22.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2020-2023)', 'PYQ/sem4/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2021-2024)', 'PYQ/sem4/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2022-2025)', 'PYQ/sem4/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem4/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a>
-                    <a href="${getWaShareLink('Semester 4 PYQ (2023-2026)', 'PYQ/sem4/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a class="swal-link-btn swal-res-cs">2024-2027</a>
-                </div>
-            ` 
-        };
-    } else if(sem === 5) {
-        pyqData = { 
-            title: '📄 Semester 5 PYQ Papers', 
-            html: `
-                <div class="swal-link-container">
-                    <a href="PYQ/sem5/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a>
-                    <a href="${getWaShareLink('Semester 5 PYQ (2016-2019)', 'PYQ/sem5/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2017-2020</a></div>
-                <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2018-2021</a></div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem5/2019_22.html" target="_blank" class="swal-link-btn swal-pyq-active">2019-2022</a>
-                    <a href="${getWaShareLink('Semester 5 PYQ (2019-2022)', 'PYQ/sem5/2019_22.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem5/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a>
-                    <a href="${getWaShareLink('Semester 5 PYQ (2020-2023)', 'PYQ/sem5/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem5/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a>
-                    <a href="${getWaShareLink('Semester 5 PYQ (2021-2024)', 'PYQ/sem5/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem5/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a>
-                    <a href="${getWaShareLink('Semester 5 PYQ (2022-2025)', 'PYQ/sem5/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem5/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a>
-                    <a href="${getWaShareLink('Semester 5 PYQ (2023-2026)', 'PYQ/sem5/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container"><a class="swal-link-btn swal-res-cs">2024-2027</a></div>
-            ` 
-        };
-    } else if(sem === 6) {
-        pyqData = { 
-            title: '📄 Semester 6 PYQ Papers', 
-            html: `
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2015_18.html" target="_blank" class="swal-link-btn swal-pyq-active">2015-2018</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2015-2018)', 'PYQ/sem6/2015_18.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2016-2019)', 'PYQ/sem6/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2017-2020)', 'PYQ/sem6/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2018_21.html" target="_blank" class="swal-link-btn swal-pyq-active">2018-2021</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2018-2021)', 'PYQ/sem6/2018_21.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2019_22.html" target="_blank" class="swal-link-btn swal-pyq-active">2019-2022</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2019-2022)', 'PYQ/sem6/2019_22.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2020-2023)', 'PYQ/sem6/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2021-2024)', 'PYQ/sem6/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2022-2025)', 'PYQ/sem6/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a href="PYQ/sem6/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a>
-                    <a href="${getWaShareLink('Semester 6 PYQ (2023-2026)', 'PYQ/sem6/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-                </div>
-                <div class="swal-link-container">
-                    <a class="swal-link-btn swal-res-cs">2024-2027</a>
-                </div>
-            ` 
-        };
+    let pyqItems = "";
+
+    if (sem === 1) {
+        pyqItems = `
+            <div class="swal-link-container">
+				<a href="PYQ/sem1/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a>
+				<a href="${getWaShareLink('Semester 1 PYQ (2016-2019)', 'PYQ/sem1/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container">
+				<a href="PYQ/sem1/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a>
+				<a href="${getWaShareLink('Semester 1 PYQ (2017-2020)', 'PYQ/sem1/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container">
+				<a class="swal-link-btn swal-res-na">2018-2021</a>
+			</div>
+            <div class="swal-link-container">
+				<a href="PYQ/sem1/2019_22.html" target="_blank" class="swal-link-btn swal-pyq-active">2019-2022</a>
+				<a href="${getWaShareLink('Semester 1 PYQ (2019-2022)', 'PYQ/sem1/2019_22.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container">
+				<a class="swal-link-btn swal-res-na">2020-2023</a>
+			</div>
+            <div class="swal-link-container">
+				<a href="PYQ/sem1/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a>
+				<a href="${getWaShareLink('Semester 1 PYQ (2021-2024)', 'PYQ/sem1/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container">
+				<a href="PYQ/sem1/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a>
+				<a href="${getWaShareLink('Semester 1 PYQ (2022-2025)', 'PYQ/sem1/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container">
+				<a href="PYQ/sem1/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a>
+				<a href="${getWaShareLink('Semester 1 PYQ (2023-2026)', 'PYQ/sem1/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container">
+				<a href="PYQ/sem1/2024_27.html" target="_blank" class="swal-link-btn swal-pyq-active">2024-2027</a>
+				<a href="${getWaShareLink('Semester 1 PYQ (2024-2027)', 'PYQ/sem1/2024_27.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container">
+				<a href="PYQ/sem1/2025_28.html" target="_blank" class="swal-link-btn swal-pyq-active">2025-2028</a>
+				<a href="${getWaShareLink('Semester 1 PYQ (2025-2028)', 'PYQ/sem1/2025_28.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container">
+				<a class="swal-link-btn swal-res-cs">2026-2029</a>
+			</div>
+        `;
+    } else if (sem === 2) {
+        pyqItems = `
+            <div class="swal-link-container"><a href="PYQ/sem2/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a><a href="${getWaShareLink('Semester 2 PYQ (2016-2019)', 'PYQ/sem2/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem2/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a><a href="${getWaShareLink('Semester 2 PYQ (2017-2020)', 'PYQ/sem2/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem2/2018_21.html" target="_blank" class="swal-link-btn swal-pyq-active">2018-2021</a><a href="${getWaShareLink('Semester 2 PYQ (2018-2021)', 'PYQ/sem2/2018_21.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2019-2022</a></div>
+            <div class="swal-link-container"><a href="PYQ/sem2/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a><a href="${getWaShareLink('Semester 2 PYQ (2020-2023)', 'PYQ/sem2/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem2/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a><a href="${getWaShareLink('Semester 2 PYQ (2021-2024)', 'PYQ/sem2/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem2/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a><a href="${getWaShareLink('Semester 2 PYQ (2022-2025)', 'PYQ/sem2/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem2/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a><a href="${getWaShareLink('Semester 2 PYQ (2023-2026)', 'PYQ/sem2/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem2/2024_27.html" target="_blank" class="swal-link-btn swal-pyq-active">2024-2027</a><a href="${getWaShareLink('Semester 2 PYQ (2024-2027)', 'PYQ/sem2/2024_27.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem2/2025_28.html" target="_blank" class="swal-link-btn swal-pyq-active">2025-2028</a><a href="${getWaShareLink('Semester 2 PYQ (2025-2028)', 'PYQ/sem2/2025_28.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-cs">2026-2029</a></div>
+        `;
+    } else if (sem === 3) {
+        pyqItems = `
+            <div class="swal-link-container"><a href="PYQ/sem3/2015_18.html" target="_blank" class="swal-link-btn swal-pyq-active">2015-2018</a><a href="${getWaShareLink('Semester 3 PYQ (2015-2018)', 'PYQ/sem3/2015_18.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem3/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a><a href="${getWaShareLink('Semester 3 PYQ (2016-2019)', 'PYQ/sem3/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem3/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a><a href="${getWaShareLink('Semester 3 PYQ (2017-2020)', 'PYQ/sem3/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2018-2021</a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2019-2022</a></div>
+            <div class="swal-link-container"><a href="PYQ/sem3/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a><a href="${getWaShareLink('Semester 3 PYQ (2020-2023)', 'PYQ/sem3/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem3/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a><a href="${getWaShareLink('Semester 3 PYQ (2021-2024)', 'PYQ/sem3/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem3/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a><a href="${getWaShareLink('Semester 3 PYQ (2022-2025)', 'PYQ/sem3/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem3/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a><a href="${getWaShareLink('Semester 3 PYQ (2023-2026)', 'PYQ/sem3/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem3/2024_27.html" target="_blank" class="swal-link-btn swal-pyq-active">2024-2027</a><a href="${getWaShareLink('Semester 3 PYQ (2024-2027)', 'PYQ/sem3/2024_27.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-cs">2025-2028</a></div>
+        `;
+    } else if (sem === 4) {
+        pyqItems = `
+            <div class="swal-link-container"><a href="PYQ/sem4/2015_18.html" target="_blank" class="swal-link-btn swal-pyq-active">2015-2018</a><a href="${getWaShareLink('Semester 4 PYQ (2015-2018)', 'PYQ/sem4/2015_18.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem4/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a><a href="${getWaShareLink('Semester 4 PYQ (2016-2019)', 'PYQ/sem4/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem4/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a><a href="${getWaShareLink('Semester 4 PYQ (2017-2020)', 'PYQ/sem4/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem4/2018_21.html" target="_blank" class="swal-link-btn swal-pyq-active">2018-2021</a><a href="${getWaShareLink('Semester 4 PYQ (2018-2021)', 'PYQ/sem4/2018_21.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem4/2019_22.html" target="_blank" class="swal-link-btn swal-pyq-active">2019-2022</a><a href="${getWaShareLink('Semester 4 PYQ (2019-2022)', 'PYQ/sem4/2019_22.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem4/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a><a href="${getWaShareLink('Semester 4 PYQ (2020-2023)', 'PYQ/sem4/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem4/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a><a href="${getWaShareLink('Semester 4 PYQ (2021-2024)', 'PYQ/sem4/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem4/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a><a href="${getWaShareLink('Semester 4 PYQ (2022-2025)', 'PYQ/sem4/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem4/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a><a href="${getWaShareLink('Semester 4 PYQ (2023-2026)', 'PYQ/sem4/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-cs">2024-2027</a></div>
+        `;
+    } else if (sem === 5) {
+        pyqItems = `
+            <div class="swal-link-container"><a href="PYQ/sem5/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a><a href="${getWaShareLink('Semester 5 PYQ (2016-2019)', 'PYQ/sem5/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2017-2020</a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-na">2018-2021</a></div>
+            <div class="swal-link-container"><a href="PYQ/sem5/2019_22.html" target="_blank" class="swal-link-btn swal-pyq-active">2019-2022</a><a href="${getWaShareLink('Semester 5 PYQ (2019-2022)', 'PYQ/sem5/2019_22.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem5/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a><a href="${getWaShareLink('Semester 5 PYQ (2020-2023)', 'PYQ/sem5/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem5/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a><a href="${getWaShareLink('Semester 5 PYQ (2021-2024)', 'PYQ/sem5/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem5/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a><a href="${getWaShareLink('Semester 5 PYQ (2022-2025)', 'PYQ/sem5/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem5/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a><a href="${getWaShareLink('Semester 5 PYQ (2023-2026)', 'PYQ/sem5/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-cs">2024-2027</a></div>
+        `;
+    } else if (sem === 6) {
+        pyqItems = `
+            <div class="swal-link-container"><a href="PYQ/sem6/2015_18.html" target="_blank" class="swal-link-btn swal-pyq-active">2015-2018</a><a href="${getWaShareLink('Semester 6 PYQ (2015-2018)', 'PYQ/sem6/2015_18.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem6/2016_19.html" target="_blank" class="swal-link-btn swal-pyq-active">2016-2019</a><a href="${getWaShareLink('Semester 6 PYQ (2016-2019)', 'PYQ/sem6/2016_19.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem6/2017_20.html" target="_blank" class="swal-link-btn swal-pyq-active">2017-2020</a><a href="${getWaShareLink('Semester 6 PYQ (2017-2020)', 'PYQ/sem6/2017_20.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem6/2018_21.html" target="_blank" class="swal-link-btn swal-pyq-active">2018-2021</a><a href="${getWaShareLink('Semester 6 PYQ (2018-2021)', 'PYQ/sem6/2018_21.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem6/2019_22.html" target="_blank" class="swal-link-btn swal-pyq-active">2019-2022</a><a href="${getWaShareLink('Semester 6 PYQ (2019-2022)', 'PYQ/sem6/2019_22.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem6/2020_23.html" target="_blank" class="swal-link-btn swal-pyq-active">2020-2023</a><a href="${getWaShareLink('Semester 6 PYQ (2020-2023)', 'PYQ/sem6/2020_23.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem6/2021_24.html" target="_blank" class="swal-link-btn swal-pyq-active">2021-2024</a><a href="${getWaShareLink('Semester 6 PYQ (2021-2024)', 'PYQ/sem6/2021_24.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem6/2022_25.html" target="_blank" class="swal-link-btn swal-pyq-active">2022-2025</a><a href="${getWaShareLink('Semester 6 PYQ (2022-2025)', 'PYQ/sem6/2022_25.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="PYQ/sem6/2023_26.html" target="_blank" class="swal-link-btn swal-pyq-active">2023-2026</a><a href="${getWaShareLink('Semester 6 PYQ (2023-2026)', 'PYQ/sem6/2023_26.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-cs">2024-2027</a></div>
+        `;
     }
 
+    const isDark = document.body.classList.contains('dark-mode');
     Swal.fire({
-        title: pyqData.title,
-        html: `<div style="max-height: 330px; overflow-y: auto; padding-right: 5px;">${pyqData.html}</div>`,
+        width: 'min(94vw, 490px)',
+        customClass: { popup: 'bsz-study-popup' },
+        html: `
+            ${buildStudyPopupHeader(
+                'pyq-theme',
+                'VBU Exam Archive',
+                `Semester ${sem} PYQ Papers`,
+                'Session-wise question papers • WhatsApp share enabled'
+            )}
+            <div class="bsz-popup-scroll">${pyqItems}</div>
+        `,
+        didOpen: (popup) => bindPopupCloseFallback(popup),
         showConfirmButton: false,
-        showCloseButton: true,
-        background: document.body.classList.contains('dark-mode') ? '#282c35' : '#ffffff',
-        color: document.body.classList.contains('dark-mode') ? '#ffffff' : '#130f40'
+        showCloseButton: false,
+        allowEscapeKey: true,
+        allowOutsideClick: true,
+        background: isDark ? '#0f172a' : '#f8fafc',
+        color: isDark ? '#f8fafc' : '#0f172a'
     });
 }
 
-
-// ==================== MASTER NOTES POPUP ENGINE (WITH WHATSAPP SHARE) ====================
+// ==================== MASTER NOTES POPUP ENGINE ====================
 function openNotesPopup(sem) {
     let notesHtml = "";
-    let title = `📘 Semester ${sem} Notes`;
 
-    if(sem === 1) {
+    if (sem === 1) {
         notesHtml = `
             <div class="swal-link-container">
-                <a href="Notes/sem1/F1001.html" target="_blank" class="swal-link-btn swal-notes-active">Business Communications (F1001)</a>
-                <a href="${getWaShareLink('Business Communications Notes (F1001)', 'Notes/sem1/F1001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+				<a href="Notes/sem1/F1001.html" target="_blank" class="swal-link-btn swal-notes-active">Business Communications (F1001)</a>
+				<a href="${getWaShareLink('Business Communications Notes (F1001)', 'Notes/sem1/F1001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
             <div class="swal-link-container">
-                <a href="Notes/sem1/F1002.html" target="_blank" class="swal-link-btn swal-notes-active">Basic Mathematics-I (F1002)</a>
-                <a href="${getWaShareLink('Basic Mathematics-I Notes (F1002)', 'Notes/sem1/F1002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+				<a href="Notes/sem1/F1002.html" target="_blank" class="swal-link-btn swal-notes-active">Basic Mathematics-I (F1002)</a>
+				<a href="${getWaShareLink('Basic Mathematics-I Notes (F1002)', 'Notes/sem1/F1002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
             <div class="swal-link-container">
-                <a href="Notes/sem1/F1003.html" target="_blank" class="swal-link-btn swal-notes-active">Business Practices And Managament (F1003)</a>
-                <a href="${getWaShareLink('Business Practices and Management Notes (F1003)', 'Notes/sem1/F1003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+				<a href="Notes/sem1/F1003.html" target="_blank" class="swal-link-btn swal-notes-active">Business Practices And Managament (F1003)</a>
+				<a href="${getWaShareLink('Business Practices and Management Notes (F1003)', 'Notes/sem1/F1003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
             <div class="swal-link-container">
-                <a href="Notes/sem1/C1004.html" target="_blank" class="swal-link-btn swal-notes-active">Introduction to Computer Science (C1004)</a>
-                <a href="${getWaShareLink('Introduction to Computer Science Notes (C1004)', 'Notes/sem1/C1004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+				<a href="Notes/sem1/C1004.html" target="_blank" class="swal-link-btn swal-notes-active">Introduction to Computer Science (C1004)</a>
+				<a href="${getWaShareLink('Introduction to Computer Science Notes (C1004)', 'Notes/sem1/C1004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
             <div class="swal-link-container">
-                <a href="Notes/sem1/C1005.html" target="_blank" class="swal-link-btn swal-notes-active">Problem Solving and Programming in C (C1005)</a>
-                <a href="${getWaShareLink('Problem Solving and C Programming Notes (C1005)', 'Notes/sem1/C1005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a class="swal-link-btn swal-res-na">PC Software Lab (P1006)</a>
-            </div>
-            <div class="swal-link-container">
-                <a class="swal-link-btn swal-res-na">C Programming Lab (P1007)</a>
-            </div>
-            <div class="swal-link-container">
-                <a class="swal-link-btn swal-res-cs">Communication Skill Lab (P1008)</a>
-            </div>
+				<a href="Notes/sem1/C1005.html" target="_blank" class="swal-link-btn swal-notes-active">Problem Solving and Programming in C (C1005)</a>
+				<a href="${getWaShareLink('Problem Solving and C Programming Notes (C1005)', 'Notes/sem1/C1005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+           <!-- <div class="swal-link-container"><a class="swal-link-btn swal-res-na">PC Software Lab (P1006)</a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-na">C Programming Lab (P1007)</a></div>
+            <div class="swal-link-container"><a class="swal-link-btn swal-res-cs">Communication Skill Lab (P1008)</a></div>-->
         `;
-    } else if(sem === 2) {
+    } else if (sem === 2) {
         notesHtml = `
             <div class="swal-link-container">
-                <a href="Notes/sem2/F2001.html" target="_blank" class="swal-link-btn swal-notes-active">Basic Mathematics-II (F2001)</a>
-                <a href="${getWaShareLink('Basic Mathematics-II Notes (F2001)', 'Notes/sem2/F2001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem2/F2002.html" target="_blank" class="swal-link-btn swal-notes-active">Environmental Science (F2002)</a>
-                <a href="${getWaShareLink('Environmental Science Notes (F2002)', 'Notes/sem2/F2002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem2/C2003.html" target="_blank" class="swal-link-btn swal-notes-active">Database Management System (C2003)</a>
-                <a href="${getWaShareLink('Database Management System Notes (C2003)', 'Notes/sem2/C2003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem2/C2004.html" target="_blank" class="swal-link-btn swal-notes-active">Object Oriented Programming Ussing C++ (C2004)</a>
-                <a href="${getWaShareLink('Object Oriented Programming C++ Notes (C2004)', 'Notes/sem2/C2004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem2/C2005.html" target="_blank" class="swal-link-btn swal-notes-active">Logic Design (C2005)</a>
-                <a href="${getWaShareLink('Logic Design Notes (C2005)', 'Notes/sem2/C2005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+				<a href="Notes/sem2/F2001.html" target="_blank" class="swal-link-btn swal-notes-active">Basic Mathematics-II (F2001)</a>
+				<a href="${getWaShareLink('Basic Mathematics-II Notes (F2001)', 'Notes/sem2/F2001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
+			</div>
+            <div class="swal-link-container"><a href="Notes/sem2/F2002.html" target="_blank" class="swal-link-btn swal-notes-active">Environmental Science (F2002)</a><a href="${getWaShareLink('Environmental Science Notes (F2002)', 'Notes/sem2/F2002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem2/C2003.html" target="_blank" class="swal-link-btn swal-notes-active">Database Management System (C2003)</a><a href="${getWaShareLink('Database Management System Notes (C2003)', 'Notes/sem2/C2003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem2/C2004.html" target="_blank" class="swal-link-btn swal-notes-active">Object Oriented Programming Ussing C++ (C2004)</a><a href="${getWaShareLink('Object Oriented Programming C++ Notes (C2004)', 'Notes/sem2/C2004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem2/C2005.html" target="_blank" class="swal-link-btn swal-notes-active">Logic Design (C2005)</a><a href="${getWaShareLink('Logic Design Notes (C2005)', 'Notes/sem2/C2005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
         `;
-    } else if(sem === 3) {
+    } else if (sem === 3) {
         notesHtml = `
-            <div class="swal-link-container">
-                <a href="Notes/sem3/C3001.html" target="_blank" class="swal-link-btn swal-notes-active">Data Structure using C (C3001)</a>
-                <a href="${getWaShareLink('Data Structure using C Notes (C3001)', 'Notes/sem3/C3001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem3/C3002.html" target="_blank" class="swal-link-btn swal-notes-active">Java Programming (C3002)</a>
-                <a href="${getWaShareLink('Java Programming Notes (C3002)', 'Notes/sem3/C3002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem3/C3003.html" target="_blank" class="swal-link-btn swal-notes-active">Computer Architecture (C3003)</a>
-                <a href="${getWaShareLink('Computer Architecture Notes (C3003)', 'Notes/sem3/C3003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem3/C3004.html" target="_blank" class="swal-link-btn swal-notes-active">System Analysis & Design (C3004)</a>
-                <a href="${getWaShareLink('System Analysis and Design Notes (C3004)', 'Notes/sem3/C3004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem3/C3005.html" target="_blank" class="swal-link-btn swal-notes-active">Probability & Statistics (C3005)</a>
-                <a href="${getWaShareLink('Probability and Statistics Notes (C3005)', 'Notes/sem3/C3005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+            <div class="swal-link-container"><a href="Notes/sem3/C3001.html" target="_blank" class="swal-link-btn swal-notes-active">Data Structure using C (C3001)</a><a href="${getWaShareLink('Data Structure using C Notes (C3001)', 'Notes/sem3/C3001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem3/C3002.html" target="_blank" class="swal-link-btn swal-notes-active">Java Programming (C3002)</a><a href="${getWaShareLink('Java Programming Notes (C3002)', 'Notes/sem3/C3002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem3/C3003.html" target="_blank" class="swal-link-btn swal-notes-active">Computer Architecture (C3003)</a><a href="${getWaShareLink('Computer Architecture Notes (C3003)', 'Notes/sem3/C3003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem3/C3004.html" target="_blank" class="swal-link-btn swal-notes-active">System Analysis & Design (C3004)</a><a href="${getWaShareLink('System Analysis and Design Notes (C3004)', 'Notes/sem3/C3004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem3/C3005.html" target="_blank" class="swal-link-btn swal-notes-active">Probability & Statistics (C3005)</a><a href="${getWaShareLink('Probability and Statistics Notes (C3005)', 'Notes/sem3/C3005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
         `;
-    } else if(sem === 4) {
+    } else if (sem === 4) {
         notesHtml = `
-            <div class="swal-link-container">
-                <a href="Notes/sem4/C4001.html" target="_blank" class="swal-link-btn swal-notes-active">Multimedia (C4001)</a>
-                <a href="${getWaShareLink('Multimedia Notes (C4001)', 'Notes/sem4/C4001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem4/C4002.html" target="_blank" class="swal-link-btn swal-notes-active">Operating System (C4002)</a>
-                <a href="${getWaShareLink('Operating System Notes (C4002)', 'Notes/sem4/C4002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem4/C4003.html" target="_blank" class="swal-link-btn swal-notes-active">HTML (C4003)</a>
-                <a href="${getWaShareLink('HTML Core Subject Notes (C4003)', 'Notes/sem4/C4003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem4/C4004.html" target="_blank" class="swal-link-btn swal-notes-active">Visual Programming (C4004)</a>
-                <a href="${getWaShareLink('Visual Programming Notes (C4004)', 'Notes/sem4/C4004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem4/C4005.html" target="_blank" class="swal-link-btn swal-notes-active">Computer Networks (C4005)</a>
-                <a href="${getWaShareLink('Computer Networks Notes (C4005)', 'Notes/sem4/C4005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+            <div class="swal-link-container"><a href="Notes/sem4/C4001.html" target="_blank" class="swal-link-btn swal-notes-active">Multimedia (C4001)</a><a href="${getWaShareLink('Multimedia Notes (C4001)', 'Notes/sem4/C4001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem4/C4002.html" target="_blank" class="swal-link-btn swal-notes-active">Operating System (C4002)</a><a href="${getWaShareLink('Operating System Notes (C4002)', 'Notes/sem4/C4002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem4/C4003.html" target="_blank" class="swal-link-btn swal-notes-active">HTML (C4003)</a><a href="${getWaShareLink('HTML Core Subject Notes (C4003)', 'Notes/sem4/C4003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem4/C4004.html" target="_blank" class="swal-link-btn swal-notes-active">Visual Programming (C4004)</a><a href="${getWaShareLink('Visual Programming Notes (C4004)', 'Notes/sem4/C4004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem4/C4005.html" target="_blank" class="swal-link-btn swal-notes-active">Computer Networks (C4005)</a><a href="${getWaShareLink('Computer Networks Notes (C4005)', 'Notes/sem4/C4005.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
         `;
-    } else if(sem === 5) {
+    } else if (sem === 5) {
         notesHtml = `
-            <div class="swal-link-container">
-                <a href="Notes/sem5/C5001.html" target="_blank" class="swal-link-btn swal-notes-active">Internet Concept & Web Design (C5001)</a>
-                <a href="${getWaShareLink('Internet Concept & Web Design Notes (C5001)', 'Notes/sem5/C5001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem5/C5002.html" target="_blank" class="swal-link-btn swal-notes-active">Design & Analysis of Algorithms (C5002)</a>
-                <a href="${getWaShareLink('Design and Analysis of Algorithms Notes (C5002)', 'Notes/sem5/C5002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem5/C5003.html" target="_blank" class="swal-link-btn swal-notes-active">Linux Programming (C5003)</a>
-                <a href="${getWaShareLink('Linux Programming Notes (C5003)', 'Notes/sem5/C5003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem5/C5004.html" target="_blank" class="swal-link-btn swal-notes-active">Computer Oriented Numerical Methods (C5004)</a>
-                <a href="${getWaShareLink('Computer Oriented Numerical Methods Notes (C5004)', 'Notes/sem5/C5004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem5/E5007.html" target="_blank" class="swal-link-btn swal-notes-active">(Elective -1) E-Commerce (E5007)</a>
-                <a href="${getWaShareLink('E-Commerce Subject Notes (E5007)', 'Notes/sem5/E5007.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+            <div class="swal-link-container"><a href="Notes/sem5/C5001.html" target="_blank" class="swal-link-btn swal-notes-active">Internet Concept & Web Design (C5001)</a><a href="${getWaShareLink('Internet Concept & Web Design Notes (C5001)', 'Notes/sem5/C5001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem5/C5002.html" target="_blank" class="swal-link-btn swal-notes-active">Design & Analysis of Algorithms (C5002)</a><a href="${getWaShareLink('Design and Analysis of Algorithms Notes (C5002)', 'Notes/sem5/C5002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem5/C5003.html" target="_blank" class="swal-link-btn swal-notes-active">Linux Programming (C5003)</a><a href="${getWaShareLink('Linux Programming Notes (C5003)', 'Notes/sem5/C5003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem5/C5004.html" target="_blank" class="swal-link-btn swal-notes-active">Computer Oriented Numerical Methods (C5004)</a><a href="${getWaShareLink('Computer Oriented Numerical Methods Notes (C5004)', 'Notes/sem5/C5004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem5/E5007.html" target="_blank" class="swal-link-btn swal-notes-active">(Elective -1) E-Commerce (E5007)</a><a href="${getWaShareLink('E-Commerce Subject Notes (E5007)', 'Notes/sem5/E5007.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
         `;
-    } else if(sem === 6) {
+    } else if (sem === 6) {
         notesHtml = `
-            <div class="swal-link-container">
-                <a href="Notes/sem6/C6001.html" target="_blank" class="swal-link-btn swal-notes-active">Optimization Techniques (C6001)</a>
-                <a href="${getWaShareLink('Optimization Techniques Notes (C6001)', 'Notes/sem6/C6001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem6/C6002.html" target="_blank" class="swal-link-btn swal-notes-active">Principle of Management (C6002)</a>
-                <a href="${getWaShareLink('Principle of Management Notes (C6002)', 'Notes/sem6/C6002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem6/C6003.html" target="_blank" class="swal-link-btn swal-notes-active">Accounting & Financial Management (C6003)</a>
-                <a href="${getWaShareLink('Accounting and Financial Management Notes (C6003)', 'Notes/sem6/C6003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem6/C6004.html" target="_blank" class="swal-link-btn swal-notes-active">Network Security (C6004)</a>
-                <a href="${getWaShareLink('Network Security Notes (C6004)', 'Notes/sem6/C6004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
-            <div class="swal-link-container">
-                <a href="Notes/sem6/E6007.html" target="_blank" class="swal-link-btn swal-notes-active">(Elective -2) Management Information System (E6007)</a>
-                <a href="${getWaShareLink('Management Information System Notes (E6007)', 'Notes/sem6/E6007.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a>
-            </div>
+            <div class="swal-link-container"><a href="Notes/sem6/C6001.html" target="_blank" class="swal-link-btn swal-notes-active">Optimization Techniques (C6001)</a><a href="${getWaShareLink('Optimization Techniques Notes (C6001)', 'Notes/sem6/C6001.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem6/C6002.html" target="_blank" class="swal-link-btn swal-notes-active">Principle of Management (C6002)</a><a href="${getWaShareLink('Principle of Management Notes (C6002)', 'Notes/sem6/C6002.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem6/C6003.html" target="_blank" class="swal-link-btn swal-notes-active">Accounting & Financial Management (C6003)</a><a href="${getWaShareLink('Accounting and Financial Management Notes (C6003)', 'Notes/sem6/C6003.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem6/C6004.html" target="_blank" class="swal-link-btn swal-notes-active">Network Security (C6004)</a><a href="${getWaShareLink('Network Security Notes (C6004)', 'Notes/sem6/C6004.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
+            <div class="swal-link-container"><a href="Notes/sem6/E6007.html" target="_blank" class="swal-link-btn swal-notes-active">(Elective -2) Management Information System (E6007)</a><a href="${getWaShareLink('Management Information System Notes (E6007)', 'Notes/sem6/E6007.html')}" target="_blank" class="swal-share-wa-btn"><i class="fab fa-whatsapp"></i></a></div>
         `;
     }
 
+    const isDark = document.body.classList.contains('dark-mode');
     Swal.fire({
-        title: title,
-        html: `<div style="max-height: 300px; overflow-y: auto; padding-right: 5px;">${notesHtml}</div>`,
+        width: 'min(94vw, 510px)',
+        customClass: { popup: 'bsz-study-popup' },
+        html: `
+            ${buildStudyPopupHeader(
+                'notes-theme',
+                'VBU Study Material',
+                `Semester ${sem} Notes`,
+                'Subject-wise master notes • WhatsApp share enabled'
+            )}
+            <div class="bsz-popup-scroll">${notesHtml}</div>
+        `,
+        didOpen: (popup) => bindPopupCloseFallback(popup),
         showConfirmButton: false,
-        showCloseButton: true,
-        background: document.body.classList.contains('dark-mode') ? '#282c35' : '#ffffff',
-        color: document.body.classList.contains('dark-mode') ? '#ffffff' : '#130f40'
+        showCloseButton: false,
+        allowEscapeKey: true,
+        allowOutsideClick: true,
+        background: isDark ? '#0f172a' : '#f8fafc',
+        color: isDark ? '#f8fafc' : '#0f172a'
     });
 }
 
@@ -540,6 +593,7 @@ window.addEventListener('offline', () => {
         showConfirmButton: false
     });
 });
+
 
 // =========================================================================
 // 🧠 SYNC NETWORK MATRIX PROTOCOL: MASTER LOGIC SEQUENCE ENGINE
