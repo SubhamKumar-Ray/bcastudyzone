@@ -1379,6 +1379,34 @@ document.addEventListener("DOMContentLoaded", () => {
 <script src="JS/script2.js?v=4.2"></script>
 <script src="JS/dark.js?v=4.2"></script>
 <script src="JS/Sheet.js?v=4.2"></script>
+<!-- 🎉 FLASH OFFER ALERT MODAL (SHOWN ONCE PER OFFER UPDATE) -->
+<div id="bszFlashOfferModal" style="display:none; position:fixed; inset:0; z-index:100000060; background:rgba(3,7,18,0.78); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+    <div style="width:100%; max-width:430px; background:#ffffff; color:#0f172a; border-radius:18px; overflow:hidden; border:2px solid #1e2a78; box-shadow:0 24px 60px rgba(0,0,0,0.45); font-family:'Poppins',sans-serif;">
+        <div style="background:linear-gradient(135deg,#b91c1c,#dc2626); color:#fff; padding:16px 18px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+                <div style="font-size:0.8rem; font-weight:800; letter-spacing:0.6px; background:rgba(255,255,255,0.2); display:inline-block; padding:2px 10px; border-radius:999px;">LIMITED TIME OFFER</div>
+                <h3 id="bszOfferModalTitle" style="margin:6px 0 0 0; font-size:1.35rem; font-weight:800;">Special Notes Discount!</h3>
+            </div>
+            <button type="button" onclick="dismissBszFlashOffer()" style="width:34px; height:34px; border-radius:50%; border:2px solid #fff; background:#0f172a; color:#fff; font-size:1.2rem; font-weight:800; cursor:pointer;">&times;</button>
+        </div>
+        <div style="padding:18px; text-align:center;">
+            <p id="bszOfferModalDesc" style="margin:0 0 12px 0; font-size:0.95rem; color:#334155; line-height:1.5;">
+                Notes are now available at a special discounted price.
+            </p>
+            <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:12px; margin-bottom:16px;">
+                <span id="bszOfferBadge" style="background:#16a34a; color:#fff; font-size:0.8rem; font-weight:800; padding:3px 10px; border-radius:999px;">95% OFF</span>
+                <div style="margin-top:6px; font-size:1.8rem; font-weight:900; color:#059669;">
+                    <span id="bszOfferNewPrice">₹5</span>
+                    <span id="bszOfferOldPrice" style="font-size:1.1rem; color:#94a3b8; text-decoration:line-through; font-weight:600; margin-left:6px;">₹100</span>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button type="button" onclick="dismissBszFlashOffer()" style="flex:1; padding:11px; border-radius:10px; border:1px solid #cbd5e1; background:#f1f5f9; color:#334155; font-weight:700; cursor:pointer;">Later</button>
+                <a href="#footer" onclick="dismissBszFlashOffer(); filterSemesterDashboard(1);" style="flex:1.5; padding:11px; border-radius:10px; background:linear-gradient(135deg,#1e2a78,#2563eb); color:#fff; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Explore Notes →</a>
+            </div>
+        </div>
+    </div>
+</div>
 </div> <!-- mainPage end -->
 
 
@@ -1755,6 +1783,9 @@ function scrollToTopMatrix() {
                 <button type="button" class="erp-nav-btn" data-tab="locks" onclick="switchErpTab('locks', this)">
                     <i class="fas fa-lock"></i> Section Locks
                 </button>
+                <button type="button" class="erp-nav-btn" data-tab="payment" onclick="switchErpTab('payment', this)">
+                    <i class="fas fa-rupee-sign"></i> Payment &amp; UPI
+                </button>
                 <button type="button" class="erp-nav-btn" data-tab="settings" onclick="switchErpTab('settings', this)">
                     <i class="fas fa-cog"></i> Ads &amp; Security
                 </button>
@@ -1917,6 +1948,62 @@ function scrollToTopMatrix() {
                 <div id="erpLocksHost" class="erp-card">
                     <h4>🛠️ Maintenance &amp; Section Locks</h4>
                     <p class="erp-muted">Lock controls yahan automatically load honge.</p>
+                </div>
+            </section>
+			
+			<!-- TAB 3.5: DYNAMIC PAYMENT & UPI CONTROL -->
+            <section id="erp-tab-payment" class="erp-tab-pane">
+                <div class="erp-two-col">
+                    <div class="erp-card">
+                        <h4>💳 Dynamic UPI &amp; Price Control</h4>
+                        <div style="display:flex; flex-direction:column; gap:10px; font-size:1.2rem;">
+                            <div>
+                                <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">UPI ID (Kisi ka bhi daal sakte hain):</label>
+                                <input type="text" id="erpPayUpiId" placeholder="e.g. subham-ray01@ptyes" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.2rem; box-sizing:border-box;">
+                            </div>
+                            <div>
+                                <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Payee / Display Name:</label>
+                                <input type="text" id="erpPayName" placeholder="e.g. BCA Study Zone" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.2rem; box-sizing:border-box;">
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                <div>
+                                    <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Actual Price / MRP (₹):</label>
+                                    <input type="number" id="erpPayMrp" min="1" placeholder="e.g. 100" oninput="updateErpPaymentLivePreview()" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.2rem; box-sizing:border-box;">
+                                </div>
+                                <div>
+                                    <label style="font-weight:700; color:#059669; display:block; margin-bottom:4px;">Offer / Final Price (₹):</label>
+                                    <input type="number" id="erpPayAmount" min="1" placeholder="e.g. 49" oninput="updateErpPaymentLivePreview()" style="width:100%; padding:10px; border:1px solid #10b981; border-radius:8px; font-size:1.2rem; box-sizing:border-box;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Offer Banner Title (Optional):</label>
+                                <input type="text" id="erpPayOfferTitle" placeholder="e.g. Flash Offer: Notes now at ₹5!" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.2rem; box-sizing:border-box;">
+                            </div>
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#0f172a; cursor:pointer; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+                                <input type="checkbox" id="erpPayOfferAlertEnabled" checked style="transform:scale(1.25);">
+                                Show Flash Offer Alert to Students when Price Drops
+                            </label>
+                            <button type="button" class="erp-btn erp-btn-success erp-btn-full" onclick="savePaymentConfigFromAdmin()">
+                                💾 Save &amp; Update Live Payment Settings
+                            </button>
+                            <p id="erpPaySaveStatus" class="erp-status-msg"></p>
+                        </div>
+                    </div>
+
+                    <div class="erp-card" style="text-align:center;">
+                        <h4>📱 Live Auto-QR &amp; Discount Preview</h4>
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px;">
+                            <div id="erpPayPreviewDiscount" style="display:inline-block; background:#dc2626; color:#fff; font-weight:800; padding:3px 10px; border-radius:20px; font-size:1.1rem; margin-bottom:8px;">
+                                51% OFF
+                            </div>
+                            <div style="font-size:2rem; font-weight:900; color:#0f172a; margin-bottom:8px;">
+                                <span id="erpPayPreviewMrp" style="color:#94a3b8; text-decoration:line-through; font-size:1.45rem; margin-right:6px;">₹100</span>
+                                <span id="erpPayPreviewAmount" style="color:#059669;">₹49</span>
+                            </div>
+                            <img id="erpPayPreviewQr" src="" alt="Live QR Preview" style="width:165px; height:165px; border-radius:10px; border:2px solid #1e2a78; background:#fff; padding:6px; margin:0 auto; display:block;">
+                            <div id="erpPayPreviewUpi" style="margin-top:8px; font-family:monospace; font-size:1.15rem; font-weight:700; color:#1e2a78;"></div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
