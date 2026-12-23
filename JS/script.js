@@ -767,14 +767,14 @@ const coachingAdsList = [
                 type: "call",
                 text: "Call Subham",
                 icon: "fas fa-phone-alt",
-                link: "tel:7061637118",
+                link: "tel:6207554483",
                 style: "background: linear-gradient(135deg, #2563eb, #1d4ed8);"
             },
             {
                 type: "whatsapp",
                 text: "Share Memories",
                 icon: "fab fa-whatsapp",
-                link: "https://wa.me/917061637118?text=" + encodeURIComponent("Hello Subham! I saw the BCA batch memory poster (2023-26) on BCA Study Zone. Great memories! ❤️"),
+                link: "https://wa.me/916207554483?text=" + encodeURIComponent("Hello Subham! I saw the BCA batch memory poster (2023-26) on BCA Study Zone. Great memories! ❤️"),
                 style: "background: linear-gradient(135deg, #25d366, #128c7e);"
             }
         ]
@@ -796,7 +796,7 @@ const coachingAdsList = [
                 type: "whatsapp",
                 text: "Get Study Help",
                 icon: "fab fa-whatsapp",
-                link: "https://wa.me/917061637118?text=" + encodeURIComponent("Hello Subham Sir, I want complete notes and PYQ study resources for BCA."),
+                link: "https://wa.me/916207554483?text=" + encodeURIComponent("Hello Subham Sir, I want complete notes and PYQ study resources for BCA."),
                 style: "background: linear-gradient(135deg, #25d366, #128c7e);"
             }
         ]
