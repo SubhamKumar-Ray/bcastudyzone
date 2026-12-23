@@ -957,7 +957,7 @@ function promptOldUserForPhotoAndMobile(uid, savedName, savedCollege, savedSem, 
             </div>
             <div style="text-align:left;">
                 <label style="color:#94a3b8; font-size:1.05rem; display:block; margin-bottom:4px;">Mobile / WhatsApp Number (10-digit):</label>
-                <input type="tel" id="legacy-mobile-input" maxlength="10" value="${savedMob}" placeholder="e.g. 7061637118" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.25rem; box-sizing:border-box;">
+                <input type="tel" id="legacy-mobile-input" maxlength="10" value="${savedMob}" placeholder="e.g. 6207554483" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:1.25rem; box-sizing:border-box;">
             </div>
         `,
         confirmButtonText: 'Generate & View My ID Card 🪪',
@@ -1738,7 +1738,7 @@ window.generateNextSessionStudentId = async function(sessionStr) {
             `🤖 *AI Check:* ${userData.aiPhotoStatus || "Pending"}\n` +
             `⚠️ *Ban Reason:* ${userData.banReason || "Policy Violation"}`;
 
-        waLinkElem.href = `https://wa.me/917061637118?text=${encodeURIComponent(waText)}`;
+        waLinkElem.href = `https://wa.me/916207554483?text=${encodeURIComponent(waText)}`;
     };
 
     window.submitBannedProfileUpdate = async function() {
