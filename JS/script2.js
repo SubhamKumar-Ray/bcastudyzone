@@ -1109,12 +1109,12 @@ async function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
 
                 <div style="padding:12px 16px;">
                     <div class="bsz-pay-grid">
-                        <!-- Left: Compact QR Box -->
-                        <div style="text-align:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                            <img src="${dynamicQrUrl}" alt="Auto UPI QR" style="width:126px; height:126px; border-radius:8px; border:1.5px solid #1e2a78; background:#fff; padding:4px; display:block;">
-                            <div style="margin-top:6px; font-size:1.05rem; color:#334155; font-weight:600;">Scan UPI QR</div>
-                            <a href="${upiIntentUrl}" style="display:inline-block; margin-top:6px; padding:5px 12px; background:#16a34a; color:#fff; border-radius:7px; text-decoration:none; font-size:1.1rem; font-weight:700;">Pay ₹${amount}</a>
-                        </div>
+                        <!-- Left: Scanner Only Box -->
+						<div style="text-align:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+							<img src="${dynamicQrUrl}" alt="Auto UPI QR" style="width:136px; height:136px; border-radius:8px; border:1.5px solid #1e2a78; background:#fff; padding:4px; display:block;">
+							<div style="margin-top:7px; font-size:1.08rem; color:#0f172a; font-weight:700;">Pay via QR Scanner Only • केवल स्कैनर से भुगतान करें</div>
+							<div style="margin-top:3px; font-size:0.98rem; color:#475569; line-height:1.3;">Direct UPI app payment is disabled; scan the QR above to complete payment. • सीधा UPI ऐप विकल्प बंद है; भुगतान के लिए ऊपर दिया QR स्कैन करें।</div>
+						</div>
 
                         <!-- Right: Price, UPI Copy & Proof Inputs -->
                         <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
