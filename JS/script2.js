@@ -1950,4 +1950,4 @@ window.openWhatsAppChannelDirect = function (e) {
         e.preventDefault();
         window.location.href = channelUrl;
     }
-};
+};	
