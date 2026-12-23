@@ -592,14 +592,199 @@ setInterval(function () {
 // 💳 PER-NOTE ₹15 UPI + REQUIRED SCREENSHOT + UTR UNLOCK ENGINE
 // =========================================================================
 
+const FIREBASE_PAYMENT_CONFIG_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/paymentConfig.json";
+const BSZ_OFFER_SEEN_KEY = "bsz_seen_offer_version";
+
 const BSZ_UPI_CONFIG = {
-    amount: 15,
+    mrp: 100,
+    amount: 49,
     upiId: "subham-ray01@ptyes",
     payeeName: "BCA Study Zone",
-    qrImagePath: "Gallary/qr1.jpeg",
+    offerTitle: "Flash Offer on BCA Notes!",
+    offerAlertEnabled: true,
+    offerVersion: 1,
     botToken: "9052097399:AAF0c_wvwk4tVamCNo3EYEiSel3EP3cfUgA",
     chatId: "1814896362"
 };
+
+function getDiscountPercent(mrp, price) {
+    const m = Number(mrp) || 0;
+    const p = Number(price) || 0;
+    if (m <= p || m <= 0) return 0;
+    return Math.round(((m - p) / m) * 100);
+}
+
+function buildUpiIntentUrl(noteTitle) {
+    const note = noteTitle || "BCA Note Unlock";
+    return `upi://pay?pa=${encodeURIComponent(BSZ_UPI_CONFIG.upiId)}&pn=${encodeURIComponent(BSZ_UPI_CONFIG.payeeName)}&am=${BSZ_UPI_CONFIG.amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+}
+
+function buildAutoQrImageUrl(upiString) {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=${encodeURIComponent(upiString)}`;
+}
+
+window.dismissBszFlashOffer = function () {
+    const modal = document.getElementById("bszFlashOfferModal");
+    if (modal) modal.style.display = "none";
+    try {
+        localStorage.setItem(BSZ_OFFER_SEEN_KEY, String(BSZ_UPI_CONFIG.offerVersion || 1));
+    } catch (e) {}
+};
+
+function maybeShowFlashOfferModal() {
+    const modal = document.getElementById("bszFlashOfferModal");
+    if (!modal || !BSZ_UPI_CONFIG.offerAlertEnabled) return;
+
+    const discountPct = getDiscountPercent(BSZ_UPI_CONFIG.mrp, BSZ_UPI_CONFIG.amount);
+    if (discountPct <= 0) return;
+
+    const currentVer = String(BSZ_UPI_CONFIG.offerVersion || 1);
+    const seenVer = localStorage.getItem(BSZ_OFFER_SEEN_KEY) || "";
+    if (seenVer === currentVer) return;
+
+    const mainPage = document.getElementById("mainPage");
+    if (mainPage && mainPage.style.display === "none") return;
+
+    const titleEl = document.getElementById("bszOfferModalTitle");
+    const descEl = document.getElementById("bszOfferModalDesc");
+    const badgeEl = document.getElementById("bszOfferBadge");
+    const newEl = document.getElementById("bszOfferNewPrice");
+    const oldEl = document.getElementById("bszOfferOldPrice");
+
+    if (titleEl) titleEl.innerText = BSZ_UPI_CONFIG.offerTitle || "Special Notes Offer!";
+    if (descEl) descEl.innerText = `Limited-time discount on paid VBU BCA notes. Unlock now at ₹${BSZ_UPI_CONFIG.amount} instead of ₹${BSZ_UPI_CONFIG.mrp}.`;
+    if (badgeEl) badgeEl.innerText = `${discountPct}% OFF`;
+    if (newEl) newEl.innerText = `₹${BSZ_UPI_CONFIG.amount}`;
+    if (oldEl) oldEl.innerText = `₹${BSZ_UPI_CONFIG.mrp}`;
+
+    modal.style.display = "flex";
+}
+
+window.fetchPaymentConfigFromFirebase = async function () {
+    try {
+        const res = await fetch(FIREBASE_PAYMENT_CONFIG_URL, { cache: "no-store" });
+        const data = await res.json();
+        if (data && typeof data === "object") {
+            if (data.upiId) BSZ_UPI_CONFIG.upiId = String(data.upiId).trim();
+            if (data.payeeName) BSZ_UPI_CONFIG.payeeName = String(data.payeeName).trim();
+            if (Number(data.mrp) > 0) BSZ_UPI_CONFIG.mrp = Number(data.mrp);
+            if (Number(data.amount) > 0) BSZ_UPI_CONFIG.amount = Number(data.amount);
+            if (typeof data.offerTitle === "string" && data.offerTitle.trim()) {
+                BSZ_UPI_CONFIG.offerTitle = data.offerTitle.trim();
+            }
+            if (typeof data.offerAlertEnabled === "boolean") {
+                BSZ_UPI_CONFIG.offerAlertEnabled = data.offerAlertEnabled;
+            }
+            if (Number(data.offerVersion) > 0) {
+                BSZ_UPI_CONFIG.offerVersion = Number(data.offerVersion);
+            }
+        }
+    } catch (e) {}
+
+    const upiEl = document.getElementById("erpPayUpiId");
+    const nameEl = document.getElementById("erpPayName");
+    const mrpEl = document.getElementById("erpPayMrp");
+    const amtEl = document.getElementById("erpPayAmount");
+    const offerTitleEl = document.getElementById("erpPayOfferTitle");
+    const offerChkEl = document.getElementById("erpPayOfferAlertEnabled");
+
+    if (upiEl) upiEl.value = BSZ_UPI_CONFIG.upiId;
+    if (nameEl) nameEl.value = BSZ_UPI_CONFIG.payeeName;
+    if (mrpEl) mrpEl.value = BSZ_UPI_CONFIG.mrp;
+    if (amtEl) amtEl.value = BSZ_UPI_CONFIG.amount;
+    if (offerTitleEl) offerTitleEl.value = BSZ_UPI_CONFIG.offerTitle;
+    if (offerChkEl) offerChkEl.checked = Boolean(BSZ_UPI_CONFIG.offerAlertEnabled);
+
+    window.updateErpPaymentLivePreview();
+    maybeShowFlashOfferModal();
+};
+
+window.updateErpPaymentLivePreview = function () {
+    const upi = (document.getElementById("erpPayUpiId")?.value || BSZ_UPI_CONFIG.upiId).trim();
+    const name = (document.getElementById("erpPayName")?.value || BSZ_UPI_CONFIG.payeeName).trim();
+    const mrp = Number(document.getElementById("erpPayMrp")?.value || BSZ_UPI_CONFIG.mrp);
+    const amt = Number(document.getElementById("erpPayAmount")?.value || BSZ_UPI_CONFIG.amount);
+    const off = getDiscountPercent(mrp, amt);
+
+    const discEl = document.getElementById("erpPayPreviewDiscount");
+    const mrpPrev = document.getElementById("erpPayPreviewMrp");
+    const amtPrev = document.getElementById("erpPayPreviewAmount");
+    const qrPrev = document.getElementById("erpPayPreviewQr");
+    const upiPrev = document.getElementById("erpPayPreviewUpi");
+
+    if (discEl) {
+        discEl.style.display = off > 0 ? "inline-block" : "none";
+        discEl.innerText = `${off}% OFF`;
+    }
+    if (mrpPrev) {
+        mrpPrev.style.display = off > 0 ? "inline" : "none";
+        mrpPrev.innerText = `₹${mrp}`;
+    }
+    if (amtPrev) amtPrev.innerText = `₹${amt}`;
+    if (upiPrev) upiPrev.innerText = upi;
+    if (qrPrev && upi && amt > 0) {
+        const upiStr = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(name)}&am=${amt}&cu=INR&tn=${encodeURIComponent("BCA Study Zone")}`;
+        qrPrev.src = buildAutoQrImageUrl(upiStr);
+    }
+};
+
+window.savePaymentConfigFromAdmin = async function () {
+    const upiId = (document.getElementById("erpPayUpiId")?.value || "").trim();
+    const payeeName = (document.getElementById("erpPayName")?.value || "").trim() || "BCA Study Zone";
+    const mrp = Number(document.getElementById("erpPayMrp")?.value || 0);
+    const amount = Number(document.getElementById("erpPayAmount")?.value || 0);
+    const offerTitle = (document.getElementById("erpPayOfferTitle")?.value || "").trim() || `Flash Offer: Notes at ₹${amount}!`;
+    const offerAlertEnabled = Boolean(document.getElementById("erpPayOfferAlertEnabled")?.checked);
+    const statusEl = document.getElementById("erpPaySaveStatus");
+
+    if (!upiId || !upiId.includes("@")) {
+        alert("⚠️ Sahi UPI ID dalein (e.g. name@ybl ya name@ptyes)");
+        return;
+    }
+    if (amount <= 0 || mrp <= 0 || amount > mrp) {
+        alert("⚠️ MRP aur Offer Price sahi dalein (Offer Price MRP se kam ya barabar hona chahiye).");
+        return;
+    }
+
+    const priceChanged = amount !== Number(BSZ_UPI_CONFIG.amount) || mrp !== Number(BSZ_UPI_CONFIG.mrp);
+    const nextVersion = priceChanged
+        ? (Number(BSZ_UPI_CONFIG.offerVersion || 1) + 1)
+        : Number(BSZ_UPI_CONFIG.offerVersion || 1);
+
+    const payload = {
+        upiId,
+        payeeName,
+        mrp,
+        amount,
+        offerTitle,
+        offerAlertEnabled,
+        offerVersion: nextVersion,
+        updatedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+    };
+
+    try {
+        await fetch(FIREBASE_PAYMENT_CONFIG_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        Object.assign(BSZ_UPI_CONFIG, payload);
+        window.updateErpPaymentLivePreview();
+        if (statusEl) {
+            statusEl.style.color = "#059669";
+            statusEl.innerText = `✅ Saved! Live ₹${amount} (${getDiscountPercent(mrp, amount)}% OFF) & QR updated.`;
+        }
+    } catch (e) {
+        if (statusEl) {
+            statusEl.style.color = "#dc2626";
+            statusEl.innerText = "❌ Save failed! Internet check karein.";
+        }
+    }
+};
+
+document.addEventListener("DOMContentLoaded", function () {
+    window.fetchPaymentConfigFromFirebase();
+});
 
 const BSZ_PAID_NOTES_MAP = {
     "Notes/sem1/F1001.html": { sem: 1, title: "Business Communication (F1001)" },
@@ -879,8 +1064,16 @@ function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAu
     }
 }
 
-function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
-    const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(BSZ_UPI_CONFIG.upiId)}&pn=${encodeURIComponent(BSZ_UPI_CONFIG.payeeName)}&am=${BSZ_UPI_CONFIG.amount}&cu=INR&tn=${encodeURIComponent(meta.title)}`;
+async function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
+    if (typeof window.fetchPaymentConfigFromFirebase === "function") {
+        await window.fetchPaymentConfigFromFirebase();
+    }
+
+    const mrp = Number(BSZ_UPI_CONFIG.mrp || BSZ_UPI_CONFIG.amount);
+    const amount = Number(BSZ_UPI_CONFIG.amount || 49);
+    const discountPct = getDiscountPercent(mrp, amount);
+    const upiIntentUrl = buildUpiIntentUrl(meta.title);
+    const dynamicQrUrl = buildAutoQrImageUrl(upiIntentUrl);
 
     if (typeof Swal === "undefined") {
         alert("Please open this portal in a browser supporting SweetAlert2 to upload payment screenshot.");
@@ -888,44 +1081,79 @@ function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
     }
 
     Swal.fire({
-        width: "min(93vw, 430px)",
-        padding: "15px",
-        title: `<span style="color:#00f7ff; font-size:1.22rem; font-weight:800;">₹${BSZ_UPI_CONFIG.amount} Note Unlock • नोट अनलॉक</span>`,
+        padding: "0",
+        showCloseButton: false,
+        showCancelButton: true,
+        confirmButtonText: "Verify & Unlock",
+        cancelButtonText: "Cancel",
+        confirmButtonColor: "#1e2a78",
+        cancelButtonColor: "#64748b",
+        background: "#ffffff",
+        color: "#0f172a",
+        customClass: {
+            popup: "bsz-pay-swal-popup",
+            actions: "bsz-pay-swal-actions"
+        },
         html: `
-            <div style="text-align:left; font-size:0.92rem; line-height:1.45; color:#e2e8f0;">
-                <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:9px 12px; margin-bottom:10px;">
-                    <div style="margin-bottom:3px;"><b>Selected Note • चयनित नोट:</b> ${meta.title}</div>
-                    <div style="margin-bottom:3px;">
-                        <b>Amount • शुल्क:</b> <span style="color:#00ff88; font-weight:800;">₹${BSZ_UPI_CONFIG.amount}</span>
-                        <span style="color:#cbd5e1; font-weight:600;">(केवल इसी नोट के लिए)</span>
+            <div style="font-family:'Poppins',sans-serif; text-align:left; color:#0f172a;">
+                <div style="background:linear-gradient(135deg,#1e2a78,#2563eb); color:#fff; padding:11px 16px; position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <div style="min-width:0;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <strong style="color:#ffffff; font-size:1.45rem; font-weight:800;">Unlock Study Note</strong>
+                            ${discountPct > 0 ? `<b style="background:#ef4444; color:#fff; font-size:1.05rem; padding:2px 8px; border-radius:999px;">${discountPct}% OFF</b>` : ""}
+                        </div>
+                        <div style="font-size:1.15rem; color:#dbeafe; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${meta.title}</div>
                     </div>
-                    <div><b>UPI ID:</b> <code style="color:#ffd700; font-size:0.88rem;">${BSZ_UPI_CONFIG.upiId}</code></div>
+                    <button type="button" onclick="Swal.close()" aria-label="Close" style="width:30px; height:30px; flex-shrink:0; border-radius:50%; border:1.5px solid rgba(255,255,255,0.75); background:rgba(15,23,42,0.35); color:#fff; font-size:18px; font-weight:800; cursor:pointer; line-height:1;">&times;</button>
                 </div>
 
-                <div style="text-align:center; margin-bottom:10px;">
-                    <img src="${BSZ_UPI_CONFIG.qrImagePath}" alt="UPI QR Code" style="max-width:195px; width:100%; border-radius:10px; border:2px solid #00f7ff; background:#fff; padding:5px; display:block; margin:0 auto;">
-                    <div style="margin-top:6px; font-size:0.88rem; color:#f8fafc; font-weight:600; line-height:1.4;">
-                        Scan QR to pay ₹${BSZ_UPI_CONFIG.amount} • QR स्कैन करके ₹${BSZ_UPI_CONFIG.amount} भेजें
+                <div style="padding:12px 16px;">
+                    <div class="bsz-pay-grid">
+                        <!-- Left: Compact QR Box -->
+                        <div style="text-align:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                            <img src="${dynamicQrUrl}" alt="Auto UPI QR" style="width:126px; height:126px; border-radius:8px; border:1.5px solid #1e2a78; background:#fff; padding:4px; display:block;">
+                            <div style="margin-top:6px; font-size:1.05rem; color:#334155; font-weight:600;">Scan UPI QR</div>
+                            <a href="${upiIntentUrl}" style="display:inline-block; margin-top:6px; padding:5px 12px; background:#16a34a; color:#fff; border-radius:7px; text-decoration:none; font-size:1.1rem; font-weight:700;">Pay ₹${amount}</a>
+                        </div>
+
+                        <!-- Right: Price, UPI Copy & Proof Inputs -->
+                        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
+                                <div>
+                                    <div style="font-size:1.05rem; color:#64748b; font-weight:600;">Amount</div>
+                                    <div style="font-size:1.75rem; font-weight:900; color:#059669; line-height:1.1;">
+                                        ₹${amount}
+                                        ${discountPct > 0 ? `<s style="font-size:1.15rem; color:#94a3b8; font-weight:600; margin-left:4px;">₹${mrp}</s>` : ""}
+                                    </div>
+                                </div>
+                                <div style="text-align:right; font-size:1.1rem; color:#475569;">
+                                    Payee<br><strong style="color:#0f172a;">${BSZ_UPI_CONFIG.payeeName}</strong>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:9px; padding:6px 10px;">
+                                <code style="color:#1e2a78; font-size:1.12rem; font-weight:700; overflow:hidden; text-overflow:ellipsis;">${BSZ_UPI_CONFIG.upiId}</code>
+                                <button type="button" onclick="navigator.clipboard?.writeText('${BSZ_UPI_CONFIG.upiId}'); this.innerText='Copied';" style="border:none; background:#1e2a78; color:#fff; padding:4px 9px; border-radius:6px; font-size:1.05rem; font-weight:700; cursor:pointer; flex-shrink:0;">Copy</button>
+                            </div>
+
+                            <div>
+                                <label style="display:block; margin-bottom:2px; color:#334155; font-size:1.1rem; font-weight:700;">UTR / Reference ID</label>
+                                <input type="text" id="bsz-utr-input" autocomplete="off" placeholder="12-digit UTR ID" style="width:100%; padding:7px 10px; border-radius:8px; border:1.5px solid #cbd5e1; background:#fff; color:#0f172a; font-size:1.2rem; box-sizing:border-box;">
+                            </div>
+
+                            <div>
+                                <label style="display:block; margin-bottom:2px; color:#334155; font-size:1.1rem; font-weight:700;">Payment Screenshot</label>
+                                <input type="file" id="bsz-payment-screenshot" accept="image/*" style="width:100%; padding:5px 8px; border-radius:8px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:1.1rem; box-sizing:border-box;">
+                            </div>
+
+                            <div id="bsz-ocr-alert-box" style="display:none; padding:6px 10px; border-radius:8px; background:#fef2f2; border:1px solid #ef4444; color:#991b1b; font-size:1.08rem;"></div>
+
+                            <div style="font-size:1.02rem; color:#64748b;">
+                                UTR screenshot mein clear hona chahiye; fake proof par access block ho sakta hai.
+                            </div>
+                        </div>
                     </div>
                 </div>
-
-                <div style="text-align:center; margin-bottom:10px;">
-                    <a href="${upiIntentUrl}" style="display:inline-block; padding:6px 14px; background:#16a34a; color:#fff; border-radius:8px; text-decoration:none; font-size:0.88rem; font-weight:700;">
-                        Pay ₹${BSZ_UPI_CONFIG.amount} via UPI App • UPI ऐप से भुगतान करें
-                    </a>
-                </div>
-
-                <label style="display:block; margin-bottom:4px; color:#cbd5e1; font-size:0.88rem; font-weight:600;">UTR / Transaction ID (Required • अनिवार्य):</label>
-                <input type="text" id="bsz-utr-input" autocomplete="off" placeholder="Enter 12-digit UTR / Ref ID • UTR दर्ज करें" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:0.94rem; box-sizing:border-box; margin-bottom:9px;">
-
-                <label style="display:block; margin-bottom:4px; color:#cbd5e1; font-size:0.88rem; font-weight:600;">Payment Screenshot (Required • अनिवार्य):</label>
-                <input type="file" id="bsz-payment-screenshot" accept="image/*" style="width:100%; padding:6px 8px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:0.86rem; box-sizing:border-box;">
-
-                <div id="bsz-ocr-alert-box" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(220,38,38,0.18); border:1px solid #f87171;"></div>
-
-                <p style="margin:9px 0 0 0; font-size:0.84rem; color:#fbbf24; line-height:1.4;">
-                    ⚠️ Entered UTR must be clearly visible in the screenshot. Fake payment proof may result in account suspension. • स्क्रीनशॉट में वही UTR स्पष्ट दिखना चाहिए; गलत या नकली प्रमाण देने पर खाता ब्लॉक किया जा सकता है।
-                </p>
             </div>
         `,
         didOpen: () => {
