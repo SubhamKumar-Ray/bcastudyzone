@@ -2013,3 +2013,52 @@
 .hero-btn .bsz-hero-wa-btn:hover {
     box-shadow: 0 16px 32px rgba(22, 163, 74, 0.35);
 }
+
+
+.bsz-pay-swal-popup {
+    width: min(94vw, 680px) !important;
+    max-height: 92dvh !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35) !important;
+}
+.bsz-pay-swal-popup .swal2-html-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    flex: 1 1 auto !important;
+}
+.bsz-pay-swal-actions {
+    margin: 0 !important;
+    padding: 10px 16px !important;
+    background: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
+}
+.bsz-pay-swal-actions button {
+    border-radius: 9px !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    padding: 8px 18px !important;
+    margin: 0 !important;
+}
+.bsz-pay-grid {
+    display: grid;
+    grid-template-columns: 205px 1fr;
+    gap: 12px;
+    align-items: stretch;
+}
+@media (max-width: 640px) {
+    .bsz-pay-swal-popup {
+        width: min(95vw, 430px) !important;
+        max-height: 94dvh !important;
+    }
+    .bsz-pay-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
