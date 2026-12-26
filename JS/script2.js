@@ -786,6 +786,7 @@ document.addEventListener("DOMContentLoaded", function () {
     window.fetchPaymentConfigFromFirebase();
 });
 
+
 const BSZ_PAID_NOTES_MAP = {
     "Notes/sem1/F1001.html": { sem: 1, title: "Business Communication (F1001)" },
     "Notes/sem1/C1005.html": { sem: 1, title: "Programming in C (C1005)" },
@@ -796,65 +797,24 @@ const BSZ_PAID_NOTES_MAP = {
     "Notes/sem5/C5001.html": { sem: 5, title: "Internet Concept & Web Design(C5001)" }
 };
 
-const BSZ_REVOKE_FLAG_KEY = "bsz_paid_note_unlock_revoked";
+const FIREBASE_DB_ROOT = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app";
+const FIREBASE_NOTE_ENTITLEMENTS_URL = `${FIREBASE_DB_ROOT}/noteEntitlements`;
+const FIREBASE_USED_UTRS_URL = `${FIREBASE_DB_ROOT}/usedUtrs`;
+const BSZ_OWNER_WHATSAPP = "916207554483";
+
+window._bszApprovalFilter = "pending_review";
+window._bszApprovalCache = [];
 
 function normalizeNotePath(href) {
     return (href || "").trim().replace(/^\.?\//, "");
 }
 
-function getPaidNoteStorageKey(href) {
-    const cleanPath = normalizeNotePath(href).toLowerCase().replace(/[^a-z0-9]+/g, "_");
-    return `paid_note_${cleanPath}`;
-}
-
-window.revokeAllPaidNoteUnlocks = function () {
-    try {
-        localStorage.setItem(BSZ_REVOKE_FLAG_KEY, "true");
-        Object.keys(localStorage).forEach((key) => {
-            if (key.startsWith("paid_note_")) {
-                localStorage.removeItem(key);
-            }
-        });
-    } catch (e) {}
-};
-
-function isPaidNoteRevoked() {
-    try {
-        return localStorage.getItem(BSZ_REVOKE_FLAG_KEY) === "true";
-    } catch (e) {
-        return false;
-    }
-}
-
-function isNoteUnlocked(href) {
-    const cleanPath = normalizeNotePath(href);
-    if (!cleanPath || !BSZ_PAID_NOTES_MAP[cleanPath]) return true;
-    if (isPaidNoteRevoked()) return false;
-    return localStorage.getItem(getPaidNoteStorageKey(cleanPath)) === "true";
+function getNoteKey(href) {
+    return normalizeNotePath(href).toLowerCase().replace(/[^a-z0-9]+/g, "_");
 }
 
 function isValidUtrReference(utr) {
-    const clean = (utr || "").trim();
-    return /^[A-Za-z0-9]{10,35}$/.test(clean);
-}
-
-function getUsedUtrList() {
-    try {
-        const raw = localStorage.getItem("bsz_submitted_utrs");
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-        return [];
-    }
-}
-
-function saveUsedUtr(utr) {
-    const list = getUsedUtrList();
-    const upper = utr.toUpperCase();
-    if (!list.includes(upper)) {
-        list.push(upper);
-        localStorage.setItem("bsz_submitted_utrs", JSON.stringify(list));
-    }
+    return /^[A-Za-z0-9]{10,35}$/.test((utr || "").trim());
 }
 
 function normalizeStrict(str) {
@@ -862,24 +822,34 @@ function normalizeStrict(str) {
 }
 
 function normalizeFuzzyOcr(str) {
-    return normalizeStrict(str)
-        .replace(/O/g, "0")
-        .replace(/[IL]/g, "1");
+    return normalizeStrict(str).replace(/O/g, "0").replace(/[IL]/g, "1");
+}
+
+async function getFileSha256(file) {
+    const buf = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
 function showInPopupAlert(titleText, detailText) {
     const box = document.getElementById("bsz-ocr-alert-box");
     if (!box) return;
     box.innerHTML = `
-        <div style="display:flex; align-items:flex-start; gap:8px;">
-            <span style="font-size:1.1rem; line-height:1.2;">⚠️</span>
-            <div>
-                <div style="font-weight:700; color:#fecaca; font-size:0.95rem; margin-bottom:2px;">${titleText}</div>
-                <div style="color:#fee2e2; font-size:0.88rem; line-height:1.4;">${detailText}</div>
+        <div style="display:flex;align-items:flex-start;gap:10px;">
+            <span style="font-size:1.35rem;line-height:1.1;color:#fecaca;">⛔</span>
+            <div style="min-width:0;">
+                <div style="font-weight:800;color:#ffffff;font-size:1.05rem;letter-spacing:0.2px;margin-bottom:2px;">${titleText}</div>
+                <div style="font-weight:600;color:#fee2e2;font-size:0.95rem;line-height:1.4;">${detailText}</div>
             </div>
         </div>
     `;
     box.style.display = "block";
+    box.style.background = "#7f1d1d";
+    box.style.border = "1.5px solid #ef4444";
+    box.style.borderLeft = "5px solid #fca5a5";
+    box.style.borderRadius = "10px";
+    box.style.padding = "10px 12px";
+    box.style.boxShadow = "0 6px 16px rgba(127,29,29,0.28)";
 }
 
 function clearInPopupAlert() {
@@ -894,7 +864,6 @@ function loadTesseractIfNeeded() {
     if (typeof Tesseract !== "undefined" && typeof Tesseract.recognize === "function") {
         return Promise.resolve(true);
     }
-
     return new Promise((resolve) => {
         const existing = document.querySelector('script[src*="tesseract.min.js"]');
         if (existing) {
@@ -903,7 +872,6 @@ function loadTesseractIfNeeded() {
             setTimeout(() => resolve(typeof Tesseract !== "undefined"), 5000);
             return;
         }
-
         const script = document.createElement("script");
         script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
         script.async = true;
@@ -921,13 +889,11 @@ function buildOcrCanvases(file) {
             const img = new Image();
             img.onload = function () {
                 const canvases = [];
-
                 const fullScale = img.width < 1100 ? 2 : 1;
                 const fullCanvas = document.createElement("canvas");
                 fullCanvas.width = Math.min(img.width * fullScale, 2400);
                 fullCanvas.height = Math.min(img.height * fullScale, 3200);
-                const fctx = fullCanvas.getContext("2d");
-                fctx.drawImage(img, 0, 0, fullCanvas.width, fullCanvas.height);
+                fullCanvas.getContext("2d").drawImage(img, 0, 0, fullCanvas.width, fullCanvas.height);
                 canvases.push(fullCanvas);
 
                 if (img.height > 400) {
@@ -937,11 +903,9 @@ function buildOcrCanvases(file) {
                     const botCanvas = document.createElement("canvas");
                     botCanvas.width = Math.min(img.width * botScale, 2400);
                     botCanvas.height = Math.min(cropH * botScale, 2200);
-                    const bctx = botCanvas.getContext("2d");
-                    bctx.drawImage(img, 0, cropY, img.width, cropH, 0, 0, botCanvas.width, botCanvas.height);
+                    botCanvas.getContext("2d").drawImage(img, 0, cropY, img.width, cropH, 0, 0, botCanvas.width, botCanvas.height);
                     canvases.push(botCanvas);
                 }
-
                 resolve(canvases);
             };
             img.onerror = reject;
@@ -955,12 +919,8 @@ function buildOcrCanvases(file) {
 async function verifyUtrPresentInScreenshot(file, expectedUtr) {
     const ready = await loadTesseractIfNeeded();
     if (!ready || typeof Tesseract === "undefined" || typeof Tesseract.recognize !== "function") {
-        return {
-            ok: true,
-            manualAuditNeeded: true
-        };
+        return { ok: true, manualAuditNeeded: true };
     }
-
     const strictExpected = normalizeStrict(expectedUtr);
     const fuzzyExpected = normalizeFuzzyOcr(expectedUtr);
     const canvases = await buildOcrCanvases(file);
@@ -982,11 +942,11 @@ async function verifyUtrPresentInScreenshot(file, expectedUtr) {
         }
     }
 
-    if (!combinedFuzzy.replace(/\s+/g, "") || combinedFuzzy.replace(/\s+/g, "").length < 6) {
+    if (combinedFuzzy.replace(/\s+/g, "").length < 6) {
         return {
             ok: false,
             title: "UTR Not Readable • UTR स्पष्ट नहीं है",
-            error: "UTR / Transaction ID is not clearly visible in the receipt. • रसीद में UTR या ट्रांज़ैक्शन आईडी स्पष्ट नहीं दिख रही है, कृपया साफ स्क्रीनशॉट अपलोड करें।"
+            error: "UTR / Transaction ID is not clearly visible. • साफ स्क्रीनशॉट अपलोड करें।"
         };
     }
 
@@ -1000,8 +960,42 @@ async function verifyUtrPresentInScreenshot(file, expectedUtr) {
     return {
         ok: false,
         title: "UTR Mismatch • UTR मेल नहीं खा रहा",
-        error: `UTR "${expectedUtr}" was not found in the uploaded image. • अपलोड किए गए स्क्रीनशॉट में "${expectedUtr}" UTR नहीं मिला है।`
+        error: `UTR "${expectedUtr}" screenshot me nahi mila.`
     };
+}
+
+async function fetchSubjectEntitlement(uid, notePath) {
+    if (!uid) return null;
+    const key = getNoteKey(notePath);
+    const res = await fetch(`${FIREBASE_NOTE_ENTITLEMENTS_URL}/${encodeURIComponent(uid)}/${key}.json`, { cache: "no-store" });
+    return await res.json();
+}
+
+async function checkGlobalUtrAndHash(utr, fileHash) {
+    const [utrRes, hashRes] = await Promise.all([
+        fetch(`${FIREBASE_USED_UTRS_URL}/byUtr/${encodeURIComponent(utr)}.json`, { cache: "no-store" }),
+        fetch(`${FIREBASE_USED_UTRS_URL}/byHash/${encodeURIComponent(fileHash)}.json`, { cache: "no-store" })
+    ]);
+    const [utrData, hashData] = await Promise.all([utrRes.json(), hashRes.json()]);
+    if (utrData) return { ok: false, reason: "Yeh UTR pehle kisi submission me use ho chuka hai." };
+    if (hashData) return { ok: false, reason: "Yeh screenshot pehle upload ho chuka hai (duplicate/edited proof)." };
+    return { ok: true };
+}
+
+function buildOwnerWhatsAppReviewUrl(studentInfo, notePath, meta) {
+    const msg =
+        `🔔 *BCA STUDY ZONE — NOTE APPROVAL ALERT*\n` +
+        `Student: ${studentInfo.name} (${studentInfo.portalId})\n` +
+        `UID: ${studentInfo.uid}\n` +
+        `Mobile: ${studentInfo.mobile}\n` +
+        `College: ${studentInfo.college}\n` +
+        `Semester: ${studentInfo.semester}\n` +
+        `Subject: ${meta.title}\n` +
+        `File: ${notePath}\n` +
+        `Amount: ₹${BSZ_UPI_CONFIG.amount}\n` +
+        `UTR: ${meta.utr}\n` +
+        `Status: PENDING_REVIEW (Admin Panel se Approve/Ban karein)`;
+    return `https://wa.me/${BSZ_OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
 
 function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAuditNeeded) {
@@ -1016,29 +1010,22 @@ function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAu
     const studentMobileRaw = (localStorage.getItem("student_tracked_mobile") || "").trim();
     const studentMobile = studentMobileRaw ? `+91${studentMobileRaw}` : "N/A";
     const timeNow = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
-    const storageKey = getPaidNoteStorageKey(notePath);
-    const verifyStatusText = manualAuditNeeded
-        ? "OCR Fallback (Manual Statement Check Needed)"
-        : "UTR Matched in Screenshot";
+    const verifyStatusText = manualAuditNeeded ? "OCR Fallback" : "UTR Matched";
 
     const caption =
-        `💳 *₹15 SINGLE NOTE PAYMENT PROOF SUBMITTED* 💳\n\n` +
+        `⏳ *PENDING APPROVAL — NOTE PAYMENT PROOF* ⏳\n\n` +
         `🪪 *Portal ID:* \`${studentPortalId}\`\n` +
         `🆔 *Firebase UID:* \`${studentUid}\`\n` +
         `👤 *Name:* ${studentName}\n` +
         `📱 *Mobile:* \`${studentMobile}\`\n` +
         `🏫 *College:* ${studentCollege}\n` +
-        `📚 *Semester:* ${studentSem}\n` +
-        `📅 *Session:* ${studentSession}\n` +
-        `📘 *Note:* ${meta.title} (Sem ${meta.sem})\n` +
+        `📚 *Semester:* ${studentSem} | 📅 ${studentSession}\n` +
+        `📘 *Note:* ${meta.title}\n` +
         `📄 *File:* \`${notePath}\`\n` +
-        `💰 *Amount:* ₹${BSZ_UPI_CONFIG.amount}\n` +
-        `📥 *Payee UPI:* \`${BSZ_UPI_CONFIG.upiId}\`\n` +
-        `🧾 *UTR / Txn ID:* \`${meta.utr}\` (${verifyStatusText})\n` +
-        `🔑 *Unlocked Key:* \`${storageKey}=true\`\n` +
+        `💰 *Amount:* ₹${BSZ_UPI_CONFIG.amount} | UPI: \`${BSZ_UPI_CONFIG.upiId}\`\n` +
+        `🧾 *UTR:* \`${meta.utr}\` (${verifyStatusText})\n` +
         `🕒 *Time:* ${timeNow}\n` +
-        `💻 *Device:* ${navigator.platform}\n` +
-        `⚠️ *Action:* Verify UTR in statement; ban Firebase UID if fake.`;
+        `🔒 *Access:* HOLD (Admin Panel se Approve/Ban karein)`;
 
     if (screenshotFile) {
         const formData = new FormData();
@@ -1046,25 +1033,374 @@ function sendUtrAndScreenshotToTelegram(notePath, meta, screenshotFile, manualAu
         formData.append("photo", screenshotFile);
         formData.append("caption", caption);
         formData.append("parse_mode", "Markdown");
-
-        fetch(`https://api.telegram.org/bot${BSZ_UPI_CONFIG.botToken}/sendPhoto`, {
-            method: "POST",
-            body: formData
-        }).catch(() => {});
+        fetch(`https://api.telegram.org/bot${BSZ_UPI_CONFIG.botToken}/sendPhoto`, { method: "POST", body: formData }).catch(() => {});
     } else {
         fetch(`https://api.telegram.org/bot${BSZ_UPI_CONFIG.botToken}/sendMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                chat_id: BSZ_UPI_CONFIG.chatId,
-                text: caption,
-                parse_mode: "Markdown"
-            })
+            body: JSON.stringify({ chat_id: BSZ_UPI_CONFIG.chatId, text: caption, parse_mode: "Markdown" })
         }).catch(() => {});
     }
 }
 
-async function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
+async function submitProofForSubjectReview(notePath, meta, utr, fileObj, manualAuditNeeded) {
+    const uid = localStorage.getItem("student_portal_uid") || "";
+    if (!uid) {
+        return { ok: false, reason: "Student login/UID missing. Pehle portal verify karein." };
+    }
+
+    const key = getNoteKey(notePath);
+    const fileHash = await getFileSha256(fileObj);
+    const check = await checkGlobalUtrAndHash(utr, fileHash);
+    if (!check.ok) return check;
+
+    const nowStr = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+    const studentInfo = {
+        uid,
+        portalId: localStorage.getItem("student_portal_student_id") || `BSZ-${uid.slice(-6)}`,
+        name: localStorage.getItem("student_tracked_name") || "Student",
+        mobile: localStorage.getItem("student_tracked_mobile") || "N/A",
+        college: localStorage.getItem("student_tracked_college") || "N/A",
+        semester: localStorage.getItem("student_tracked_sem") || `Semester ${meta.sem}`
+    };
+
+    const record = {
+        uid,
+        portalStudentId: studentInfo.portalId,
+        studentName: studentInfo.name,
+        mobile: studentInfo.mobile,
+        collegeName: studentInfo.college,
+        currentSemester: studentInfo.semester,
+        notePath,
+        noteTitle: meta.title,
+        utr,
+        fileHash,
+        amount: BSZ_UPI_CONFIG.amount,
+        status: "pending_review", // approved | banned_for_note | pending_review
+        banReason: "",
+        submittedAt: nowStr
+    };
+
+    await Promise.all([
+        fetch(`${FIREBASE_NOTE_ENTITLEMENTS_URL}/${encodeURIComponent(uid)}/${key}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(record)
+        }),
+        fetch(`${FIREBASE_USED_UTRS_URL}/byUtr/${encodeURIComponent(utr)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid, notePath, submittedAt: nowStr })
+        }),
+        fetch(`${FIREBASE_USED_UTRS_URL}/byHash/${encodeURIComponent(fileHash)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uid, notePath, utr, submittedAt: nowStr })
+        })
+    ]);
+
+    sendUtrAndScreenshotToTelegram(notePath, { ...meta, utr }, fileObj, manualAuditNeeded);
+    return { ok: true, waUrl: buildOwnerWhatsAppReviewUrl(studentInfo, notePath, { ...meta, utr }) };
+}
+
+window._bszLiveDecisionShowing = false;
+window._bszSeenDecisionStamp = localStorage.getItem("bsz_seen_decision_stamp") || "";
+
+function openStudyTargetDirectly(notePath, noteTitle) {
+    const meta = BSZ_PAID_NOTES_MAP[notePath] || { title: noteTitle || "Study Notes" };
+    if (typeof window.openBszResourceReader === "function") {
+        window.openBszResourceReader(notePath, meta.title);
+    } else {
+        window.location.href = notePath;
+    }
+}
+
+window.showTargetedDecisionAlert = function (uid, noteKey, item) {
+    if (!item || typeof Swal === "undefined" || window._bszLiveDecisionShowing) return;
+
+    const stamp = `${noteKey}_${item.status}_${item.updatedAt || ""}`;
+    if (stamp === window._bszSeenDecisionStamp) return;
+
+    window._bszLiveDecisionShowing = true;
+    const notePath = item.notePath || "";
+    const noteTitle = item.noteTitle || notePath;
+    const portalId = localStorage.getItem("student_portal_student_id") || (uid ? `BSZ-${uid.slice(-6)}` : "N/A");
+    const studentName = localStorage.getItem("student_tracked_name") || "Student";
+
+    const markSeen = () => {
+        window._bszSeenDecisionStamp = stamp;
+        localStorage.setItem("bsz_seen_decision_stamp", stamp);
+        fetch(`${FIREBASE_NOTE_ENTITLEMENTS_URL}/${encodeURIComponent(uid)}/${noteKey}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ notifySeen: true })
+        }).catch(() => {});
+    };
+
+    if (item.status === "approved") {
+        Swal.fire({
+            width: "min(92vw, 490px)",
+            icon: "success",
+            title: '<span style="color:#059669;font-weight:900;">Payment Approved • स्वीकृत</span>',
+            html: `
+                <div style="text-align:left;background:#f0fdf4;border:1.5px solid #86efac;border-left:5px solid #059669;border-radius:12px;padding:14px;color:#064e3b;font-size:1.15rem;line-height:1.65;">
+                    <div style="font-weight:800;font-size:1.25rem;margin-bottom:6px;">
+                        आपका <b>${noteTitle}</b> approve कर दिया गया है — अब आप notes पढ़ सकते हैं।
+                    </div>
+                    <div><b>Subject:</b> ${noteTitle}</div>
+                    <div><b>UTR:</b> <code>${item.utr || "-"}</code></div>
+                    <div><b>Updated:</b> ${item.updatedAt || "-"}</div>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: "Open Notes Now →",
+            cancelButtonText: "OK",
+            confirmButtonColor: "#059669",
+            cancelButtonColor: "#475569"
+        }).then((res) => {
+            markSeen();
+            window._bszLiveDecisionShowing = false;
+            if (res.isConfirmed && notePath) {
+                openStudyTargetDirectly(notePath, noteTitle);
+            }
+        });
+        return;
+    }
+
+    if (item.status === "banned_for_note") {
+        const reason = item.banReason || "Fake/unverified payment proof";
+        const appealMsg =
+            `Hello Sir, mera subject "${noteTitle}" (${notePath}) ban hua tha. Reason: ${reason}. ` +
+            `Student: ${studentName} (${portalId}, UID: ${uid}). Main naya payment proof submit kar raha hoon.`;
+        const appealUrl = `https://wa.me/${BSZ_OWNER_WHATSAPP}?text=${encodeURIComponent(appealMsg)}`;
+
+        Swal.fire({
+            width: "min(92vw, 500px)",
+            icon: "error",
+            title: '<span style="color:#dc2626;font-weight:900;">Subject Access Banned • प्रतिबंधित</span>',
+            html: `
+                <div style="text-align:left;background:#fef2f2;border:1.5px solid #fca5a5;border-left:5px solid #dc2626;border-radius:12px;padding:14px;color:#7f1d1d;font-size:1.15rem;line-height:1.65;">
+                    <div style="font-weight:800;font-size:1.22rem;margin-bottom:6px;">
+                        आपका <b>${noteTitle}</b> access ban कर दिया गया है।
+                    </div>
+                    <div><b>Reason / कारण:</b> <span style="color:#991b1b;font-weight:800;">${reason}</span></div>
+                    <div><b>UTR:</b> <code>${item.utr || "-"}</code></div>
+                    <div style="margin-top:8px;font-size:1.05rem;color:#475569;">
+                        Dobara access ke liye <b>naya UTR aur naya screenshot</b> ke saath payment submit karein.
+                    </div>
+                </div>
+                <a href="${appealUrl}" target="_blank" style="display:inline-block;margin-top:10px;padding:8px 14px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">
+                    Appeal on WhatsApp
+                </a>
+            `,
+            showCancelButton: true,
+            confirmButtonText: "Pay & Re-submit Proof",
+            cancelButtonText: "Close",
+            confirmButtonColor: "#1e2a78",
+            cancelButtonColor: "#64748b"
+        }).then((res) => {
+            markSeen();
+            window._bszLiveDecisionShowing = false;
+            if (res.isConfirmed && notePath) {
+                openUpiPaymentPopup(notePath, BSZ_PAID_NOTES_MAP[notePath] || { sem: 1, title: noteTitle });
+            }
+        });
+        return;
+    }
+
+    window._bszLiveDecisionShowing = false;
+};
+
+window.pollMySubjectDecisions = async function () {
+    const uid = localStorage.getItem("student_portal_uid") || "";
+    if (!uid || window._bszLiveDecisionShowing) return;
+
+    try {
+        const res = await fetch(`${FIREBASE_NOTE_ENTITLEMENTS_URL}/${encodeURIComponent(uid)}.json`, { cache: "no-store" });
+        const map = await res.json();
+        if (!map || typeof map !== "object") return;
+
+        for (const noteKey of Object.keys(map)) {
+            const item = map[noteKey];
+            if (!item) continue;
+            if ((item.status === "approved" || item.status === "banned_for_note") && item.notifySeen === false) {
+                window.showTargetedDecisionAlert(uid, noteKey, item);
+                break;
+            }
+        }
+    } catch (e) {}
+};
+
+setInterval(() => {
+    window.pollMySubjectDecisions();
+}, 4000);
+
+document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => window.pollMySubjectDecisions(), 1200);
+});
+
+window.setStudentSubjectAccess = async function (targetUid, notePath, newStatus, banReason = "") {
+    const key = getNoteKey(notePath);
+    const nowStr = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+    await fetch(`${FIREBASE_NOTE_ENTITLEMENTS_URL}/${encodeURIComponent(targetUid)}/${key}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            status: newStatus,
+            banReason: newStatus === "banned_for_note" ? (banReason || "Fake/unverified payment proof") : "",
+            updatedAt: nowStr,
+            notifySeen: false
+        })
+    });
+};
+
+window.setApprovalFilterTab = function (tabStatus) {
+    window._bszApprovalFilter = tabStatus;
+    window.openSubjectReviewPanel();
+};
+
+window.showApprovedStudentDetails = function (idx) {
+    const item = window._bszApprovalCache[idx];
+    if (!item || typeof Swal === "undefined") return;
+    Swal.fire({
+        width: "min(92vw, 460px)",
+        title: '<span style="color:#10b981;font-weight:800;">Approved Student Details</span>',
+        html: `
+            <div style="text-align:left;font-size:1.15rem;line-height:1.7;color:#e2e8f0;background:#0f172a;padding:14px;border-radius:12px;border:1px solid #334155;">
+                <div><b>Name:</b> ${item.studentName || "-"}</div>
+                <div><b>Portal ID:</b> ${item.portalStudentId || "-"}</div>
+                <div><b>Firebase UID:</b> <code>${item.uid || "-"}</code></div>
+                <div><b>Mobile:</b> ${item.mobile || "-"}</div>
+                <div><b>College:</b> ${item.collegeName || "-"}</div>
+                <div><b>Semester:</b> ${item.currentSemester || "-"}</div>
+                <div><b>Subject:</b> ${item.noteTitle || item.notePath}</div>
+                <div><b>UTR:</b> <code>${item.utr || "-"}</code></div>
+                <div><b>Amount:</b> ₹${item.amount || "-"}</div>
+                <div><b>Status:</b> <span style="color:#34d399;font-weight:800;">${(item.status || "").toUpperCase()}</span></div>
+                ${item.banReason ? `<div><b>Ban Reason:</b> <span style="color:#fca5a5;">${item.banReason}</span></div>` : ""}
+                <div><b>Updated:</b> ${item.updatedAt || item.submittedAt || "-"}</div>
+            </div>
+        `,
+        confirmButtonText: "Back to Approvals",
+        confirmButtonColor: "#1e2a78",
+        background: "#1e293b",
+        color: "#ffffff"
+    }).then(() => window.openSubjectReviewPanel());
+};
+
+window.banSubjectWithReasonPrompt = async function (uid, notePath, noteTitle) {
+    if (typeof Swal === "undefined") return;
+    const { value: reason } = await Swal.fire({
+        title: '<span style="color:#f87171;font-weight:800;">Ban Subject Reason</span>',
+        html: `<div style="text-align:left;font-size:1.1rem;color:#cbd5e1;margin-bottom:8px;">Subject: <b>${noteTitle || notePath}</b></div>`,
+        input: "text",
+        inputPlaceholder: "e.g. Fake/edited screenshot, UTR mismatch, wrong amount",
+        inputValue: "Fake/edited payment screenshot",
+        showCancelButton: true,
+        confirmButtonText: "Confirm Ban",
+        confirmButtonColor: "#dc2626",
+        background: "#1e293b",
+        color: "#ffffff",
+        preConfirm: (val) => {
+            const clean = (val || "").trim();
+            if (!clean) {
+                Swal.showValidationMessage("Ban reason likhna zaroori hai.");
+                return false;
+            }
+            return clean;
+        }
+    });
+    if (!reason) return;
+    await window.setStudentSubjectAccess(uid, notePath, "banned_for_note", reason);
+    window.openSubjectReviewPanel();
+};
+
+window.openSubjectReviewPanel = async function () {
+    if (typeof Swal === "undefined") return;
+    const res = await fetch(`${FIREBASE_NOTE_ENTITLEMENTS_URL}.json`, { cache: "no-store" });
+    const allUsers = (await res.json()) || {};
+    const allItems = [];
+
+    Object.keys(allUsers).forEach((uid) => {
+        const notesObj = allUsers[uid] || {};
+        Object.keys(notesObj).forEach((noteKey) => {
+            const item = notesObj[noteKey];
+            if (!item || !item.notePath) return;
+            allItems.push({ uid, noteKey, ...item });
+        });
+    });
+
+    const activeFilter = window._bszApprovalFilter || "pending_review";
+    const filtered = allItems.filter((it) => (it.status || "pending_review") === activeFilter);
+    window._bszApprovalCache = filtered;
+
+    const counts = {
+        pending_review: allItems.filter(i => (i.status || "pending_review") === "pending_review").length,
+        approved: allItems.filter(i => i.status === "approved").length,
+        banned_for_note: allItems.filter(i => i.status === "banned_for_note").length
+    };
+
+    const tabStyle = (key, color) =>
+        `padding:7px 12px;border-radius:8px;border:1.5px solid ${activeFilter === key ? color : "#475569"};background:${activeFilter === key ? color : "#0f172a"};color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer;`;
+
+    const cardsHtml = filtered.map((item, idx) => {
+        const status = item.status || "pending_review";
+        const badge = status === "approved"
+            ? `<span style="background:#065f46;color:#6ee7b7;padding:2px 8px;border-radius:999px;font-weight:800;">APPROVED</span>`
+            : status === "banned_for_note"
+                ? `<span style="background:#7f1d1d;color:#fecaca;padding:2px 8px;border-radius:999px;font-weight:800;">BANNED</span>`
+                : `<span style="background:#78350f;color:#fde68a;padding:2px 8px;border-radius:999px;font-weight:800;">PENDING</span>`;
+
+        let actionButtons = "";
+        if (status === "approved") {
+            actionButtons = `
+                <button type="button" onclick="showApprovedStudentDetails(${idx})" style="padding:7px 12px;background:#059669;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:800;">Approved ✓ (Details)</button>
+                <button type="button" onclick="banSubjectWithReasonPrompt('${item.uid}','${item.notePath}','${(item.noteTitle || "").replace(/'/g, "")}')" style="padding:7px 12px;background:#dc2626;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;">Ban Subject</button>
+            `;
+        } else if (status === "banned_for_note") {
+            actionButtons = `
+                <button type="button" onclick="setStudentSubjectAccess('${item.uid}','${item.notePath}','approved','').then(()=>openSubjectReviewPanel())" style="padding:7px 12px;background:#059669;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:800;">Approve Now</button>
+                <button type="button" onclick="showApprovedStudentDetails(${idx})" style="padding:7px 12px;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;">Details</button>
+            `;
+        } else {
+            actionButtons = `
+                <button type="button" onclick="setStudentSubjectAccess('${item.uid}','${item.notePath}','approved','').then(()=>openSubjectReviewPanel())" style="padding:7px 12px;background:#16a34a;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:800;">Approve</button>
+                <button type="button" onclick="banSubjectWithReasonPrompt('${item.uid}','${item.notePath}','${(item.noteTitle || "").replace(/'/g, "")}')" style="padding:7px 12px;background:#dc2626;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;">Ban Subject</button>
+            `;
+        }
+
+        return `
+            <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;font-size:1.12rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="color:#38bdf8;font-size:1.2rem;">${item.studentName || "Student"} (${item.portalStudentId || item.uid})</strong>
+                    ${badge}
+                </div>
+                <div style="color:#e2e8f0;margin-top:4px;"><b>${item.noteTitle || item.notePath}</b> • UTR: <code>${item.utr || "-"}</code> • ₹${item.amount || "-"}</div>
+                ${item.banReason ? `<div style="color:#fca5a5;margin-top:4px;font-weight:600;">Reason: ${item.banReason}</div>` : ""}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">${actionButtons}</div>
+            </div>
+        `;
+    }).join("");
+
+    Swal.fire({
+        width: "min(94vw, 650px)",
+        title: '<span style="color:#38bdf8;font-weight:800;">Subject Payment Approvals</span>',
+        html: `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" onclick="setApprovalFilterTab('pending_review')" style="${tabStyle("pending_review", "#d97706")}">Pending (${counts.pending_review})</button>
+                <button type="button" onclick="setApprovalFilterTab('approved')" style="${tabStyle("approved", "#059669")}">Approved (${counts.approved})</button>
+                <button type="button" onclick="setApprovalFilterTab('banned_for_note')" style="${tabStyle("banned_for_note", "#dc2626")}">Banned (${counts.banned_for_note})</button>
+            </div>
+            <div style="max-height:58vh;overflow-y:auto;">${cardsHtml || "<p style='color:#94a3b8;'>Is tab me koi record nahi hai.</p>"}</div>
+        `,
+        showConfirmButton: false,
+        showCloseButton: true,
+        background: "#1e293b",
+        color: "#ffffff"
+    });
+};
+
+async function openUpiPaymentPopup(notePath, meta) {
     if (typeof window.fetchPaymentConfigFromFirebase === "function") {
         await window.fetchPaymentConfigFromFirebase();
     }
@@ -1076,7 +1412,7 @@ async function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
     const dynamicQrUrl = buildAutoQrImageUrl(upiIntentUrl);
 
     if (typeof Swal === "undefined") {
-        alert("Please open this portal in a browser supporting SweetAlert2 to upload payment screenshot.");
+        alert("Browser does not support SweetAlert2.");
         return;
     }
 
@@ -1084,179 +1420,160 @@ async function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
         padding: "0",
         showCloseButton: false,
         showCancelButton: true,
-        confirmButtonText: "Verify & Unlock",
+        confirmButtonText: "Submit for Approval",
         cancelButtonText: "Cancel",
         confirmButtonColor: "#1e2a78",
         cancelButtonColor: "#64748b",
         background: "#ffffff",
         color: "#0f172a",
-        customClass: {
-            popup: "bsz-pay-swal-popup",
-            actions: "bsz-pay-swal-actions"
-        },
+        customClass: { popup: "bsz-pay-swal-popup", actions: "bsz-pay-swal-actions" },
         html: `
             <div style="font-family:'Poppins',sans-serif; text-align:left; color:#0f172a;">
-                <div style="background:linear-gradient(135deg,#1e2a78,#2563eb); color:#fff; padding:11px 16px; position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                    <div style="min-width:0;">
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <strong style="color:#ffffff; font-size:1.45rem; font-weight:800;">Unlock Study Note</strong>
-                            ${discountPct > 0 ? `<b style="background:#ef4444; color:#fff; font-size:1.05rem; padding:2px 8px; border-radius:999px;">${discountPct}% OFF</b>` : ""}
-                        </div>
-                        <div style="font-size:1.15rem; color:#dbeafe; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${meta.title}</div>
+                <div style="background:linear-gradient(135deg,#1e2a78,#2563eb); color:#fff; padding:11px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <div>
+                        <strong style="color:#fff; font-size:1.45rem; font-weight:800;">Submit Payment Proof</strong>
+                        ${discountPct > 0 ? `<b style="background:#ef4444; color:#fff; font-size:1.05rem; padding:2px 8px; border-radius:999px; margin-left:6px;">${discountPct}% OFF</b>` : ""}
+                        <div style="font-size:1.15rem; color:#dbeafe;">${meta.title}</div>
                     </div>
-                    <button type="button" onclick="Swal.close()" aria-label="Close" style="width:30px; height:30px; flex-shrink:0; border-radius:50%; border:1.5px solid rgba(255,255,255,0.75); background:rgba(15,23,42,0.35); color:#fff; font-size:18px; font-weight:800; cursor:pointer; line-height:1;">&times;</button>
+                    <button type="button" onclick="Swal.close()" style="width:30px;height:30px;border-radius:50%;border:1.5px solid #fff;background:rgba(15,23,42,0.35);color:#fff;font-size:18px;font-weight:800;cursor:pointer;">&times;</button>
                 </div>
-
                 <div style="padding:12px 16px;">
                     <div class="bsz-pay-grid">
-                        <!-- Left: Scanner Only Box -->
-						<div style="text-align:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-							<img src="${dynamicQrUrl}" alt="Auto UPI QR" style="width:136px; height:136px; border-radius:8px; border:1.5px solid #1e2a78; background:#fff; padding:4px; display:block;">
-							<div style="margin-top:7px; font-size:1.08rem; color:#0f172a; font-weight:700;">Pay via QR Scanner Only • केवल स्कैनर से भुगतान करें</div>
-							<div style="margin-top:3px; font-size:0.98rem; color:#475569; line-height:1.3;">Direct UPI app payment is disabled; scan the QR above to complete payment. • सीधा UPI ऐप विकल्प बंद है; भुगतान के लिए ऊपर दिया QR स्कैन करें।</div>
-						</div>
-
-                        <!-- Right: Price, UPI Copy & Proof Inputs -->
-                        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
-                                <div>
-                                    <div style="font-size:1.05rem; color:#64748b; font-weight:600;">Amount</div>
-                                    <div style="font-size:1.75rem; font-weight:900; color:#059669; line-height:1.1;">
-                                        ₹${amount}
-                                        ${discountPct > 0 ? `<s style="font-size:1.15rem; color:#94a3b8; font-weight:600; margin-left:4px;">₹${mrp}</s>` : ""}
-                                    </div>
-                                </div>
-                                <div style="text-align:right; font-size:1.1rem; color:#475569;">
-                                    Payee<br><strong style="color:#0f172a;">${BSZ_UPI_CONFIG.payeeName}</strong>
-                                </div>
+                        <div style="text-align:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:10px;">
+                            <img src="${dynamicQrUrl}" alt="Auto UPI QR" style="width:136px;height:136px;border-radius:8px;border:1.5px solid #1e2a78;background:#fff;padding:4px;margin:0 auto;display:block;">
+                            <div style="margin-top:7px;font-size:1.05rem;font-weight:700;">Scan QR Only • Admin Approval Required</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px;">
+                            <div style="display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;">
+                                <div style="font-size:1.75rem;font-weight:900;color:#059669;">₹${amount}</div>
+                                <div style="text-align:right;font-size:1.1rem;">${BSZ_UPI_CONFIG.upiId}</div>
                             </div>
-
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:9px; padding:6px 10px;">
-                                <code style="color:#1e2a78; font-size:1.12rem; font-weight:700; overflow:hidden; text-overflow:ellipsis;">${BSZ_UPI_CONFIG.upiId}</code>
-                                <button type="button" onclick="navigator.clipboard?.writeText('${BSZ_UPI_CONFIG.upiId}'); this.innerText='Copied';" style="border:none; background:#1e2a78; color:#fff; padding:4px 9px; border-radius:6px; font-size:1.05rem; font-weight:700; cursor:pointer; flex-shrink:0;">Copy</button>
-                            </div>
-
-                            <div>
-                                <label style="display:block; margin-bottom:2px; color:#334155; font-size:1.1rem; font-weight:700;">UTR / Reference ID</label>
-                                <input type="text" id="bsz-utr-input" autocomplete="off" placeholder="12-digit UTR ID" style="width:100%; padding:7px 10px; border-radius:8px; border:1.5px solid #cbd5e1; background:#fff; color:#0f172a; font-size:1.2rem; box-sizing:border-box;">
-                            </div>
-
-                            <div>
-                                <label style="display:block; margin-bottom:2px; color:#334155; font-size:1.1rem; font-weight:700;">Payment Screenshot</label>
-                                <input type="file" id="bsz-payment-screenshot" accept="image/*" style="width:100%; padding:5px 8px; border-radius:8px; border:1.5px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:1.1rem; box-sizing:border-box;">
-                            </div>
-
-                            <div id="bsz-ocr-alert-box" style="display:none; padding:6px 10px; border-radius:8px; background:#fef2f2; border:1px solid #ef4444; color:#991b1b; font-size:1.08rem;"></div>
-
-                            <div style="font-size:1.02rem; color:#64748b;">
-                                UTR screenshot mein clear hona chahiye; fake proof par access block ho sakta hai.
-                            </div>
+                            <input type="text" id="bsz-utr-input" autocomplete="off" placeholder="12-digit UTR / Ref ID" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #cbd5e1;box-sizing:border-box;">
+                            <input type="file" id="bsz-payment-screenshot" accept="image/*" style="width:100%;padding:6px 8px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;box-sizing:border-box;">
+                            <div id="bsz-ocr-alert-box" style="display:none;"></div>
                         </div>
                     </div>
                 </div>
             </div>
         `,
         didOpen: () => {
-            const utrInput = document.getElementById("bsz-utr-input");
-            const fileInput = document.getElementById("bsz-payment-screenshot");
-            if (utrInput) utrInput.addEventListener("input", clearInPopupAlert);
-            if (fileInput) fileInput.addEventListener("change", clearInPopupAlert);
+            document.getElementById("bsz-utr-input")?.addEventListener("input", clearInPopupAlert);
+            document.getElementById("bsz-payment-screenshot")?.addEventListener("change", clearInPopupAlert);
         },
-        showCancelButton: true,
-        confirmButtonText: "Verify & Unlock • अनलॉक करें",
-        cancelButtonText: "Cancel • रद्द करें",
-        confirmButtonColor: "#0284c7",
-        cancelButtonColor: "#475569",
-        background: "#1e293b",
-        color: "#ffffff",
         preConfirm: async () => {
             clearInPopupAlert();
-
-            const inputEl = document.getElementById("bsz-utr-input");
-            const fileEl = document.getElementById("bsz-payment-screenshot");
-            const utrVal = inputEl ? inputEl.value.trim().toUpperCase() : "";
-            const fileObj = fileEl && fileEl.files && fileEl.files[0] ? fileEl.files[0] : null;
+            const utrVal = (document.getElementById("bsz-utr-input")?.value || "").trim().toUpperCase();
+            const fileObj = document.getElementById("bsz-payment-screenshot")?.files?.[0] || null;
 
             if (!isValidUtrReference(utrVal)) {
-                showInPopupAlert("Invalid UTR Format • अमान्य UTR", "Enter a valid UTR / Transaction ID (10–35 alphanumeric characters). • कृपया सही UTR / ट्रांज़ैक्शन आईडी दर्ज करें (10–35 अक्षर या अंक)।");
-                Swal.showValidationMessage("Enter a valid UTR / Transaction ID. • सही UTR दर्ज करें।");
+                showInPopupAlert("Invalid UTR • अमान्य UTR", "10–35 alphanumeric UTR / Ref ID sahi se dalein.");
                 return false;
             }
-            if (getUsedUtrList().includes(utrVal)) {
-                showInPopupAlert("Duplicate UTR • डुप्लिकेट UTR", "This UTR ID has already been submitted. • यह UTR आईडी पहले ही सबमिट की जा चुकी है।");
-                Swal.showValidationMessage("This UTR ID has already been used. • यह UTR पहले उपयोग हो चुका है।");
-                return false;
-            }
-            if (!fileObj) {
-                showInPopupAlert("Screenshot Required • स्क्रीनशॉट अनिवार्य", "Please upload a payment receipt screenshot. • कृपया भुगतान का स्क्रीनशॉट अपलोड करें।");
-                Swal.showValidationMessage("Payment screenshot is required. • स्क्रीनशॉट अपलोड करना अनिवार्य है।");
-                return false;
-            }
-            if (!fileObj.type.startsWith("image/")) {
-                showInPopupAlert("Invalid File Type • अमान्य फ़ाइल", "Please upload a valid image file (JPG or PNG). • कृपया केवल JPG या PNG इमेज फ़ाइल अपलोड करें।");
-                Swal.showValidationMessage("Only image files (JPG/PNG) are allowed. • केवल इमेज फ़ाइल स्वीकार्य है।");
+            if (!fileObj || !fileObj.type.startsWith("image/")) {
+                showInPopupAlert("Screenshot Required • स्क्रीनशॉट जरूरी", "Valid JPG/PNG payment receipt upload karein.");
                 return false;
             }
             if (fileObj.size > 5 * 1024 * 1024) {
-                showInPopupAlert("File Too Large • फ़ाइल बड़ी है", "Screenshot size must be under 5 MB. • स्क्रीनशॉट का आकार 5 MB से कम होना चाहिए।");
-                Swal.showValidationMessage("Screenshot must be smaller than 5 MB. • आकार 5 MB से कम रखें।");
+                showInPopupAlert("File Too Large • फ़ाइल बड़ी है", "Screenshot size 5 MB se kam rakhein.");
                 return false;
             }
 
             Swal.showLoading();
             try {
                 const ocrCheck = await verifyUtrPresentInScreenshot(fileObj, utrVal);
-                Swal.hideLoading();
-
                 if (!ocrCheck.ok) {
-                    showInPopupAlert(ocrCheck.title || "UTR Not Found • UTR नहीं मिला", ocrCheck.error);
-                    Swal.showValidationMessage(ocrCheck.error);
+                    Swal.hideLoading();
+                    showInPopupAlert(ocrCheck.title, ocrCheck.error);
                     return false;
                 }
-                return { utr: utrVal, file: fileObj, manualAuditNeeded: Boolean(ocrCheck.manualAuditNeeded) };
+                const submitRes = await submitProofForSubjectReview(notePath, meta, utrVal, fileObj, Boolean(ocrCheck.manualAuditNeeded));
+                Swal.hideLoading();
+                if (!submitRes.ok) {
+                    showInPopupAlert("Duplicate / Blocked Proof", submitRes.reason);
+                    return false;
+                }
+                return submitRes;
             } catch (err) {
                 Swal.hideLoading();
-                const fallbackMsg = "Unable to scan screenshot. Please upload a clearer payment receipt and try again. • स्क्रीनशॉट स्कैन करने में समस्या आई, कृपया स्पष्ट रसीद के साथ पुनः प्रयास करें।";
-                showInPopupAlert("Scan Failed • स्कैन विफल", fallbackMsg);
-                Swal.showValidationMessage(fallbackMsg);
+                showInPopupAlert("Verification Failed", "Network ya OCR error aaya, dobara try karein.");
                 return false;
             }
         }
     }).then((result) => {
         if (result.isConfirmed && result.value) {
-            saveUsedUtr(result.value.utr);
-            localStorage.removeItem(BSZ_REVOKE_FLAG_KEY);
-            localStorage.setItem(getPaidNoteStorageKey(notePath), "true");
-            sendUtrAndScreenshotToTelegram(
-                notePath,
-                { ...meta, utr: result.value.utr },
-                result.value.file,
-                result.value.manualAuditNeeded
-            );
-            if (typeof onUnlockSuccess === "function") {
-                onUnlockSuccess();
-            }
+            Swal.fire({
+                icon: "info",
+                title: "Proof Submitted — Please Wait (Up to 5 Hours)",
+                html: `
+                    <p style="font-size:1.15rem;line-height:1.6;">
+                        Aapka payment proof <b>Telegram &amp; Admin Review</b> me bhej diya gaya hai.<br>
+                        <b>Approval me 5 hours tak lag sakte hain</b> — kripya wait karein. Approve hote hi <b>${meta.title}</b> open ho jayega.
+                    </p>
+                    <a href="${result.value.waUrl}" target="_blank" style="display:inline-block;margin-top:10px;padding:9px 16px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;font-weight:800;">
+                        Alert Owner on WhatsApp
+                    </a>
+                `,
+                confirmButtonText: "OK, I Will Wait",
+                confirmButtonColor: "#1e2a78"
+            });
         }
     });
 }
 
-(function syncPaidNoteRevokeOnBan() {
-    const uid = localStorage.getItem("student_portal_uid");
-    if (!uid) return;
+async function handlePaidNoteAccess(cleanPath, meta, openCallback) {
+    const uid = localStorage.getItem("student_portal_uid") || "";
+    const entitlement = uid ? await fetchSubjectEntitlement(uid, cleanPath) : null;
 
-    fetch(`https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/activePortalUsers/${uid}.json`, { cache: "no-store" })
-        .then((res) => res.json())
-        .then((rec) => {
-            if (rec && (rec.status === "banned" || rec.paidNotesRevoked === true)) {
-                window.revokeAllPaidNoteUnlocks();
+    if (entitlement && entitlement.status === "banned_for_note") {
+        const portalId = localStorage.getItem("student_portal_student_id") || (uid ? `BSZ-${uid.slice(-6)}` : "N/A");
+        const appealMsg =
+            `Hello Sir, mera subject "${meta.title}" (${cleanPath}) ban hua tha. Reason: ${entitlement.banReason || "N/A"}. ` +
+            `Student: ${localStorage.getItem("student_tracked_name") || "Student"} (${portalId}, UID: ${uid}). Main naya payment proof submit kar raha hoon.`;
+        const appealUrl = `https://wa.me/${BSZ_OWNER_WHATSAPP}?text=${encodeURIComponent(appealMsg)}`;
+
+        Swal.fire({
+            icon: "error",
+            title: `Blocked for ${meta.title} • प्रतिबंधित`,
+            html: `
+                <p style="font-size:1.15rem;line-height:1.55;">
+                    Is subject ka access block hai: <b>${entitlement.banReason || "Fake/unverified payment proof"}</b>.<br>
+                    Dobara access ke liye <b>naya UTR aur naya screenshot</b> ke saath payment submit karein.
+                </p>
+                <a href="${appealUrl}" target="_blank" style="display:inline-block;margin-top:8px;padding:7px 14px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">
+                    Appeal on WhatsApp
+                </a>
+            `,
+            showCancelButton: true,
+            confirmButtonText: "Pay & Re-submit Proof",
+            cancelButtonText: "Close",
+            confirmButtonColor: "#1e2a78",
+            cancelButtonColor: "#64748b"
+        }).then((res) => {
+            if (res.isConfirmed) {
+                openUpiPaymentPopup(cleanPath, meta);
             }
-        })
-        .catch(() => {});
-})();
+        });
+        return;
+    }
 
-// =========================================================================
-// 🛡️ UNIFIED READER & LINK GUARD (MAINTENANCE LOCK + ₹15 UPI UNLOCK)
-// =========================================================================
+    if (entitlement && entitlement.status === "approved") {
+        openCallback();
+        return;
+    }
+
+    if (entitlement && entitlement.status === "pending_review") {
+        Swal.fire({
+            icon: "info",
+            title: "Verification Pending (Up to 5 Hours)",
+            html: `<p style="font-size:1.15rem;">UTR <code>${entitlement.utr || "-"}</code> Admin approval ke liye hold par hai. Kripya wait karein, approve hote hi note khul jayega.</p>`,
+            confirmButtonColor: "#1e2a78"
+        });
+        return;
+    }
+
+    openUpiPaymentPopup(cleanPath, meta);
+}
+
 (function installUnifiedStudyGuards() {
     const origReader = window.openBszResourceReader;
     window.openBszResourceReader = function (url, title) {
@@ -1270,8 +1587,8 @@ async function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
 
         const cleanUrl = normalizeNotePath(url);
         const meta = BSZ_PAID_NOTES_MAP[cleanUrl];
-        if (meta && !isNoteUnlocked(cleanUrl)) {
-            openUpiPaymentPopup(cleanUrl, meta, function () {
+        if (meta) {
+            handlePaidNoteAccess(cleanUrl, meta, function () {
                 if (typeof origReader === "function") {
                     origReader.call(window, cleanUrl, title || meta.title);
                 }
@@ -1309,12 +1626,12 @@ async function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
 
         const cleanHref = normalizeNotePath(href);
         const meta = BSZ_PAID_NOTES_MAP[cleanHref];
-        if (meta && !isNoteUnlocked(cleanHref)) {
+        if (meta) {
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
 
-            openUpiPaymentPopup(cleanHref, meta, function () {
+            handlePaidNoteAccess(cleanHref, meta, function () {
                 if (typeof window.openBszResourceReader === "function") {
                     window.openBszResourceReader(cleanHref, meta.title);
                 } else {
@@ -1324,7 +1641,6 @@ async function openUpiPaymentPopup(notePath, meta, onUnlockSuccess) {
         }
     }, true);
 })();
-
 
 // =========================================================================
 // 🚀 MY PROJECTS POPUP & LIVE PREVIEW ENGINE (UPGRADED EDITION)
