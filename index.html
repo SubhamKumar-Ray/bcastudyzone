@@ -2030,6 +2030,48 @@ function scrollToTopMatrix() {
                         </button>
                     </div>
                 </div>
+				<!-- 📢 ANNOUNCEMENT / STUDENT FEEDBACK POPUP CONTROL (NEW) -->
+<div class="erp-card" style="margin-top:16px;">
+    <h4>📢 Student Request &amp; Announcement Popup (Admin Control)</h4>
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:1.18rem;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#0f172a; cursor:pointer; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+            <input type="checkbox" id="erpAnnounceEnabled" style="transform:scale(1.25); accent-color:#1e2a78;">
+            Popup ON / OFF (Student ko Website open hote hi dikhao)
+        </label>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+                <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Countdown Timer (Seconds):</label>
+                <input type="number" id="erpAnnounceTimer" min="5" max="600" value="60" placeholder="60 = 1 min, 120 = 2 min" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
+            </div>
+            <div>
+                <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Quick Time Preset:</label>
+                <select id="erpAnnounceTimerPreset" onchange="if(this.value) document.getElementById('erpAnnounceTimer').value = this.value;" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
+                    <option value="">Select Preset</option>
+                    <option value="30">30 Seconds</option>
+                    <option value="60" selected>1 Minute (60 sec)</option>
+                    <option value="120">2 Minutes (120 sec)</option>
+                    <option value="180">3 Minutes (180 sec)</option>
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Popup Title (English / Hindi):</label>
+            <input type="text" id="erpAnnounceTitle" placeholder="Portal Update & Your Feedback Matters" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
+        </div>
+
+        <div>
+            <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Custom Message (Khali chhodne par default professional EN + HI message dikhega):</label>
+            <textarea id="erpAnnounceMessage" rows="4" placeholder="Optional: Yahan apna custom English + Hindi message likh sakte hain..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box; resize:vertical;"></textarea>
+        </div>
+
+        <button type="button" class="erp-btn erp-btn-primary erp-btn-full" onclick="saveAnnouncementPopupConfig()">
+            💾 Save &amp; Update Live Popup Settings
+        </button>
+        <p id="erpAnnounceSaveStatus" class="erp-status-msg"></p>
+    </div>
+</div>
             </section>
 
         </main>
