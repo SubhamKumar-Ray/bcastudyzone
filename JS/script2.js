@@ -2267,3 +2267,279 @@ window.openWhatsAppChannelDirect = function (e) {
         window.location.href = channelUrl;
     }
 };	
+
+
+
+// =========================================================================
+// 📢 UNIFIED POPUP QUEUE MANAGER (OFFICIAL MESSAGE + COACHING AD - NO OVERLAP)
+// =========================================================================
+(function bszAnnouncementPopupEngine() {
+    const FIREBASE_ANNOUNCE_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/announcementPopupConfig.json";
+    const FIREBASE_AD_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/coachingAdSettings.json";
+
+    let countdownInterval = null;
+    let isTimerFinished = false;
+    let bszQueueStarted = false;
+    let bszCoachingAdPendingAfterAnnouncement = false;
+    let bszCoachingAdShownThisLoad = false;
+
+    const DEFAULT_TITLE = "📢 Portal Update & Your Feedback Matters • महत्वपूर्ण सूचना और आपका सुझाव ✨";
+
+    function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function getDefaultBodyHtml() {
+        return `
+            <div class="bsz-ann-box-en">
+                <strong style="color:#1e2a78; display:block; margin-bottom:4px;">📌 Welcome to BCA Study Zone — VBU Academic Hub</strong>
+                On this portal you can access <b>Semester 1–6 Notes</b>, <b>Previous Year Questions (PYQs)</b>, <b>VBU Syllabus</b>, <b>Lab Programs</b>, and <b>Official University Notices</b>.<br><br>
+                <b>We are continuously improving this website for you.</b> Currently, PYQs contain question papers only. If you want <b>PYQ with Solved Answers</b>, new subject notes, lab solutions, or any extra feature, please submit your suggestion in <b>Feedback &amp; Support</b>.
+            </div>
+            <div class="bsz-ann-box-hi">
+                <strong style="color:#b45309; display:block; margin-bottom:4px;">📌 आपके सुझाव हमारे लिए महत्वपूर्ण हैं</strong>
+                इस वेबसाइट पर <b>सेमेस्टर 1 से 6 के नोट्स</b>, <b>PYQ</b>, <b>सिलेबस</b>, <b>लैब प्रोग्राम्स</b> और <b>VBU की ताज़ा सूचनाएं</b> उपलब्ध हैं। किसी भी समस्या या नए फीचर के लिए नीचे <b>Feedback &amp; Support</b> पर क्लिक करें।
+            </div>
+        `;
+    }
+
+    function ensureAnnouncementModalDom() {
+        if (document.getElementById("bszAnnouncementOverlay")) return;
+
+        const html = `
+            <div id="bszAnnouncementOverlay" class="bsz-ann-overlay" aria-modal="true" role="dialog">
+                <div class="bsz-ann-card">
+                    <div class="bsz-ann-header">
+                        <div style="flex:1; min-width:0;">
+                            <span class="bsz-ann-kicker">Official Portal Message • सूचना</span>
+                            <h3 id="bszAnnTitleText" class="bsz-ann-title">${DEFAULT_TITLE}</h3>
+                        </div>
+                        <span id="bszAnnTimerBadge" class="bsz-ann-timer-badge">01:00</span>
+                        <button type="button" id="bszAnnCloseBtn" class="bsz-ann-close-x" onclick="closeBszAnnouncementPopup()" aria-label="Close">&times;</button>
+                    </div>
+                    <div id="bszAnnBodyContent" class="bsz-ann-body"></div>
+                    <div class="bsz-ann-footer">
+                        <button type="button" class="bsz-ann-btn-feedback" onclick="goToFeedbackFromAnnouncement()">
+                            <i class="fas fa-paper-plane"></i> Feedback &amp; Support • अपना सुझाव भेजें
+                        </button>
+                        <div id="bszAnnWaitNote" class="bsz-ann-wait-note">
+                            Please read this message carefully. Close (×) button will appear after the timer ends.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML("beforeend", html);
+    }
+
+    function startCountdown(seconds) {
+        if (countdownInterval) clearInterval(countdownInterval);
+        let remaining = Math.max(5, parseInt(seconds, 10) || 60);
+        isTimerFinished = false;
+
+        const badge = document.getElementById("bszAnnTimerBadge");
+        const closeBtn = document.getElementById("bszAnnCloseBtn");
+        const waitNote = document.getElementById("bszAnnWaitNote");
+
+        if (closeBtn) closeBtn.classList.remove("unlocked");
+        if (badge) {
+            badge.style.display = "inline-block";
+            badge.innerText = formatMMSS(remaining);
+        }
+        if (waitNote) {
+            waitNote.innerText = `Close (×) button will appear in ${formatMMSS(remaining)} • कृपया संदेश पढ़ें`;
+        }
+
+        countdownInterval = setInterval(() => {
+            remaining -= 1;
+            if (remaining > 0) {
+                if (badge) badge.innerText = formatMMSS(remaining);
+                if (waitNote) {
+                    waitNote.innerText = `Close (×) button will appear in ${formatMMSS(remaining)} • कृपया संदेश पढ़ें`;
+                }
+            } else {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                isTimerFinished = true;
+                if (badge) badge.style.display = "none";
+                if (closeBtn) closeBtn.classList.add("unlocked");
+                if (waitNote) {
+                    waitNote.innerText = "You may now close this message using the × button above.";
+                }
+            }
+        }, 1000);
+    }
+
+    function triggerQueuedCoachingAdOnce() {
+        if (bszCoachingAdShownThisLoad) return;
+        bszCoachingAdShownThisLoad = true;
+        bszCoachingAdPendingAfterAnnouncement = false;
+
+        const fn = window.BSZ_COACHING_AD_TRIGGER || window.showCoachingAdPopup;
+        if (typeof fn === "function") {
+            setTimeout(() => fn(), 450);
+        }
+    }
+
+    window.openBszAnnouncementPopup = function (cfg) {
+        const mainPage = document.getElementById("mainPage");
+        if (mainPage && mainPage.style.display === "none") return;
+
+        ensureAnnouncementModalDom();
+
+        const titleEl = document.getElementById("bszAnnTitleText");
+        const bodyEl = document.getElementById("bszAnnBodyContent");
+        const overlay = document.getElementById("bszAnnouncementOverlay");
+
+        if (titleEl) {
+            titleEl.innerText = (cfg && cfg.title && cfg.title.trim()) ? cfg.title.trim() : DEFAULT_TITLE;
+        }
+        if (bodyEl) {
+            if (cfg && cfg.message && cfg.message.trim()) {
+                const safeMsg = cfg.message.trim().replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+                bodyEl.innerHTML = `<div class="bsz-ann-box-en">${safeMsg}</div>`;
+            } else {
+                bodyEl.innerHTML = getDefaultBodyHtml();
+            }
+        }
+
+        if (overlay) {
+            overlay.style.display = "flex";
+            document.body.style.overflow = "hidden";
+            startCountdown((cfg && cfg.timerSeconds) ? cfg.timerSeconds : 60);
+        }
+    };
+
+    window.closeBszAnnouncementPopup = function () {
+        if (!isTimerFinished) return;
+        const overlay = document.getElementById("bszAnnouncementOverlay");
+        if (overlay) overlay.style.display = "none";
+        document.body.style.overflow = "auto";
+
+        // Official Message band hone ke baad agar Ad ON tha, to ab 1 baar Ad dikhao
+        if (bszCoachingAdPendingAfterAnnouncement) {
+            triggerQueuedCoachingAdOnce();
+        }
+    };
+
+    window.goToFeedbackFromAnnouncement = function () {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        isTimerFinished = true;
+        const overlay = document.getElementById("bszAnnouncementOverlay");
+        if (overlay) overlay.style.display = "none";
+        document.body.style.overflow = "auto";
+
+        const target = document.getElementById("about-contact");
+        if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+            const msgArea = target.querySelector('textarea[name="MESSAGE"]');
+            if (msgArea) {
+                setTimeout(() => msgArea.focus(), 550);
+            }
+        } else {
+            window.location.hash = "#about-contact";
+        }
+    };
+
+    window.loadAnnouncementPopupConfig = async function () {
+        try {
+            const res = await fetch(FIREBASE_ANNOUNCE_URL, { cache: "no-store" });
+            const data = await res.json();
+            const cfg = (data && typeof data === "object")
+                ? data
+                : { enabled: false, timerSeconds: 60, title: "", message: "" };
+
+            const chk = document.getElementById("erpAnnounceEnabled");
+            const tmr = document.getElementById("erpAnnounceTimer");
+            const ttl = document.getElementById("erpAnnounceTitle");
+            const msg = document.getElementById("erpAnnounceMessage");
+
+            if (chk) chk.checked = Boolean(cfg.enabled);
+            if (tmr) tmr.value = cfg.timerSeconds || 60;
+            if (ttl) ttl.value = cfg.title || "";
+            if (msg) msg.value = cfg.message || "";
+            return cfg;
+        } catch (e) {
+            return { enabled: false, timerSeconds: 60, title: "", message: "" };
+        }
+    };
+
+    window.saveAnnouncementPopupConfig = async function () {
+        const enabled = Boolean(document.getElementById("erpAnnounceEnabled")?.checked);
+        const timerSeconds = Math.max(5, Math.min(600, parseInt(document.getElementById("erpAnnounceTimer")?.value, 10) || 60));
+        const title = (document.getElementById("erpAnnounceTitle")?.value || "").trim();
+        const message = (document.getElementById("erpAnnounceMessage")?.value || "").trim();
+        const statusEl = document.getElementById("erpAnnounceSaveStatus");
+
+        if (statusEl) {
+            statusEl.style.color = "#1e2a78";
+            statusEl.innerText = "⏳ Saving popup settings...";
+        }
+
+        try {
+            await fetch(FIREBASE_ANNOUNCE_URL, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    enabled,
+                    timerSeconds,
+                    title,
+                    message,
+                    updatedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+                })
+            });
+
+            if (statusEl) {
+                statusEl.style.color = "#059669";
+                statusEl.innerText = enabled
+                    ? `✅ Popup LIVE! Timer: ${timerSeconds} sec (${formatMMSS(timerSeconds)})`
+                    : "🛑 Popup is now OFF for all students.";
+            }
+        } catch (e) {
+            if (statusEl) {
+                statusEl.style.color = "#dc2626";
+                statusEl.innerText = "❌ Save failed! Internet check karein.";
+            }
+        }
+    };
+
+    async function runSmartPopupQueue() {
+        if (bszQueueStarted) return;
+        const mainPage = document.getElementById("mainPage");
+        if (mainPage && mainPage.style.display === "none") return;
+
+        bszQueueStarted = true;
+
+        const [annCfg, adRes] = await Promise.all([
+            window.loadAnnouncementPopupConfig(),
+            fetch(FIREBASE_AD_URL, { cache: "no-store" }).then(r => r.json()).catch(() => ({ enabled: true }))
+        ]);
+
+        const isAnnOn = Boolean(annCfg && annCfg.enabled === true);
+        const isAdOn = !(adRes && adRes.enabled === false);
+
+        if (isAnnOn && isAdOn) {
+            // 1st: Official Portal Message, 2nd (close karne ke baad): Coaching Ad (sirf 1 baar)
+            bszCoachingAdPendingAfterAnnouncement = true;
+            window.openBszAnnouncementPopup(annCfg);
+        } else if (isAnnOn) {
+            bszCoachingAdPendingAfterAnnouncement = false;
+            window.openBszAnnouncementPopup(annCfg);
+        } else if (isAdOn) {
+            triggerQueuedCoachingAdOnce();
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        window.loadAnnouncementPopupConfig();
+        setTimeout(() => {
+            runSmartPopupQueue();
+        }, 2000);
+    });
+})();
