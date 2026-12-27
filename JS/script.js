@@ -315,6 +315,8 @@ function bindPopupCloseFallback(popup) {
     }
 }
 
+
+/*
 // ⚡ CORE ENGINE FUNCTION: GENERATE SHARE LINK MATRIX
 function getWaShareLink(resourceTitle, fileUrl) {
     const siteUrl = "https://subhamkumar-ray.github.io/bcastudyzone/";
@@ -471,6 +473,181 @@ function openPyqPopup(sem) {
         color: isDark ? '#f8fafc' : '#0f172a'
     });
 }
+*/
+
+
+// ⚡ CORE ENGINE FUNCTION: GENERATE SHARE LINK MATRIX
+function getWaShareLink(resourceTitle, fileUrl) {
+    const siteUrl = "https://subhamkumar-ray.github.io/bcastudyzone/";
+    const textMessage = `📚 *BCA Study Zone Resource Share* 📚\n\nHey! I found the official resource *${resourceTitle}* on BCA Study Zone. You can directly view and access it here:\n👉 ${siteUrl}${fileUrl}\n\nPrepared by Subham Kumar Ray.`;
+    return `https://wa.me/?text=${encodeURIComponent(textMessage)}`;
+}
+
+function buildStudyPopupHeader(themeClass, kicker, heading, sub) {
+    return `
+        <div class="bsz-popup-banner ${themeClass}">
+            <button type="button" class="bsz-popup-close-btn" aria-label="Close popup" onclick="window.closeBszStudyPopup()">&times;</button>
+            <span class="bsz-popup-kicker">${kicker}</span>
+            <h3 class="bsz-popup-heading">${heading}</h3>
+            <p class="bsz-popup-sub">${sub}</p>
+        </div>
+    `;
+}
+
+// ==================== MASTER PYQ POPUP ENGINE ====================
+function openPyqPopup(sem) {
+    const pyqSessions = {
+        1: [
+            { 
+				label: '2016 - 2019', 
+				unsolved: 'PYQ/sem1/2016_19.html', 
+				//solved: 'PYQ/sem1/solved/2016_19.pdf' //paid 
+				solved: ''  //soon
+			},
+            { 
+				label: '2017 - 2020', 
+				unsolved: 'PYQ/sem1/2017_20.html', 
+				solved: '' 
+			},
+            { 
+				label: '2018 - 2021', 
+				state: 'na' 
+			},
+            { 
+				label: '2019 - 2022', 
+				unsolved: 'PYQ/sem1/2019_22.html', 
+				solved: '' 
+			},
+            { label: '2020 - 2023', state: 'na' },
+            { label: '2021 - 2024', unsolved: 'PYQ/sem1/2021_24.html', solved: '' },
+            { label: '2022 - 2025', unsolved: 'PYQ/sem1/2022_25.html', solved: '' },
+            { label: '2023 - 2026', unsolved: 'PYQ/sem1/2023_26.html', solved: 'PYQ/sem1/solved/2023_26.html' },
+            { label: '2024 - 2027', unsolved: 'PYQ/sem1/2024_27.html', solved: '' },
+            { label: '2025 - 2028', unsolved: 'PYQ/sem1/2025_28.html', solved: '' },
+            { label: '2026 - 2029', state: 'soon' }
+        ],
+        2: [
+            { label: '2016 - 2019', unsolved: 'PYQ/sem2/2016_19.html', solved: '' },
+            { label: '2017 - 2020', unsolved: 'PYQ/sem2/2017_20.html', solved: '' },
+            { label: '2018 - 2021', unsolved: 'PYQ/sem2/2018_21.html', solved: '' },
+            { label: '2019 - 2022', state: 'na' },
+            { label: '2020 - 2023', unsolved: 'PYQ/sem2/2020_23.html', solved: '' },
+            { label: '2021 - 2024', unsolved: 'PYQ/sem2/2021_24.html', solved: '' },
+            { label: '2022 - 2025', unsolved: 'PYQ/sem2/2022_25.html', solved: '' },
+            { label: '2023 - 2026', unsolved: 'PYQ/sem2/2023_26.html', solved: '' },
+            { label: '2024 - 2027', unsolved: 'PYQ/sem2/2024_27.html', solved: '' },
+            { label: '2025 - 2028', unsolved: 'PYQ/sem2/2025_28.html', solved: '' },
+            { label: '2026 - 2029', state: 'soon' }
+        ],
+        3: [
+            { label: '2015 - 2018', unsolved: 'PYQ/sem3/2015_18.html', solved: '' },
+            { label: '2016 - 2019', unsolved: 'PYQ/sem3/2016_19.html', solved: '' },
+            { label: '2017 - 2020', unsolved: 'PYQ/sem3/2017_20.html', solved: '' },
+            { label: '2018 - 2021', state: 'na' },
+            { label: '2019 - 2022', state: 'na' },
+            { label: '2020 - 2023', unsolved: 'PYQ/sem3/2020_23.html', solved: '' },
+            { label: '2021 - 2024', unsolved: 'PYQ/sem3/2021_24.html', solved: '' },
+            { label: '2022 - 2025', unsolved: 'PYQ/sem3/2022_25.html', solved: '' },
+            { label: '2023 - 2026', unsolved: 'PYQ/sem3/2023_26.html', solved: '' },
+            { label: '2024 - 2027', unsolved: 'PYQ/sem3/2024_27.html', solved: '' },
+            { label: '2025 - 2028', state: 'soon' }
+        ],
+        4: [
+            { label: '2015 - 2018', unsolved: 'PYQ/sem4/2015_18.html', solved: '' },
+            { label: '2016 - 2019', unsolved: 'PYQ/sem4/2016_19.html', solved: '' },
+            { label: '2017 - 2020', unsolved: 'PYQ/sem4/2017_20.html', solved: '' },
+            { label: '2018 - 2021', unsolved: 'PYQ/sem4/2018_21.html', solved: '' },
+            { label: '2019 - 2022', unsolved: 'PYQ/sem4/2019_22.html', solved: '' },
+            { label: '2020 - 2023', unsolved: 'PYQ/sem4/2020_23.html', solved: '' },
+            { label: '2021 - 2024', unsolved: 'PYQ/sem4/2021_24.html', solved: '' },
+            { label: '2022 - 2025', unsolved: 'PYQ/sem4/2022_25.html', solved: '' },
+            { label: '2023 - 2026', unsolved: 'PYQ/sem4/2023_26.html', solved: '' },
+            { label: '2024 - 2027', state: 'soon' }
+        ],
+        5: [
+            { label: '2016 - 2019', unsolved: 'PYQ/sem5/2016_19.html', solved: '' },
+            { label: '2017 - 2020', state: 'na' },
+            { label: '2018 - 2021', state: 'na' },
+            { label: '2019 - 2022', unsolved: 'PYQ/sem5/2019_22.html', solved: '' },
+            { label: '2020 - 2023', unsolved: 'PYQ/sem5/2020_23.html', solved: '' },
+            { label: '2021 - 2024', unsolved: 'PYQ/sem5/2021_24.html', solved: '' },
+            { label: '2022 - 2025', unsolved: 'PYQ/sem5/2022_25.html', solved: '' },
+            { label: '2023 - 2026', unsolved: 'PYQ/sem5/2023_26.html', solved: '' },
+            { label: '2024 - 2027', state: 'soon' }
+        ],
+        6: [
+            { label: '2015 - 2018', unsolved: 'PYQ/sem6/2015_18.html', solved: '' },
+            { label: '2016 - 2019', unsolved: 'PYQ/sem6/2016_19.html', solved: '' },
+            { label: '2017 - 2020', unsolved: 'PYQ/sem6/2017_20.html', solved: '' },
+            { label: '2018 - 2021', unsolved: 'PYQ/sem6/2018_21.html', solved: '' },
+            { label: '2019 - 2022', unsolved: 'PYQ/sem6/2019_22.html', solved: '' },
+            { label: '2020 - 2023', unsolved: 'PYQ/sem6/2020_23.html', solved: '' },
+            { label: '2021 - 2024', unsolved: 'PYQ/sem6/2021_24.html', solved: '' },
+            { label: '2022 - 2025', unsolved: 'PYQ/sem6/2022_25.html', solved: '' },
+            { label: '2023 - 2026', unsolved: 'PYQ/sem6/2023_26.html', solved: '' },
+            { label: '2024 - 2027', state: 'soon' }
+        ]
+    };
+
+    const pyqItems = (pyqSessions[sem] || []).map(item => {
+        if (item.state === 'na') {
+            return `
+                <div class="bsz-pyq-row-3d">
+                    <span class="bsz-pyq-3d-btn bsz-pyq-3d-na">
+                        <span>${item.label}</span>
+                        <span class="bsz-pyq-na-pill">N/A</span>
+                    </span>
+                </div>
+            `;
+        }
+        if (item.state === 'soon') {
+            return `
+                <div class="bsz-pyq-row-3d">
+                    <span class="bsz-pyq-3d-btn bsz-pyq-3d-na">
+                        <span>${item.label}</span>
+                        <span class="bsz-pyq-na-pill" style="background:#fef3c7;color:#92400e;">SOON</span>
+                    </span>
+                </div>
+            `;
+        }
+
+        const solvedBtn = item.solved
+            ? `<a href="${item.solved}" target="_blank" class="bsz-pyq-3d-btn bsz-pyq-3d-solved">Solved Paper ${item.label}</a>`
+            : `<span class="bsz-pyq-3d-btn bsz-pyq-3d-soon">SOON</span>`;
+
+        return `
+            <div class="bsz-pyq-row-3d">
+                <div class="bsz-pyq-actions-3d">
+                    <a href="${item.unsolved}" target="_blank" class="bsz-pyq-3d-btn bsz-pyq-3d-unsolved">Unsolved Paper ${item.label}</a>
+                    ${solvedBtn}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const isDark = document.body.classList.contains('dark-mode');
+    Swal.fire({
+        width: 'min(95vw, 560px)',
+        customClass: { popup: 'bsz-study-popup' },
+        html: `
+            ${buildStudyPopupHeader(
+                'pyq-theme',
+                'VBU Exam Archive',
+                `Semester ${sem} PYQ Papers`,
+                'Unsolved Paper (Free) & Solved Paper (Paid UPI)'
+            )}
+            <div class="bsz-popup-scroll">${pyqItems}</div>
+        `,
+        didOpen: (popup) => bindPopupCloseFallback(popup),
+        showConfirmButton: false,
+        showCloseButton: false,
+        allowEscapeKey: true,
+        allowOutsideClick: true,
+        background: isDark ? '#0f172a' : '#f8fafc',
+        color: isDark ? '#f8fafc' : '#0f172a'
+    });
+}
+
 
 // ==================== MASTER NOTES POPUP ENGINE ====================
 function openNotesPopup(sem) {
@@ -1076,10 +1253,8 @@ document.addEventListener("keydown", function(e) {
     }
 });
 
-setTimeout(() => {
-    showCoachingAdPopup();
-}, 1500);
-
+// Ab Ad ko direct timer se nahi, balki script2.js ke Popup Queue Manager se chalayenge
+window.BSZ_COACHING_AD_TRIGGER = showCoachingAdPopup;
 // =========================================================================
 // 🚀 MASTER PRODUCTION ENGINE: GATEWAY, VALIDATION & ADMIN DIRECTORY
 // =========================================================================
