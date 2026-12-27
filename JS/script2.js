@@ -787,7 +787,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-const BSZ_PAID_NOTES_MAP = {
+/*const BSZ_PAID_NOTES_MAP = {
     "Notes/sem1/F1001.html": { sem: 1, title: "Business Communication (F1001)" },
     "Notes/sem1/C1005.html": { sem: 1, title: "Programming in C (C1005)" },
     "Notes/sem2/C2003.html": { sem: 2, title: "Database Management System (C2003)" },
@@ -795,6 +795,73 @@ const BSZ_PAID_NOTES_MAP = {
     "Notes/sem3/C3001.html": { sem: 3, title: "Data Structure Using C (C3001)" },
     "Notes/sem3/C3002.html": { sem: 3, title: "Java Programming (C3002)" },
     "Notes/sem5/C5001.html": { sem: 5, title: "Internet Concept & Web Design(C5001)" }
+};*/
+
+const BSZ_PAID_NOTES_MAP = {
+    // Existing Notes (unchanged)
+    "Notes/sem1/F1001.html": { sem: 1, title: "Business Communication (F1001)" },
+    "Notes/sem1/C1005.html": { sem: 1, title: "Programming in C (C1005)" },
+    "Notes/sem2/C2003.html": { sem: 2, title: "Database Management System (C2003)" },
+    "Notes/sem2/C2004.html": { sem: 2, title: "OOP Using C++ (C2004)" },
+    "Notes/sem3/C3001.html": { sem: 3, title: "Data Structure Using C (C3001)" },
+    "Notes/sem3/C3002.html": { sem: 3, title: "Java Programming (C3002)" },
+    "Notes/sem5/C5001.html": { sem: 5, title: "Internet Concept & Web Design(C5001)" },
+
+    // Solved PYQ PDFs (Paid UPI + Admin Approval)
+    "PYQ/sem1/solved/2016_19.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem1/solved/2017_20.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem1/solved/2019_22.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2019-2022)" },
+    "PYQ/sem1/solved/2021_24.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem1/solved/2022_25.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem1/solved/2023_26.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2023-2026)" },
+    "PYQ/sem1/solved/2024_27.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2024-2027)" },
+    "PYQ/sem1/solved/2025_28.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2025-2028)" },
+
+    "PYQ/sem2/solved/2016_19.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem2/solved/2017_20.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem2/solved/2018_21.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2018-2021)" },
+    "PYQ/sem2/solved/2020_23.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem2/solved/2021_24.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem2/solved/2022_25.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem2/solved/2023_26.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2023-2026)" },
+    "PYQ/sem2/solved/2024_27.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2024-2027)" },
+    "PYQ/sem2/solved/2025_28.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2025-2028)" },
+
+    "PYQ/sem3/solved/2015_18.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2015-2018)" },
+    "PYQ/sem3/solved/2016_19.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem3/solved/2017_20.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem3/solved/2020_23.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem3/solved/2021_24.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem3/solved/2022_25.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem3/solved/2023_26.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2023-2026)" },
+    "PYQ/sem3/solved/2024_27.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2024-2027)" },
+
+    "PYQ/sem4/solved/2015_18.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2015-2018)" },
+    "PYQ/sem4/solved/2016_19.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem4/solved/2017_20.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem4/solved/2018_21.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2018-2021)" },
+    "PYQ/sem4/solved/2019_22.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2019-2022)" },
+    "PYQ/sem4/solved/2020_23.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem4/solved/2021_24.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem4/solved/2022_25.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem4/solved/2023_26.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2023-2026)" },
+
+    "PYQ/sem5/solved/2016_19.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem5/solved/2019_22.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2019-2022)" },
+    "PYQ/sem5/solved/2020_23.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem5/solved/2021_24.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem5/solved/2022_25.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem5/solved/2023_26.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2023-2026)" },
+
+    "PYQ/sem6/solved/2015_18.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2015-2018)" },
+    "PYQ/sem6/solved/2016_19.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem6/solved/2017_20.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem6/solved/2018_21.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2018-2021)" },
+    "PYQ/sem6/solved/2019_22.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2019-2022)" },
+    "PYQ/sem6/solved/2020_23.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem6/solved/2021_24.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem6/solved/2022_25.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem6/solved/2023_26.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2023-2026)" }
 };
 
 const FIREBASE_DB_ROOT = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -830,7 +897,6 @@ async function getFileSha256(file) {
     const digest = await crypto.subtle.digest("SHA-256", buf);
     return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
-
 function showInPopupAlert(titleText, detailText) {
     const box = document.getElementById("bsz-ocr-alert-box");
     if (!box) return;
