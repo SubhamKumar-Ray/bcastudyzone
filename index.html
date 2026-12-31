@@ -346,12 +346,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 <a href="https://jac.jharkhand.gov.in/" target="_blank">JAC</a>
             </div>
         </div>
-		<!-- ⏳ LIVE COUNTDOWN TIMER BANNER (NEW YEAR / EXAM DAY) -->
-<div id="bszLiveCountdownBar" style="display:none; background:linear-gradient(90deg, #0f172a, #1e1b4b, #0f172a); color:#fff; padding:9px 14px; text-align:center; font-family:'Poppins', sans-serif; border-bottom:2px solid #ffd700; position:relative; z-index:1001;">
-    <span id="bszCdLabel" style="font-size:1.3rem; font-weight:700; color:#fde047; margin-right:8px;">
-        🎉 Upcoming Celebration:
+		<!-- ⏳ LIVE COUNTDOWN TIMER BANNER (DYNAMIC THEME + ICON) -->
+<div id="bszLiveCountdownBar" style="display:none; background:linear-gradient(90deg, #0f172a, #1e1b4b, #0f172a); color:#fff; padding:9px 14px; text-align:center; font-family:'Poppins', sans-serif; border-bottom:2px solid #ffd700; position:relative; z-index:1001; transition:all 0.3s ease;">
+    <span id="bszCdIcon" style="font-size:1.5rem; margin-right:6px; vertical-align:middle;">🎉</span>
+    <span id="bszCdLabel" style="font-size:1.3rem; font-weight:700; color:#fde047; margin-right:8px; vertical-align:middle;">
+        Upcoming Celebration:
     </span>
-    <span id="bszCdTimer" style="display:inline-block; background:rgba(255,215,0,0.16); border:1px solid #ffd700; color:#00f7ff; font-family:monospace; font-size:1.45rem; font-weight:900; padding:3px 12px; border-radius:8px; letter-spacing:1px;">
+    <span id="bszCdTimer" style="display:inline-block; background:rgba(255,215,0,0.16); border:1px solid #ffd700; color:#00f7ff; font-family:monospace; font-size:1.45rem; font-weight:900; padding:3px 12px; border-radius:8px; letter-spacing:1px; vertical-align:middle;">
         00:00:00
     </span>
 </div>
@@ -2076,6 +2077,18 @@ function scrollToTopMatrix() {
 											<option value="rakshabandhan">🧵 Rakshabandhan (Rakhi + Confetti)</option>
 										</select>
 									</div>
+									<div>
+											<label style="font-weight:700;">Target Semester (Exam kisko dikhana hai?):</label>
+											<select id="erpCelTargetSem" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+												<option value="ALL">👥 All Semesters (Holidays / Sabke liye)</option>
+												<option value="Semester 1">📘 Semester 1 Only</option>
+												<option value="Semester 2">📘 Semester 2 Only</option>
+												<option value="Semester 3">📘 Semester 3 Only</option>
+												<option value="Semester 4">📘 Semester 4 Only</option>
+												<option value="Semester 5">📘 Semester 5 Only</option>
+												<option value="Semester 6">📘 Semester 6 Only</option>
+											</select>
+										</div>
 								</div>
 
 								<input type="text" id="erpCelTitle" placeholder="3D Big Text (e.g. 2027, C LANGUAGE, JAVA)" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
@@ -2521,8 +2534,8 @@ document.addEventListener("DOMContentLoaded", function () {
     <div id="bszCelContent" style="position:relative; z-index:3; max-width:680px; width:100%; animation: bszCelZoomIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
         
         <!-- Auto-Generated 3D SVG Icon (Bina kisi photo ke) -->
-        <div id="bszCelAutoArt" style="margin:0 auto 14px auto; width:130px; height:130px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 0 25px rgba(255,215,0,0.65)); animation:bsz3dSpinFloat 4s ease-in-out infinite;">
-        </div>
+        <div id="bszCelAutoArt" style="margin:0 auto 14px auto; width:240px; height:165px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 0 25px rgba(255,215,0,0.65)); animation:bsz3dSpinFloat 4s ease-in-out infinite;">
+		</div>
 
         <!-- Badge -->
         <div id="bszCelBadge" style="display:inline-block; padding:6px 18px; background:rgba(255,215,0,0.15); border:1px solid #ffd700; color:#ffd700; border-radius:50px; font-size:1.2rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:14px;">
