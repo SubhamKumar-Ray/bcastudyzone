@@ -3054,3 +3054,177 @@ window.openWhatsAppChannelDirect = function (e) {
         setTimeout(loadAndTriggerCelebration, 1000);
     });
 })();
+
+
+// =========================================================================
+// 🔊 AUTO FIREWORK SOUND ENGINE (NO MP3 NEEDED) + LIVE COUNTDOWN TIMER
+// =========================================================================
+window.BSZ_CEL_SOUND_ENABLED = true;
+let bszAudioCtx = null;
+
+function getAudioContext() {
+    if (!bszAudioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) bszAudioCtx = new AudioCtx();
+    }
+    if (bszAudioCtx && bszAudioCtx.state === "suspended") {
+        bszAudioCtx.resume().catch(() => {});
+    }
+    return bszAudioCtx;
+}
+
+// Crisp Patakha / Firework Burst Sound Generator
+window.playBszFireworkSound = function () {
+    if (!window.BSZ_CEL_SOUND_ENABLED) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    try {
+        const bufferSize = ctx.sampleRate * 0.28;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.06));
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 900 + Math.random() * 700;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+    } catch (e) {}
+};
+
+// Mute / Unmute Toggle
+window.toggleBszCelSound = function () {
+    window.BSZ_CEL_SOUND_ENABLED = !window.BSZ_CEL_SOUND_ENABLED;
+    const btn = document.getElementById("bszCelSoundBtn");
+    if (btn) {
+        btn.innerText = window.BSZ_CEL_SOUND_ENABLED ? "🔊 Sound ON" : "🔇 Sound OFF";
+        btn.style.background = window.BSZ_CEL_SOUND_ENABLED
+            ? "rgba(255,255,255,0.15)"
+            : "rgba(239,68,68,0.4)";
+    }
+    if (window.BSZ_CEL_SOUND_ENABLED) {
+        window.playBszFireworkSound();
+    }
+};
+
+// Celebration open hone par apne aap halka patakha sound bajao
+(function hookSoundToCelebration() {
+    let soundInterval = null;
+    const origShow = window.showBszCelebration;
+    const origClose = window.closeBszCelebration;
+
+    if (typeof origShow === "function") {
+        window.showBszCelebration = function () {
+            const res = origShow.apply(this, arguments);
+            window.playBszFireworkSound();
+            if (soundInterval) clearInterval(soundInterval);
+            soundInterval = setInterval(() => {
+                const ov = document.getElementById("bszCelebrationOverlay");
+                if (ov && ov.style.display === "flex") {
+                    window.playBszFireworkSound();
+                } else {
+                    clearInterval(soundInterval);
+                    soundInterval = null;
+                }
+            }, 1300);
+            return res;
+        };
+    }
+
+    if (typeof origClose === "function") {
+        window.closeBszCelebration = function () {
+            if (soundInterval) {
+                clearInterval(soundInterval);
+                soundInterval = null;
+            }
+            return origClose.apply(this, arguments);
+        };
+    }
+})();
+
+// ⏳ Live Countdown Timer (Firebase Schedule se Agle Event ko auto-detect karega)
+(function startBszLiveCountdown() {
+    const FB_CEL_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/celebrationSchedule.json";
+    let countdownTimerId = null;
+
+    function pad(n) {
+        return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+    }
+
+    async function initCountdown() {
+        const bar = document.getElementById("bszLiveCountdownBar");
+        const labelEl = document.getElementById("bszCdLabel");
+        const timerEl = document.getElementById("bszCdTimer");
+        if (!bar || !labelEl || !timerEl) return;
+
+        let events = [];
+        try {
+            const res = await fetch(FB_CEL_URL, { cache: "no-store" });
+            const data = await res.json();
+            if (data && data.enabled === false) {
+                bar.style.display = "none";
+                return;
+            }
+            if (data && Array.isArray(data.events)) events = data.events;
+        } catch (e) {}
+
+        // Default agar Firebase me abhi koi event save na ho (New Year 2027)
+        if (events.length === 0) {
+            events = [{ date: "2027-01-01", title: "NEW YEAR 2027" }];
+        }
+
+        const now = new Date();
+        // Aane wala sabse kareebi event dhundho
+        const upcoming = events
+            .map(ev => ({
+                ...ev,
+                targetMs: new Date(`${ev.date}T00:00:00`).getTime()
+            }))
+            .filter(ev => !isNaN(ev.targetMs) && ev.targetMs > now.getTime())
+            .sort((a, b) => a.targetMs - b.targetMs)[0];
+
+        if (!upcoming) {
+            bar.style.display = "none";
+            return;
+        }
+
+        bar.style.display = "block";
+        labelEl.innerText = `⏳ ${upcoming.title} starts in:`;
+
+        function tick() {
+            const diff = upcoming.targetMs - Date.now();
+            if (diff <= 0) {
+                timerEl.innerText = "🎉 CELEBRATION LIVE!";
+                clearInterval(countdownTimerId);
+                return;
+            }
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            timerEl.innerText = days > 0
+                ? `${days}d ${pad(hrs)}h : ${pad(mins)}m : ${pad(secs)}s`
+                : `${pad(hrs)}h : ${pad(mins)}m : ${pad(secs)}s`;
+        }
+
+        tick();
+        if (countdownTimerId) clearInterval(countdownTimerId);
+        countdownTimerId = setInterval(tick, 1000);
+    }
+
+    document.addEventListener("DOMContentLoaded", initCountdown);
+})();
