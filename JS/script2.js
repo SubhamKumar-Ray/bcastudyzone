@@ -817,51 +817,51 @@ const BSZ_PAID_NOTES_MAP = {
     "PYQ/sem1/solved/2024_27.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2024-2027)" },
     "PYQ/sem1/solved/2025_28.html": { sem: 1, title: "Sem 1 Solved PYQ PDF (2025-2028)" },
 
-    "PYQ/sem2/solved/2016_19.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2016-2019)" },
-    "PYQ/sem2/solved/2017_20.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2017-2020)" },
-    "PYQ/sem2/solved/2018_21.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2018-2021)" },
-    "PYQ/sem2/solved/2020_23.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2020-2023)" },
-    "PYQ/sem2/solved/2021_24.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2021-2024)" },
-    "PYQ/sem2/solved/2022_25.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2022-2025)" },
-    "PYQ/sem2/solved/2023_26.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2023-2026)" },
-    "PYQ/sem2/solved/2024_27.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2024-2027)" },
-    "PYQ/sem2/solved/2025_28.pdf": { sem: 2, title: "Sem 2 Solved PYQ PDF (2025-2028)" },
+    "PYQ/sem2/solved/2016_19.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem2/solved/2017_20.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem2/solved/2018_21.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2018-2021)" },
+    "PYQ/sem2/solved/2020_23.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem2/solved/2021_24.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem2/solved/2022_25.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem2/solved/2023_26.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2023-2026)" },
+    "PYQ/sem2/solved/2024_27.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2024-2027)" },
+    "PYQ/sem2/solved/2025_28.html": { sem: 2, title: "Sem 2 Solved PYQ PDF (2025-2028)" },
 
-    "PYQ/sem3/solved/2015_18.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2015-2018)" },
-    "PYQ/sem3/solved/2016_19.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2016-2019)" },
-    "PYQ/sem3/solved/2017_20.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2017-2020)" },
-    "PYQ/sem3/solved/2020_23.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2020-2023)" },
-    "PYQ/sem3/solved/2021_24.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2021-2024)" },
-    "PYQ/sem3/solved/2022_25.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2022-2025)" },
-    "PYQ/sem3/solved/2023_26.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2023-2026)" },
-    "PYQ/sem3/solved/2024_27.pdf": { sem: 3, title: "Sem 3 Solved PYQ PDF (2024-2027)" },
+    "PYQ/sem3/solved/2015_18.html": { sem: 3, title: "Sem 3 Solved PYQ PDF (2015-2018)" },
+    "PYQ/sem3/solved/2016_19.html": { sem: 3, title: "Sem 3 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem3/solved/2017_20.html": { sem: 3, title: "Sem 3 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem3/solved/2020_23.html": { sem: 3, title: "Sem 3 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem3/solved/2021_24.html": { sem: 3, title: "Sem 3 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem3/solved/2022_25.html": { sem: 3, title: "Sem 3 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem3/solved/2023_26.html": { sem: 3, title: "Sem 3 Solved PYQ PDF (2023-2026)" },
+    "PYQ/sem3/solved/2024_27.html": { sem: 3, title: "Sem 3 Solved PYQ PDF (2024-2027)" },
 
-    "PYQ/sem4/solved/2015_18.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2015-2018)" },
-    "PYQ/sem4/solved/2016_19.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2016-2019)" },
-    "PYQ/sem4/solved/2017_20.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2017-2020)" },
-    "PYQ/sem4/solved/2018_21.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2018-2021)" },
-    "PYQ/sem4/solved/2019_22.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2019-2022)" },
-    "PYQ/sem4/solved/2020_23.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2020-2023)" },
-    "PYQ/sem4/solved/2021_24.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2021-2024)" },
-    "PYQ/sem4/solved/2022_25.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2022-2025)" },
-    "PYQ/sem4/solved/2023_26.pdf": { sem: 4, title: "Sem 4 Solved PYQ PDF (2023-2026)" },
+    "PYQ/sem4/solved/2015_18.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2015-2018)" },
+    "PYQ/sem4/solved/2016_19.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem4/solved/2017_20.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem4/solved/2018_21.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2018-2021)" },
+    "PYQ/sem4/solved/2019_22.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2019-2022)" },
+    "PYQ/sem4/solved/2020_23.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem4/solved/2021_24.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem4/solved/2022_25.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem4/solved/2023_26.html": { sem: 4, title: "Sem 4 Solved PYQ PDF (2023-2026)" },
 
-    "PYQ/sem5/solved/2016_19.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2016-2019)" },
-    "PYQ/sem5/solved/2019_22.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2019-2022)" },
-    "PYQ/sem5/solved/2020_23.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2020-2023)" },
-    "PYQ/sem5/solved/2021_24.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2021-2024)" },
-    "PYQ/sem5/solved/2022_25.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2022-2025)" },
-    "PYQ/sem5/solved/2023_26.pdf": { sem: 5, title: "Sem 5 Solved PYQ PDF (2023-2026)" },
+    "PYQ/sem5/solved/2016_19.html": { sem: 5, title: "Sem 5 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem5/solved/2019_22.html": { sem: 5, title: "Sem 5 Solved PYQ PDF (2019-2022)" },
+    "PYQ/sem5/solved/2020_23.html": { sem: 5, title: "Sem 5 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem5/solved/2021_24.html": { sem: 5, title: "Sem 5 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem5/solved/2022_25.html": { sem: 5, title: "Sem 5 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem5/solved/2023_26.html": { sem: 5, title: "Sem 5 Solved PYQ PDF (2023-2026)" },
 
-    "PYQ/sem6/solved/2015_18.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2015-2018)" },
-    "PYQ/sem6/solved/2016_19.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2016-2019)" },
-    "PYQ/sem6/solved/2017_20.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2017-2020)" },
-    "PYQ/sem6/solved/2018_21.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2018-2021)" },
-    "PYQ/sem6/solved/2019_22.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2019-2022)" },
-    "PYQ/sem6/solved/2020_23.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2020-2023)" },
-    "PYQ/sem6/solved/2021_24.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2021-2024)" },
-    "PYQ/sem6/solved/2022_25.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2022-2025)" },
-    "PYQ/sem6/solved/2023_26.pdf": { sem: 6, title: "Sem 6 Solved PYQ PDF (2023-2026)" }
+    "PYQ/sem6/solved/2015_18.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2015-2018)" },
+    "PYQ/sem6/solved/2016_19.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2016-2019)" },
+    "PYQ/sem6/solved/2017_20.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2017-2020)" },
+    "PYQ/sem6/solved/2018_21.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2018-2021)" },
+    "PYQ/sem6/solved/2019_22.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2019-2022)" },
+    "PYQ/sem6/solved/2020_23.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2020-2023)" },
+    "PYQ/sem6/solved/2021_24.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2021-2024)" },
+    "PYQ/sem6/solved/2022_25.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2022-2025)" },
+    "PYQ/sem6/solved/2023_26.html": { sem: 6, title: "Sem 6 Solved PYQ PDF (2023-2026)" }
 };
 
 const FIREBASE_DB_ROOT = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -2607,5 +2607,450 @@ window.openWhatsAppChannelDirect = function (e) {
         setTimeout(() => {
             runSmartPopupQueue();
         }, 2000);
+    });
+})();
+
+
+// =========================================================================
+// 🎆 MULTI-EVENT AUTO 3D FESTIVAL & EXAM ENGINE (SHOWS ON EVERY REFRESH)
+// =========================================================================
+(function bszMultiCelebrationEngine() {
+    const FB_CEL_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/celebrationSchedule.json";
+    let animFrameId = null;
+
+    // Local memory list of events (Date-wise)
+    let celState = {
+        enabled: true,
+        events: [
+            {
+                id: "ev_ny_2027",
+                date: "2027-01-01",
+                theme: "newyear",
+                title: "2027",
+                subtitle: "Happy New Year 2027!",
+                message: "Naya saal aap sabhi BCA students ke liye safalta aur khushiyan lekar aaye!"
+            }
+        ]
+    };
+
+    const THEMES = {
+        newyear: {
+            badge: "✨ HAPPY NEW YEAR CELEBRATION ✨",
+            bg: "radial-gradient(circle at center, #1e1b4b 0%, #020617 100%)",
+            titleColor: "#ffd700",
+            effect: "fireworks",
+            defaultTitle: "2027",
+            defaultSub: "Wishing You a Prosperous & Successful New Year!",
+            defaultMsg: "नया साल आपके और आपके परिवार के लिए नई उम्मीदें, उत्तम स्वास्थ्य और शैक्षणिक सफलता लेकर आए।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><polygon points="60,8 74,42 110,44 82,68 92,104 60,84 28,104 38,68 10,44 46,42" fill="#ffd700" stroke="#fff" stroke-width="2"/><circle cx="60" cy="60" r="14" fill="#00f7ff"/></svg>`
+        },
+        exam: {
+            badge: "🎓 BEST OF LUCK • EXAM DAY SPECIAL",
+            bg: "radial-gradient(circle at center, #0f172a 0%, #030712 100%)",
+            titleColor: "#00ff88",
+            effect: "fireworks",
+            defaultTitle: "C LANGUAGE",
+            defaultSub: "Best Wishes for Your Examination Success!",
+            defaultMsg: "आपकी मेहनत और तैयारी अवश्य सफल होगी। पूरे आत्मविश्वास के साथ परीक्षा दें, हार्दिक शुभकामनाएँ!",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><rect x="18" y="24" width="84" height="58" rx="8" fill="#1e293b" stroke="#00ff88" stroke-width="4"/><path d="M44 44 L32 53 L44 62 M76 44 L88 53 L76 62 M65 40 L55 66" stroke="#00f7ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M10 88 H110 L102 98 H18 Z" fill="#00ff88"/></svg>`
+        },
+        diwali: {
+            badge: "🪔 SHUBH DEEPAWALI • FESTIVAL OF LIGHTS",
+            bg: "radial-gradient(circle at center, #451a03 0%, #090302 100%)",
+            titleColor: "#fbbf24",
+            effect: "fireworks",
+            defaultTitle: "HAPPY DIWALI",
+            defaultSub: "Wishing You a Bright & Joyous Deepawali!",
+            defaultMsg: "दीपों का यह पावन पर्व आपके जीवन में सुख, शांति, समृद्धि और उज्ज्वल भविष्य का प्रकाश लेकर आए।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><path d="M60 14 C75 36 82 52 60 66 C38 52 45 36 60 14 Z" fill="#fde047" stroke="#f97316" stroke-width="3"/><path d="M18 68 Q60 112 102 68 Q82 78 60 78 Q38 78 18 68 Z" fill="#d97706" stroke="#ffd700" stroke-width="3"/></svg>`
+        },
+        holi: {
+            badge: "🎨 HAPPY HOLI • FESTIVAL OF COLORS",
+            bg: "radial-gradient(circle at center, #3b0764 0%, #0f172a 100%)",
+            titleColor: "#f472b6",
+            effect: "confetti",
+            defaultTitle: "HAPPY HOLI",
+            defaultSub: "Wishing You a Vibrant & Joyful Holi!",
+            defaultMsg: "रंगों का यह त्योहार आपके जीवन में खुशहाली, नई ऊर्जा और सफलता के अनेक रंग भर दे।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><circle cx="46" cy="48" r="24" fill="#ec4899"/><circle cx="76" cy="54" r="22" fill="#06b6d4"/><circle cx="60" cy="76" r="22" fill="#facc15"/><circle cx="60" cy="56" r="14" fill="#22c55e"/></svg>`
+        },
+        saraswati: {
+            badge: "🌼 BASANT PANCHAMI • SARASWATI PUJA",
+            bg: "radial-gradient(circle at center, #422006 0%, #1c1917 100%)",
+            titleColor: "#fde047",
+            effect: "flowers",
+            defaultTitle: "SARASWATI PUJA",
+            defaultSub: "Warm Wishes on Basant Panchami!",
+            defaultMsg: "माँ सरस्वती आप सभी विद्यार्थियों को ज्ञान, विवेक और हर परीक्षा में उत्कृष्ट सफलता का आशीर्वाद प्रदान करें।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><path d="M60 22 C74 42 74 68 60 88 C46 68 46 42 60 22 Z" fill="#f472b6"/><path d="M60 88 C32 82 22 60 24 38 C42 48 54 66 60 88 Z" fill="#fb7185"/><path d="M60 88 C88 82 98 60 96 38 C78 48 66 66 60 88 Z" fill="#fb7185"/><ellipse cx="60" cy="94" rx="40" ry="10" fill="#22c55e"/></svg>`
+        },
+        independence: {
+            badge: "🇮🇳 PROUD TO BE INDIAN • JAI HIND",
+            bg: "radial-gradient(circle at center, #0c4a6e 0%, #020617 100%)",
+            titleColor: "#ff9933",
+            effect: "tricolor",
+            defaultTitle: "JAI HIND",
+            defaultSub: "Saluting the Spirit of Our Great Nation!",
+            defaultMsg: "देश के गौरवशाली भविष्य और आप सभी विद्यार्थियों को इस राष्ट्रीय पर्व की हार्दिक शुभकामनाएँ।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><rect x="16" y="26" width="88" height="22" rx="4" fill="#ff9933"/><rect x="16" y="48" width="88" height="22" fill="#ffffff"/><rect x="16" y="70" width="88" height="22" rx="4" fill="#138808"/><circle cx="60" cy="59" r="9" fill="none" stroke="#000080" stroke-width="2.5"/></svg>`
+        },
+        eid: {
+            badge: "🌙 EID MUBARAK • PEACE & JOY",
+            bg: "radial-gradient(circle at center, #064e3b 0%, #020617 100%)",
+            titleColor: "#ffd700",
+            effect: "fireworks",
+            defaultTitle: "EID MUBARAK",
+            defaultSub: "Wishing You Peace, Happiness & Prosperity!",
+            defaultMsg: "ईद का यह मुबारक अवसर आपके जीवन में खुशियाँ, भाईचारा और कामयाबी लेकर आए।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><path d="M72 22 A36 36 0 1 0 88 86 A28 28 0 1 1 72 22 Z" fill="#ffd700"/><polygon points="84,32 88,42 98,42 90,48 93,58 84,52 75,58 78,48 70,42 80,42" fill="#ffffff"/></svg>`
+        },
+		chhath: {
+            badge: "🌅 CHHATH PUJA • MAHA PARV",
+            bg: "radial-gradient(circle at center, #7c2d12 0%, #0c0a09 100%)",
+            titleColor: "#fbbf24",
+            effect: "flowers",
+            defaultTitle: "CHHATH PUJA",
+            defaultSub: "Warm Wishes on the Auspicious Occasion of Chhath Puja!",
+            defaultMsg: "छठ मैया और सूर्य देव आपके जीवन में सुख, शांति, उत्तम स्वास्थ्य और अपार सफलता प्रदान करें।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
+                    <circle cx="60" cy="58" r="24" fill="#fbbf24" stroke="#f97316" stroke-width="4"/>
+                    <path d="M12 78 Q60 66 108 78 L108 98 L12 98 Z" fill="#0284c7" opacity="0.85"/>
+                  </svg>`
+        },
+		durgapuja: {
+            badge: "🔱 SHUBH DURGA PUJA • JAI MATA DI",
+            bg: "radial-gradient(circle at center, #7f1d1d 0%, #1c0505 100%)",
+            titleColor: "#ffd700",
+            effect: "flowers",
+            defaultTitle: "DURGA PUJA",
+            defaultSub: "Wishing You Strength, Peace & Divine Blessings!",
+            defaultMsg: "माँ दुर्गा की असीम कृपा से आपके जीवन में सुख, समृद्धि, उत्तम स्वास्थ्य और हर कार्य में सफलता प्राप्त हो।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
+                    <path d="M60 12 L60 106" stroke="#ffd700" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M36 28 Q36 62 60 62 Q84 62 84 28" fill="none" stroke="#ffd700" stroke-width="6" stroke-linecap="round"/>
+                    <polygon points="60,6 52,22 68,22" fill="#ffd700"/>
+                    <circle cx="60" cy="40" r="7" fill="#ff3838"/>
+                  </svg>`
+        },
+        makarsankranti: {
+            badge: "🪁 HAPPY MAKAR SANKRANTI • UTTARAYAN",
+            bg: "radial-gradient(circle at center, #0c4a6e 0%, #020617 100%)",
+            titleColor: "#fde047",
+            effect: "confetti",
+            defaultTitle: "MAKAR SANKRANTI",
+            defaultSub: "Warm Wishes for New Beginnings & Endless Growth!",
+            defaultMsg: "मकर संक्रांति का यह पावन पर्व आपके जीवन में नई ऊर्जा, उत्साह, खुशियाँ और प्रगति की ऊँची उड़ान लेकर आए।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
+                    <polygon points="60,12 100,52 60,92 20,52" fill="#f97316" stroke="#fde047" stroke-width="4"/>
+                    <line x1="60" y1="12" x2="60" y2="92" stroke="#ffffff" stroke-width="2.5"/>
+                    <path d="M20 52 Q60 36 100 52" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+                    <polygon points="60,92 50,108 70,108" fill="#ec4899"/>
+                  </svg>`
+        },
+        teachersday: {
+            badge: "📚 HAPPY TEACHERS' DAY • GRATITUDE & RESPECT",
+            bg: "radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%)",
+            titleColor: "#38bdf8",
+            effect: "fireworks",
+            defaultTitle: "TEACHERS' DAY",
+            defaultSub: "Honoring the Mentors Who Shape Our Future!",
+            defaultMsg: "शिक्षक दिवस के इस पावन अवसर पर सभी आदरणीय गुरुजनों को सादर नमन, जिनके मार्गदर्शन से हमारा भविष्य उज्ज्वल बनता है।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
+                    <path d="M18 36 Q38 28 60 38 Q82 28 102 36 L102 86 Q82 76 60 86 Q38 76 18 86 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+                    <line x1="60" y1="38" x2="60" y2="86" stroke="#ffd700" stroke-width="3.5"/>
+                    <circle cx="60" cy="22" r="8" fill="#ffd700"/>
+                  </svg>`
+        },
+        rakshabandhan: {
+            badge: "🧵 HAPPY RAKSHABANDHAN • BOND OF LOVE",
+            bg: "radial-gradient(circle at center, #4a044e 0%, #0f172a 100%)",
+            titleColor: "#f472b6",
+            effect: "confetti",
+            defaultTitle: "RAKSHABANDHAN",
+            defaultSub: "Celebrating the Eternal Bond of Love & Trust!",
+            defaultMsg: "रक्षाबंधन का यह पवित्र पर्व भाई-बहन के अटूट प्रेम, विश्वास और जीवन भर साथ निभाने की खुशियाँ लेकर आए।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
+                    <line x1="10" y1="60" x2="110" y2="60" stroke="#ffd700" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="60" cy="60" r="24" fill="#ec4899" stroke="#ffd700" stroke-width="4"/>
+                    <circle cx="60" cy="60" r="12" fill="#fde047" stroke="#ffffff" stroke-width="2"/>
+                    <circle cx="60" cy="60" r="5" fill="#dc2626"/>
+                  </svg>`
+        },
+        christmas: {
+            badge: "🎄 MERRY CHRISTMAS & JOY",
+            bg: "radial-gradient(circle at center, #7f1d1d 0%, #020617 100%)",
+            titleColor: "#4ade80",
+            effect: "snow",
+            defaultTitle: "MERRY CHRISTMAS",
+            defaultSub: "Warm Greetings & Season's Best Wishes!",
+            defaultMsg: "क्रिसमस का यह पावन पर्व आपके जीवन में आनंद, प्रेम और नई सफलताएँ लेकर आए।",
+            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><polygon points="60,18 28,62 92,62" fill="#16a34a"/><polygon points="60,42 22,90 98,90" fill="#15803d"/><rect x="52" y="90" width="16" height="16" fill="#78350f"/><circle cx="60" cy="18" r="6" fill="#ffd700"/></svg>`
+        }
+    };
+
+    function getTodayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function startCanvasEffect(effectType) {
+        const canvas = document.getElementById("bszCelebrationCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        let colors = ["#ffd700", "#ff3838", "#00f7ff", "#00ff88", "#ff00aa", "#ff9f1a", "#ffffff"];
+        if (effectType === "tricolor") colors = ["#ff9933", "#ffffff", "#138808"];
+        if (effectType === "snow") colors = ["#ffffff", "#e0f2fe", "#bae6fd"];
+        if (effectType === "flowers") colors = ["#f59e0b", "#fde047", "#fb7185", "#fb923c"];
+
+        function spawnFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.55) + 40;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 42; i++) {
+                const angle = (Math.PI * 2 * i) / 42;
+                const speed = Math.random() * 4.5 + 1.5;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color,
+                    size: Math.random() * 3 + 1.5,
+                    gravity: 0.06
+                });
+            }
+        }
+
+        function spawnFalling() {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: -20,
+                vx: (Math.random() - 0.5) * 2,
+                vy: effectType === "snow" ? Math.random() * 2 + 1 : Math.random() * 3 + 1.8,
+                alpha: 1,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                size: effectType === "flowers" ? Math.random() * 7 + 5 : Math.random() * 5 + 3.5,
+                rot: Math.random() * Math.PI
+            });
+        }
+
+        let tick = 0;
+        function animate() {
+            tick++;
+            if (effectType === "fireworks") {
+                ctx.fillStyle = "rgba(2, 6, 23, 0.22)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                if (tick % 30 === 0 || tick === 1) spawnFirework();
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (tick % 3 === 0) spawnFalling();
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (effectType === "fireworks") {
+                    p.vy += p.gravity;
+                    p.alpha -= 0.015;
+                } else if (p.y > canvas.height + 20) {
+                    p.alpha = 0;
+                }
+                if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                if (effectType === "flowers") ctx.ellipse(p.x, p.y, p.size, p.size * 0.55, p.rot || 0, 0, Math.PI * 2);
+                else if (effectType === "confetti" || effectType === "tricolor") ctx.rect(p.x, p.y, p.size, p.size * 0.55);
+                else ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            animFrameId = requestAnimationFrame(animate);
+        }
+        animate();
+    }
+
+    window.applyCelebrationThemePreset = function () {
+        const key = document.getElementById("erpCelTheme")?.value || "newyear";
+        const t = THEMES[key] || THEMES.newyear;
+        const titleEl = document.getElementById("erpCelTitle");
+        const subEl = document.getElementById("erpCelSubtitle");
+        const msgEl = document.getElementById("erpCelMessage");
+        if (titleEl) titleEl.value = t.defaultTitle;
+        if (subEl) subEl.value = t.defaultSub;
+        if (msgEl) msgEl.value = t.defaultMsg;
+    };
+
+    window.closeBszCelebration = function () {
+        const overlay = document.getElementById("bszCelebrationOverlay");
+        if (overlay) overlay.style.display = "none";
+        if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+    };
+
+    window.showBszCelebration = function (ev) {
+        const overlay = document.getElementById("bszCelebrationOverlay");
+        if (!overlay || !ev) return;
+
+        const theme = THEMES[ev.theme] || THEMES.newyear;
+        const studentName = localStorage.getItem("student_tracked_name") || "Student";
+
+        overlay.style.background = theme.bg;
+        document.getElementById("bszCelAutoArt").innerHTML = theme.svg;
+        document.getElementById("bszCelBadge").innerText = theme.badge;
+
+        const titleEl = document.getElementById("bszCelTitle");
+        titleEl.innerText = ev.title || theme.defaultTitle;
+        titleEl.style.color = theme.titleColor;
+
+        document.getElementById("bszCelSubtitle").innerText = `${ev.subtitle || theme.defaultSub}${studentName !== "Student" ? " — " + studentName : ""}`;
+        document.getElementById("bszCelMessage").innerText = ev.message || theme.defaultMsg;
+
+        overlay.style.display = "flex";
+        startCanvasEffect(theme.effect);
+
+        // 8 second baad auto-close (student chahe to Skip button se pehle band kare)
+        setTimeout(() => {
+            if (overlay.style.display === "flex") window.closeBszCelebration();
+        }, 8000);
+    };
+
+    // Admin list render helper
+    function renderEventsListUI() {
+        const box = document.getElementById("erpCelEventsList");
+        if (!box) return;
+
+        const list = Array.isArray(celState.events) ? celState.events : [];
+        if (list.length === 0) {
+            box.innerHTML = `<p style="color:#64748b; margin:0;">Abhi koi festival ya exam date add nahi hai.</p>`;
+            return;
+        }
+
+        // Date ke hisab se sort karo
+        list.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+        box.innerHTML = list.map((ev, idx) => `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #cbd5e1; border-left:4px solid #1e2a78; border-radius:8px; padding:8px 10px;">
+                <div style="text-align:left; min-width:0;">
+                    <strong style="color:#0f172a;">📅 ${ev.date} — ${ev.title}</strong>
+                    <div style="font-size:1rem; color:#475569;">${ev.theme.toUpperCase()} • ${ev.subtitle || ""}</div>
+                </div>
+                <div style="display:flex; gap:5px; flex-shrink:0;">
+                    <button type="button" onclick="previewSavedCelebration(${idx})" style="background:#f59e0b; color:#000; border:none; border-radius:6px; padding:4px 8px; font-weight:700; cursor:pointer;" title="Test Live">👁️</button>
+                    <button type="button" onclick="deleteCelebrationEvent(${idx})" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-weight:700; cursor:pointer;" title="Delete">🗑️</button>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    window.addCelebrationEventToList = function () {
+        const dateVal = document.getElementById("erpCelEventDate")?.value || "";
+        const themeVal = document.getElementById("erpCelTheme")?.value || "newyear";
+        const titleVal = (document.getElementById("erpCelTitle")?.value || "").trim();
+        const subVal = (document.getElementById("erpCelSubtitle")?.value || "").trim();
+        const msgVal = (document.getElementById("erpCelMessage")?.value || "").trim();
+
+        if (!dateVal || !titleVal) {
+            alert("⚠️ Date aur 3D Big Text (jaise 2027 ya C LANGUAGE) dono bharna zaroori hai!");
+            return;
+        }
+
+        if (!Array.isArray(celState.events)) celState.events = [];
+        celState.events.push({
+            id: "ev_" + Date.now(),
+            date: dateVal,
+            theme: themeVal,
+            title: titleVal,
+            subtitle: subVal,
+            message: msgVal
+        });
+
+        renderEventsListUI();
+        const st = document.getElementById("erpCelSaveStatus");
+        if (st) {
+            st.style.color = "#1e2a78";
+            st.innerText = "➕ List me add ho gaya! Ab neeche 'Save All Changes Live' dabayein.";
+        }
+    };
+
+    window.deleteCelebrationEvent = function (idx) {
+        if (!Array.isArray(celState.events)) return;
+        celState.events.splice(idx, 1);
+        renderEventsListUI();
+    };
+
+    window.previewSavedCelebration = function (idx) {
+        const ev = celState.events && celState.events[idx];
+        if (ev) window.showBszCelebration(ev);
+    };
+
+    window.previewCurrentCelebrationForm = function () {
+        window.showBszCelebration({
+            theme: document.getElementById("erpCelTheme")?.value || "newyear",
+            title: (document.getElementById("erpCelTitle")?.value || "2027").trim(),
+            subtitle: (document.getElementById("erpCelSubtitle")?.value || "Happy New Year!").trim(),
+            message: (document.getElementById("erpCelMessage")?.value || "Testing 3D Celebration!").trim()
+        });
+    };
+
+    window.saveCelebrationScheduleToFirebase = async function () {
+        celState.enabled = Boolean(document.getElementById("erpCelEnabled")?.checked);
+        const st = document.getElementById("erpCelSaveStatus");
+
+        try {
+            await fetch(FB_CEL_URL, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(celState)
+            });
+            if (st) {
+                st.style.color = "#059669";
+                st.innerText = celState.enabled
+                    ? "✅ Pura Schedule SAVE & LIVE ho gaya! (Har refresh par dikhega)"
+                    : "🛑 System OFF kar diya gaya.";
+            }
+        } catch (e) {
+            if (st) {
+                st.style.color = "#dc2626";
+                st.innerText = "❌ Save failed! Internet check karein.";
+            }
+        }
+    };
+
+    async function loadAndTriggerCelebration() {
+        try {
+            const res = await fetch(FB_CEL_URL, { cache: "no-store" });
+            const data = await res.json();
+            if (data && typeof data === "object") {
+                celState = {
+                    enabled: Boolean(data.enabled),
+                    events: Array.isArray(data.events) ? data.events : []
+                };
+            }
+        } catch (e) {}
+
+        // Admin panel me UI sync karo
+        const chk = document.getElementById("erpCelEnabled");
+        if (chk) chk.checked = Boolean(celState.enabled);
+        renderEventsListUI();
+
+        // Aaj ki date check karo (NO sessionStorage — har refresh par dikhega!)
+        if (!celState.enabled) return;
+        const today = getTodayISO();
+        const todaysEvent = (celState.events || []).find(ev => ev.date === today);
+
+        if (todaysEvent) {
+            window.showBszCelebration(todaysEvent);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        setTimeout(loadAndTriggerCelebration, 1000);
     });
 })();
