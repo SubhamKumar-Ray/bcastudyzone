@@ -550,16 +550,16 @@ document.addEventListener("DOMContentLoaded", () => {
 					<ul id="noticeList" class="vbu-notice-list">
 
 						<!-- Notice 8: Exam Date Range (04 Dec to 09 Dec 2026) -->
-						<li class="important new" data-popup="yes" data-start-date="2026-12-04" data-date="2026-12-09" data-range="04–09" data-month="DEC">
+						<li class="important new" data-popup="yes" data-start-date="2027-01-18" data-date="2027-01-29" data-range="18–29" data-month="JAN">
 							<div class="vbu-date-badge vbu-range-badge">
-								<span class="vbu-day">04–09</span>
-								<span class="vbu-month">DEC</span>
+								<span class="vbu-day">18–29</span>
+								<span class="vbu-month">JAN</span>
 							</div>
 							<div class="vbu-notice-body">
-								<span class="vbu-exam-pill">📅 EXAM: 04 DEC – 09 DEC 2026</span>
-								<span class="vbu-notice-text">BCA Semester-II Examination DateSheet Programme (04 Dec to 09 Dec 2026) – Session 2025-2028</span>
+								<span class="vbu-exam-pill">📅 EXAM: 18 JAN – 29 JAN 2026</span>
+								<span class="vbu-notice-text">BCA Semester-IV Examination DateSheet Programme (18 JAN to 29 JAN 2026) – Session 2024-2027</span>
 							</div>
-							<a href="https://www.vbu.ac.in/ftpwebapps/vbu/resources/vbu_web/notice/notice6315.pdf" target="_blank" class="notice-link">Download DateSheet</a>
+							<a href="https://www.vbu.ac.in/ftpwebapps/vbu/resources/vbu_web/notice/notice9282.pdf" target="_blank" class="notice-link">Download DateSheet</a>
 						</li>
 
 						<!-- Notice 9 -->
@@ -2030,48 +2030,115 @@ function scrollToTopMatrix() {
                         </button>
                     </div>
                 </div>
+				<!-- 🎆 MULTI-EVENT 3D FESTIVAL & EXAM SCHEDULER -->
+					<div class="erp-card" style="margin-top:16px;">
+						<h4>🎆 Festival &amp; Exam 3D Scheduler (Har Date ka Alag Theme)</h4>
+						<div style="display:flex; flex-direction:column; gap:10px; font-size:1.18rem;">
+							
+							<label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#0f172a; cursor:pointer; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+								<input type="checkbox" id="erpCelEnabled" style="transform:scale(1.25); accent-color:#1e2a78;">
+								3D Celebration System ON / OFF (Refresh par har baar dikhega)
+							</label>
+
+							<!-- Form to Add New Event -->
+							<div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+								<strong style="color:#1e2a78;">➕ Naya Festival ya Exam Date Add Karein:</strong>
+								
+								<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+									<div>
+										<label style="font-weight:700;">Date (Jis din dikhana hai):</label>
+										<input type="date" id="erpCelEventDate" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+									</div>
+									<div>
+										<label style="font-weight:700;">Auto Theme:</label>
+										<select id="erpCelTheme" onchange="applyCelebrationThemePreset()" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+											<option value="newyear">🎉 New Year (3D Star + Patakhe)</option>
+											<option value="exam">🎓 Exam Day (3D Code/Trophy + Patakhe)</option>
+											<option value="diwali">🪔 Diwali (Diya + Patakhe)</option>
+											<option value="holi">🎨 Holi (Rang + Confetti)</option>
+											<option value="saraswati">🌼 Saraswati Puja (Lotus + Flowers)</option>
+											<option value="independence">🇮🇳 15 Aug / 26 Jan (Tiranga)</option>
+											<option value="eid">🌙 Eid Mubarak (Moon + Star)</option>
+											<option value="christmas">🎄 Christmas (Tree + Snow)</option>
+											<option value="chhath">🌅 Chhath Puja (Surya Dev + Flowers)</option>
+											<option value="durgapuja">🔱 Durga Puja / Navratri (Trishul + Flowers)</option>
+											<option value="makarsankranti">🪁 Makar Sankranti (Patang + Confetti)</option>
+											<option value="teachersday">📚 Teachers' Day (Open Book + Golden Stars)</option>
+											<option value="rakshabandhan">🧵 Rakshabandhan (Rakhi + Confetti)</option>
+										</select>
+									</div>
+								</div>
+
+								<input type="text" id="erpCelTitle" placeholder="3D Big Text (e.g. 2027, C LANGUAGE, JAVA)" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+								<input type="text" id="erpCelSubtitle" placeholder="Subtitle (e.g. Happy New Year! / Congratulations!)" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+								<input type="text" id="erpCelMessage" placeholder="Message (e.g. Aapka exam shandar jaye!)" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+
+								<div style="display:flex; gap:8px;">
+									<button type="button" class="erp-btn erp-btn-success" style="flex:1; justify-content:center;" onclick="addCelebrationEventToList()">
+										➕ Add Event to Schedule
+									</button>
+									<button type="button" class="erp-btn erp-btn-warning" style="flex:1; justify-content:center;" onclick="previewCurrentCelebrationForm()">
+										👁️ Test Now (Live Preview)
+									</button>
+								</div>
+							</div>
+
+							<!-- Saved Events List -->
+							<div>
+								<strong style="color:#0f172a; display:block; margin-bottom:6px;">📅 Saved Festivals &amp; Exam Dates List:</strong>
+								<div id="erpCelEventsList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
+									<p style="color:#64748b; margin:0;">Loading saved schedule...</p>
+								</div>
+							</div>
+
+							<button type="button" class="erp-btn erp-btn-primary erp-btn-full" onclick="saveCelebrationScheduleToFirebase()">
+								💾 Save All Changes Live
+							</button>
+							<p id="erpCelSaveStatus" class="erp-status-msg"></p>
+						</div>
+					</div>
 				<!-- 📢 ANNOUNCEMENT / STUDENT FEEDBACK POPUP CONTROL (NEW) -->
-<div class="erp-card" style="margin-top:16px;">
-    <h4>📢 Student Request &amp; Announcement Popup (Admin Control)</h4>
-    <div style="display:flex; flex-direction:column; gap:10px; font-size:1.18rem;">
-        <label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#0f172a; cursor:pointer; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
-            <input type="checkbox" id="erpAnnounceEnabled" style="transform:scale(1.25); accent-color:#1e2a78;">
-            Popup ON / OFF (Student ko Website open hote hi dikhao)
-        </label>
+					<div class="erp-card" style="margin-top:16px;">
+						<h4>📢 Student Request &amp; Announcement Popup (Admin Control)</h4>
+						<div style="display:flex; flex-direction:column; gap:10px; font-size:1.18rem;">
+							<label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#0f172a; cursor:pointer; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+								<input type="checkbox" id="erpAnnounceEnabled" style="transform:scale(1.25); accent-color:#1e2a78;">
+								Popup ON / OFF (Student ko Website open hote hi dikhao)
+							</label>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div>
-                <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Countdown Timer (Seconds):</label>
-                <input type="number" id="erpAnnounceTimer" min="5" max="600" value="60" placeholder="60 = 1 min, 120 = 2 min" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
-            </div>
-            <div>
-                <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Quick Time Preset:</label>
-                <select id="erpAnnounceTimerPreset" onchange="if(this.value) document.getElementById('erpAnnounceTimer').value = this.value;" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
-                    <option value="">Select Preset</option>
-                    <option value="30">30 Seconds</option>
-                    <option value="60" selected>1 Minute (60 sec)</option>
-                    <option value="120">2 Minutes (120 sec)</option>
-                    <option value="180">3 Minutes (180 sec)</option>
-                </select>
-            </div>
-        </div>
+							<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+								<div>
+									<label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Countdown Timer (Seconds):</label>
+									<input type="number" id="erpAnnounceTimer" min="5" max="600" value="60" placeholder="60 = 1 min, 120 = 2 min" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
+								</div>
+								<div>
+									<label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Quick Time Preset:</label>
+									<select id="erpAnnounceTimerPreset" onchange="if(this.value) document.getElementById('erpAnnounceTimer').value = this.value;" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
+										<option value="">Select Preset</option>
+										<option value="30">30 Seconds</option>
+										<option value="60" selected>1 Minute (60 sec)</option>
+										<option value="120">2 Minutes (120 sec)</option>
+										<option value="180">3 Minutes (180 sec)</option>
+									</select>
+								</div>
+							</div>
 
-        <div>
-            <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Popup Title (English / Hindi):</label>
-            <input type="text" id="erpAnnounceTitle" placeholder="Portal Update & Your Feedback Matters" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
-        </div>
+							<div>
+								<label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Popup Title (English / Hindi):</label>
+								<input type="text" id="erpAnnounceTitle" placeholder="Portal Update & Your Feedback Matters" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box;">
+							</div>
 
-        <div>
-            <label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Custom Message (Khali chhodne par default professional EN + HI message dikhega):</label>
-            <textarea id="erpAnnounceMessage" rows="4" placeholder="Optional: Yahan apna custom English + Hindi message likh sakte hain..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box; resize:vertical;"></textarea>
-        </div>
+							<div>
+								<label style="font-weight:700; color:#334155; display:block; margin-bottom:4px;">Custom Message (Khali chhodne par default professional EN + HI message dikhega):</label>
+								<textarea id="erpAnnounceMessage" rows="4" placeholder="Optional: Yahan apna custom English + Hindi message likh sakte hain..." style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:1.15rem; box-sizing:border-box; resize:vertical;"></textarea>
+							</div>
 
-        <button type="button" class="erp-btn erp-btn-primary erp-btn-full" onclick="saveAnnouncementPopupConfig()">
-            💾 Save &amp; Update Live Popup Settings
-        </button>
-        <p id="erpAnnounceSaveStatus" class="erp-status-msg"></p>
-    </div>
-</div>
+							<button type="button" class="erp-btn erp-btn-primary erp-btn-full" onclick="saveAnnouncementPopupConfig()">
+								💾 Save &amp; Update Live Popup Settings
+							</button>
+							<p id="erpAnnounceSaveStatus" class="erp-status-msg"></p>
+						</div>
+					</div>
             </section>
 
         </main>
@@ -2426,5 +2493,64 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 </script>
+
+<!-- 🎆 AUTO 3D FESTIVAL & EXAM CELEBRATION OVERLAY (SHOWS ON EVERY REFRESH) -->
+<div id="bszCelebrationOverlay" style="display:none; position:fixed; inset:0; z-index:999999999; background:radial-gradient(circle at center, #0f172a 0%, #020617 100%); overflow:hidden; font-family:'Poppins', sans-serif; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:16px; box-sizing:border-box;">
+    
+    <!-- Live Fireworks / Flowers / Colors / Confetti Canvas -->
+    <canvas id="bszCelebrationCanvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;"></canvas>
+
+    <!-- Skip / Close Button -->
+    <button type="button" onclick="closeBszCelebration()" style="position:absolute; top:18px; right:18px; z-index:5; background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:8px 18px; border-radius:30px; font-size:1.3rem; font-weight:700; cursor:pointer; backdrop-filter:blur(6px);">
+        Skip &amp; Continue ✕
+    </button>
+
+    <!-- Main 3D Content Card -->
+    <div id="bszCelContent" style="position:relative; z-index:3; max-width:680px; width:100%; animation: bszCelZoomIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
+        
+        <!-- Auto-Generated 3D SVG Icon (Bina kisi photo ke) -->
+        <div id="bszCelAutoArt" style="margin:0 auto 14px auto; width:130px; height:130px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 0 25px rgba(255,215,0,0.65)); animation:bsz3dSpinFloat 4s ease-in-out infinite;">
+        </div>
+
+        <!-- Badge -->
+        <div id="bszCelBadge" style="display:inline-block; padding:6px 18px; background:rgba(255,215,0,0.15); border:1px solid #ffd700; color:#ffd700; border-radius:50px; font-size:1.2rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:14px;">
+            ✨ SPECIAL CELEBRATION ✨
+        </div>
+
+        <!-- 3D Glowing Big Title -->
+        <h1 id="bszCelTitle" style="font-size:clamp(3.2rem, 9.5vw, 6.2rem); font-weight:900; margin:0; line-height:1.1; text-transform:uppercase; color:#ffd700; text-shadow: 0 2px 0 #b45309, 0 4px 0 #92400e, 0 6px 0 #78350f, 0 12px 28px rgba(255,215,0,0.7); letter-spacing:2px; animation: bsz3dFloat 3s ease-in-out infinite;">
+            2027
+        </h1>
+
+        <!-- Subtitle -->
+        <h2 id="bszCelSubtitle" style="font-size:clamp(1.7rem, 4.2vw, 2.6rem); font-weight:800; color:#00f7ff; margin:14px 0 10px 0; text-shadow:0 0 15px rgba(0,247,255,0.6);">
+            Happy New Year!
+        </h2>
+
+        <!-- Personalized Student Message -->
+        <p id="bszCelMessage" style="font-size:1.4rem; color:#e2e8f0; max-width:540px; margin:0 auto 24px auto; line-height:1.6; font-weight:500;">
+            Wishing you success &amp; happiness!
+        </p>
+
+        <button type="button" onclick="closeBszCelebration()" style="padding:12px 32px; font-size:1.4rem; font-weight:800; border:none; border-radius:50px; background:linear-gradient(135deg, #ffd700, #f59e0b); color:#0f172a; cursor:pointer; box-shadow:0 0 25px rgba(255,215,0,0.5);">
+            Enter Study Zone 🚀
+        </button>
+    </div>
+</div>
+
+<style>
+@keyframes bszCelZoomIn {
+    0% { opacity:0; transform:scale(0.55) translateY(30px); }
+    100% { opacity:1; transform:scale(1) translateY(0); }
+}
+@keyframes bsz3dFloat {
+    0%, 100% { transform: perspective(700px) rotateY(-6deg) translateY(0); }
+    50% { transform: perspective(700px) rotateY(6deg) translateY(-10px); }
+}
+@keyframes bsz3dSpinFloat {
+    0%, 100% { transform: scale(1) translateY(0px) rotate(-4deg); }
+    50% { transform: scale(1.08) translateY(-10px) rotate(4deg); }
+}
+</style>
 </body>
 </html>
