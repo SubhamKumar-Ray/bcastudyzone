@@ -346,6 +346,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 <a href="https://jac.jharkhand.gov.in/" target="_blank">JAC</a>
             </div>
         </div>
+		<!-- ⏳ LIVE COUNTDOWN TIMER BANNER (NEW YEAR / EXAM DAY) -->
+<div id="bszLiveCountdownBar" style="display:none; background:linear-gradient(90deg, #0f172a, #1e1b4b, #0f172a); color:#fff; padding:9px 14px; text-align:center; font-family:'Poppins', sans-serif; border-bottom:2px solid #ffd700; position:relative; z-index:1001;">
+    <span id="bszCdLabel" style="font-size:1.3rem; font-weight:700; color:#fde047; margin-right:8px;">
+        🎉 Upcoming Celebration:
+    </span>
+    <span id="bszCdTimer" style="display:inline-block; background:rgba(255,215,0,0.16); border:1px solid #ffd700; color:#00f7ff; font-family:monospace; font-size:1.45rem; font-weight:900; padding:3px 12px; border-radius:8px; letter-spacing:1px;">
+        00:00:00
+    </span>
+</div>
         <header class="inst-header">
             <!-- TIER 1: TOP UTILITY & SOCIAL BAR -->
             <div class="inst-topbar">
@@ -2504,7 +2513,10 @@ document.addEventListener("DOMContentLoaded", function () {
     <button type="button" onclick="closeBszCelebration()" style="position:absolute; top:18px; right:18px; z-index:5; background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:8px 18px; border-radius:30px; font-size:1.3rem; font-weight:700; cursor:pointer; backdrop-filter:blur(6px);">
         Skip &amp; Continue ✕
     </button>
-
+	<!-- Sound Mute / Unmute Button -->
+    <button type="button" id="bszCelSoundBtn" onclick="toggleBszCelSound()" style="position:absolute; top:18px; left:18px; z-index:5; background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.45); padding:8px 16px; border-radius:30px; font-size:1.25rem; font-weight:700; cursor:pointer; backdrop-filter:blur(6px);">
+        🔊 Sound ON
+    </button>
     <!-- Main 3D Content Card -->
     <div id="bszCelContent" style="position:relative; z-index:3; max-width:680px; width:100%; animation: bszCelZoomIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;">
         
