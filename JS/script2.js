@@ -2612,185 +2612,165 @@ window.openWhatsAppChannelDirect = function (e) {
 
 
 // =========================================================================
-// 🎆 MULTI-EVENT AUTO 3D FESTIVAL & EXAM ENGINE (SHOWS ON EVERY REFRESH)
+// 🎆 VBU OFFICIAL 2027 HOLIDAY + EXAM 3D CELEBRATION ENGINE (REAL PHOTOS)
 // =========================================================================
-(function bszMultiCelebrationEngine() {
+(function bszVbu2027CelebrationMaster() {
     const FB_CEL_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/celebrationSchedule.json";
+    const ORIGINAL_TITLE = document.title;
     let animFrameId = null;
+    let countdownTimerId = null;
 
-    // Local memory list of events (Date-wise)
+    // ✅ 100% Offline-Safe & Zero-Error HD Festival Art Cards (Inline SVG Data URI)
+    function makePoster(bg1, bg2, accent, mainIcon, heading, subText) {
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+            <defs>
+                <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="${bg1}"/>
+                    <stop offset="100%" stop-color="${bg2}"/>
+                </linearGradient>
+            </defs>
+            <rect width="400" height="320" rx="24" fill="url(#g)" stroke="${accent}" stroke-width="6"/>
+            <circle cx="200" cy="128" r="78" fill="${accent}" opacity="0.16"/>
+            <circle cx="200" cy="128" r="62" fill="none" stroke="${accent}" stroke-width="2" stroke-dasharray="6 6"/>
+            <text x="200" y="152" text-anchor="middle" font-size="82">${mainIcon}</text>
+            <text x="200" y="242" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="${accent}">${heading}</text>
+            <text x="200" y="274" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" opacity="0.9">${subText}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.trim());
+    }
+
+    const FESTIVAL_PHOTOS = {
+        newyear: makePoster("#1e1b4b", "#020617", "#ffd700", "🎉", "HAPPY NEW YEAR", "2027 • VBU ACADEMIC HUB"),
+        saraswati: makePoster("#713f12", "#1c1917", "#fde047", "🪔", "SARASWATI PUJA", "BASANT PANCHAMI • 2027"),
+        makarsankranti: makePoster("#0c4a6e", "#0284c7", "#fde047", "🪁", "MAKAR SANKRANTI", "WARM FESTIVE WISHES"),
+        netaji: makePoster("#7c2d12", "#1e293b", "#ff9933", "🇮🇳", "NETAJI JAYANTI", "SUBHASH CHANDRA BOSE"),
+        republic: makePoster("#ea580c", "#15803d", "#ffffff", "🇮🇳", "REPUBLIC DAY", "26 JANUARY • JAI HIND"),
+        ravidas: makePoster("#1e1b4b", "#312e81", "#38bdf8", "🙏", "RAVIDAS JAYANTI", "GURU RAVIDAS"),
+        shivratri: makePoster("#4c1d95", "#0f172a", "#ffd700", "🔱", "MAHASHIVRATRI", "HAR HAR MAHADEV"),
+        eid: makePoster("#064e3b", "#022c22", "#ffd700", "🌙", "EID MUBARAK", "PEACE & BLESSINGS"),
+        holi: makePoster("#831843", "#3b0764", "#f472b6", "🎨", "HAPPY HOLI", "FESTIVAL OF COLORS"),
+        goodfriday: makePoster("#1e293b", "#020617", "#93c5fd", "✝️", "GOOD FRIDAY", "PEACE & GRACE"),
+        sarhul: makePoster("#14532d", "#052e16", "#fde047", "🌿", "SARHUL PARV", "NATURE FESTIVAL"),
+        ambedkar: makePoster("#1e3a8a", "#0f172a", "#60a5fa", "⚖️", "AMBEDKAR JAYANTI", "DR. B.R. AMBEDKAR"),
+        ramnavami: makePoster("#9a3412", "#450a0a", "#fde047", "🚩", "RAMNAVAMI", "JAI SHRI RAM"),
+        mahavir: makePoster("#78350f", "#1c1917", "#fcd34d", "🕉️", "MAHAVIR JAYANTI", "PEACE & NON-VIOLENCE"),
+        labour: makePoster("#334155", "#0f172a", "#38bdf8", "🛠️", "LABOUR DAY", "MAJDOOR DIWAS • 1 MAY"),
+        buddha: makePoster("#713f12", "#0f172a", "#fde047", "☸️", "BUDDHA PURNIMA", "PEACE & WISDOM"),
+        summer: makePoster("#0284c7", "#0c4a6e", "#fde047", "☀️", "SUMMER VACATION", "HAPPY HOLIDAYS"),
+        rathyatra: makePoster("#7f1d1d", "#450a0a", "#ffd700", "🛕", "RATH YATRA", "JAI JAGANNATH"),
+        adiwasi: makePoster("#166534", "#052e16", "#fde047", "🥁", "ADIVASI DIWAS", "TRIBAL HERITAGE"),
+        rakhi: makePoster("#701a75", "#4a044e", "#f472b6", "🧵", "RAKSHA BANDHAN", "BOND OF LOVE"),
+        janmashtami: makePoster("#1e3a8a", "#172554", "#fde047", "🦚", "JANMASHTAMI", "JAI SHRI KRISHNA"),
+        ganesh: makePoster("#9a3412", "#450a0a", "#ffd700", "🐘", "GANESH CHATURTHI", "GANPATI BAPPA MORYA"),
+        vishwakarma: makePoster("#0f172a", "#1e293b", "#00ff88", "⚙️", "VISHWAKARMA PUJA", "INNOVATION & CRAFT"),
+        durga: makePoster("#991b1b", "#450a0a", "#ffd700", "🔱", "DURGA PUJA", "SHUBH DUSSEHRA"),
+        gandhi: makePoster("#334155", "#0f172a", "#fde047", "🕊️", "GANDHI JAYANTI", "TRUTH & PEACE"),
+        diwali: makePoster("#78350f", "#270e02", "#fbbf24", "🪔", "SHUBH DEEPAWALI", "FESTIVAL OF LIGHTS"),
+        chhath: makePoster("#9a3412", "#0369a1", "#fde047", "🌅", "CHHATH PUJA", "MAHA PARV"),
+        gurunanak: makePoster("#713f12", "#1e1b4b", "#ffd700", "🙏", "GURPURAB", "GURU NANAK JAYANTI"),
+        birsa: makePoster("#14532d", "#0f172a", "#fbbf24", "🏹", "JHARKHAND DIWAS", "BIRSA MUNDA JAYANTI"),
+        christmas: makePoster("#7f1d1d", "#14532d", "#4ade80", "🎄", "MERRY CHRISTMAS", "WINTER VACATION"),
+        exam: makePoster("#064e3b", "#0f172a", "#00ff88", "💻", "EXAM DAY SPECIAL", "ALL THE BEST")
+    };
+
+    // ✅ VBU Official Holiday List 2027 (All 42 Entries with Dedicated Festival Photos)
+    const VBU_OFFICIAL_HOLIDAYS_2027 = [
+        { id: "vbu_2027_01", date: "2027-01-01", endDate: "2027-01-01", days: "01 Day", theme: "newyear", photo: FESTIVAL_PHOTOS.newyear, title: "NEW YEAR DAY", subtitle: "Wishing You a Prosperous & Successful New Year 2027!", message: "नव वर्ष की हार्दिक शुभकामनाएँ! आज (1 जनवरी) विश्वविद्यालय एवं सभी कॉलेज बंद रहेंगे।" },
+        { id: "vbu_2027_02", date: "2027-01-12", endDate: "2027-01-13", days: "02 Days", theme: "saraswati", photo: FESTIVAL_PHOTOS.sarhul, title: "SOHRAI", subtitle: "Warm Wishes on the Auspicious Festival of Sohrai!", message: "सोहराय पर्व की हार्दिक शुभकामनाएँ! 12 से 13 जनवरी 2027 तक (2 दिन) अवकाश रहेगा।" },
+        { id: "vbu_2027_03", date: "2027-01-14", endDate: "2027-01-14", days: "01 Day", theme: "makarsankranti", photo: FESTIVAL_PHOTOS.makarsankranti, title: "MAKAR SANKRANTI", subtitle: "Warm Wishes for New Beginnings & Endless Growth!", message: "मकर संक्रांति की हार्दिक शुभकामनाएँ! आज (14 जनवरी) विश्वविद्यालय में अवकाश रहेगा।" },
+        { id: "vbu_2027_04", date: "2027-01-23", endDate: "2027-01-23", days: "01 Day", theme: "independence", photo: FESTIVAL_PHOTOS.netaji, title: "SUBHASH CHANDRA BOSE JAYANTI", subtitle: "Remembering Netaji Subhash Chandra Bose!", message: "नेताजी सुभाष चंद्र बोस जयंती पर सादर नमन। आज (23 जनवरी) अवकाश रहेगा।" },
+        { id: "vbu_2027_05", date: "2027-01-24", endDate: "2027-01-24", days: "01 Day (Sunday)", theme: "eid", photo: FESTIVAL_PHOTOS.eid, title: "SHAB-E-BARAT", subtitle: "Wishing Peace & Blessings on Shab-e-Barat!", message: "शब-ए-बारात के पावन अवसर पर हार्दिक शुभकामनाएँ। (24 जनवरी - रविवार)।" },
+        { id: "vbu_2027_06", date: "2027-01-26", endDate: "2027-01-26", days: "01 Day", theme: "independence", photo: FESTIVAL_PHOTOS.republic, title: "REPUBLIC DAY", subtitle: "Saluting the Spirit of Our Great Nation!", message: "78वें गणतंत्र दिवस की हार्दिक शुभकामनाएँ! आज (26 जनवरी) अवकाश रहेगा।" },
+        { id: "vbu_2027_07", date: "2027-02-11", endDate: "2027-02-11", days: "01 Day", theme: "saraswati", photo: FESTIVAL_PHOTOS.saraswati, title: "BASANT PANCHAMI (SARASWATI PUJA)", subtitle: "Warm Wishes on Basant Panchami & Maa Saraswati Puja!", message: "माँ सरस्वती आप सभी को ज्ञान और सफलता प्रदान करें। आज (11 फरवरी) अवकाश रहेगा।" },
+        { id: "vbu_2027_08", date: "2027-02-20", endDate: "2027-02-20", days: "01 Day", theme: "teachersday", photo: FESTIVAL_PHOTOS.ravidas, title: "RAVIDAS JAYANTI", subtitle: "Tributes on Guru Ravidas Jayanti!", message: "संत गुरु रविदास जयंती की हार्दिक शुभकामनाएँ। आज (20 फरवरी) अवकाश रहेगा।" },
+        { id: "vbu_2027_09", date: "2027-03-05", endDate: "2027-03-05", days: "01 Day", theme: "eid", photo: FESTIVAL_PHOTOS.eid, title: "LAST FRIDAY OF RAMZAN", subtitle: "Jumu'atul-Wida Mubarak!", message: "रमजान के आखिरी जुमे (अलविदा जुमा) की मुबारकबाद। आज (5 मार्च) अवकाश रहेगा।" },
+        { id: "vbu_2027_10", date: "2027-03-06", endDate: "2027-03-06", days: "01 Day", theme: "durgapuja", photo: FESTIVAL_PHOTOS.shivratri, title: "MAHASHIVRATRI", subtitle: "Har Har Mahadev! Wishing Peace & Strength!", message: "महाशिवरात्रि की हार्दिक शुभकामनाएँ! आज (6 मार्च) विश्वविद्यालय में अवकाश रहेगा।" },
+        { id: "vbu_2027_11", date: "2027-03-10", endDate: "2027-03-10", days: "01 Day", theme: "eid", photo: FESTIVAL_PHOTOS.eid, title: "EID-UL-FITR", subtitle: "Eid Mubarak! Wishing Peace, Joy & Prosperity!", message: "ईद-उल-फितर की ढेर सारी मुबारकबाद! आज (10 मार्च) अवकाश रहेगा।" },
+        { id: "vbu_2027_12", date: "2027-03-22", endDate: "2027-03-24", days: "03 Days", theme: "holi", photo: FESTIVAL_PHOTOS.holi, title: "HOLI", subtitle: "Wishing You a Vibrant & Joyful Holi!", message: "रंगों के पर्व होली की हार्दिक शुभकामनाएँ! 22 से 24 मार्च 2027 तक (3 दिन) अवकाश रहेगा।" },
+        { id: "vbu_2027_13", date: "2027-03-26", endDate: "2027-03-26", days: "01 Day", theme: "christmas", photo: FESTIVAL_PHOTOS.goodfriday, title: "GOOD FRIDAY", subtitle: "Wishing Peace & Grace on Good Friday!", message: "गुड फ्राइडे के अवसर पर शांति और सद्भाव की कामना। आज (26 मार्च) अवकाश रहेगा।" },
+        { id: "vbu_2027_14", date: "2027-03-29", endDate: "2027-03-29", days: "01 Day", theme: "christmas", photo: FESTIVAL_PHOTOS.goodfriday, title: "EASTER MONDAY", subtitle: "Warm Wishes on Easter Monday!", message: "ईस्टर मंडे की हार्दिक शुभकामनाएँ। आज (29 मार्च) अवकाश रहेगा।" },
+        { id: "vbu_2027_15", date: "2027-04-09", endDate: "2027-04-10", days: "02 Days", theme: "saraswati", photo: FESTIVAL_PHOTOS.sarhul, title: "SARHUL", subtitle: "Warm Wishes on the Sacred Festival of Sarhul!", message: "प्रकृति पर्व सरहुल की हार्दिक शुभकामनाएँ! 9 से 10 अप्रैल 2027 तक (2 दिन) अवकाश रहेगा।" },
+        { id: "vbu_2027_16", date: "2027-04-14", endDate: "2027-04-14", days: "01 Day", theme: "independence", photo: FESTIVAL_PHOTOS.ambedkar, title: "AMBEDKAR JAYANTI", subtitle: "Honoring Dr. B.R. Ambedkar on His Birth Anniversary!", message: "बाबा साहेब डॉ. भीमराव अंबेडकर जयंती पर सादर नमन। आज (14 अप्रैल) अवकाश रहेगा।" },
+        { id: "vbu_2027_17", date: "2027-04-15", endDate: "2027-04-15", days: "01 Day", theme: "durgapuja", photo: FESTIVAL_PHOTOS.ramnavami, title: "RAMNAVAMI", subtitle: "Jai Shri Ram! Wishing You Strength & Blessings!", message: "रामनवमी के पावन पर्व की हार्दिक शुभकामनाएँ! आज (15 अप्रैल) अवकाश रहेगा।" },
+        { id: "vbu_2027_18", date: "2027-04-19", endDate: "2027-04-19", days: "01 Day", theme: "saraswati", photo: FESTIVAL_PHOTOS.mahavir, title: "MAHAVIR JAYANTI", subtitle: "Wishing Peace & Non-Violence on Mahavir Jayanti!", message: "भगवान महावीर जयंती की हार्दिक शुभकामनाएँ। आज (19 अप्रैल) अवकाश रहेगा।" },
+        { id: "vbu_2027_19", date: "2027-05-01", endDate: "2027-05-01", days: "01 Day", theme: "teachersday", photo: FESTIVAL_PHOTOS.labour, title: "MAJDOOR DIWAS", subtitle: "Saluting Hard Work on International Labour Day!", message: "अंतर्राष्ट्रीय मजदूर दिवस की शुभकामनाएँ। आज (1 मई) अवकाश रहेगा।" },
+        { id: "vbu_2027_20", date: "2027-05-17", endDate: "2027-05-17", days: "01 Day", theme: "eid", photo: FESTIVAL_PHOTOS.eid, title: "ID-UL-JUHA (BAKRID)", subtitle: "Eid-ul-Adha Mubarak! Wishing Peace & Joy!", message: "ईद-उल-जुहा (बकरीद) की मुबारकबाद। आज (17 मई) अवकाश रहेगा।" },
+        { id: "vbu_2027_21", date: "2027-05-20", endDate: "2027-05-20", days: "01 Day", theme: "saraswati", photo: FESTIVAL_PHOTOS.buddha, title: "BUDDHA PURNIMA", subtitle: "May Lord Buddha's Teachings Bring Peace!", message: "बुद्ध पूर्णिमा की हार्दिक शुभकामनाएँ। आज (20 मई) अवकाश रहेगा।" },
+        { id: "vbu_2027_22", date: "2027-06-01", endDate: "2027-06-20", days: "20 Days (3 Sundays)", theme: "makarsankranti", photo: FESTIVAL_PHOTOS.summer, title: "SUMMER VACATION", subtitle: "Happy Summer Holidays! Rest, Learn & Recharge!", message: "ग्रीष्मकालीन अवकाश: 1 जून से 20 जून 2027 तक (कुल 20 दिन, 3 रविवार सहित) विश्वविद्यालय बंद रहेगा।" },
+        { id: "vbu_2027_23", date: "2027-06-16", endDate: "2027-06-16", days: "01 Day", theme: "eid", photo: FESTIVAL_PHOTOS.eid, title: "MUHARRAM", subtitle: "Remembering Sacrifice & Resilience!", message: "मुहर्रम के अवसर पर शांति और सद्भाव की कामना। (16 जून - ग्रीष्मकालीन अवकाश के दौरान)।" },
+        { id: "vbu_2027_24", date: "2027-06-30", endDate: "2027-06-30", days: "01 Day", theme: "independence", photo: FESTIVAL_PHOTOS.birsa, title: "HUL DIWAS", subtitle: "Remembering the Heroes of Santhal Hul!", message: "हूल दिवस पर अमर शहीदों को सादर नमन। आज (30 जून) अवकाश रहेगा।" },
+        { id: "vbu_2027_25", date: "2027-07-05", endDate: "2027-07-05", days: "01 Day", theme: "durgapuja", photo: FESTIVAL_PHOTOS.rathyatra, title: "RATH YATRA", subtitle: "Jai Jagannath! Warm Wishes on Rath Yatra!", message: "भगवान जगन्नाथ रथ यात्रा की हार्दिक शुभकामनाएँ। आज (5 जुलाई) अवकाश रहेगा।" },
+        { id: "vbu_2027_26", date: "2027-08-09", endDate: "2027-08-09", days: "01 Day", theme: "saraswati", photo: FESTIVAL_PHOTOS.adiwasi, title: "VISHWA ADIWASI DIWAS", subtitle: "Celebrating Tribal Culture & Heritage!", message: "विश्व आदिवासी दिवस की हार्दिक शुभकामनाएँ। आज (9 अगस्त) अवकाश रहेगा।" },
+        { id: "vbu_2027_27", date: "2027-08-15", endDate: "2027-08-15", days: "01 Day (Sunday)", theme: "independence", photo: FESTIVAL_PHOTOS.republic, title: "INDEPENDENCE DAY & EID-E-MILAD", subtitle: "Proud to Be Indian! Jai Hind!", message: "स्वतंत्रता दिवस एवं ईद-ए-मिलाद-उन-नबी की हार्दिक शुभकामनाएँ। (15 अगस्त - रविवार)।" },
+        { id: "vbu_2027_28", date: "2027-08-16", endDate: "2027-08-16", days: "01 Day", theme: "durgapuja", photo: FESTIVAL_PHOTOS.shivratri, title: "LAST MONDAY OF SHRAWAN", subtitle: "Har Har Mahadev! Auspicious Shrawan Somwar!", message: "सावन की अंतिम सोमवारी की हार्दिक शुभकामनाएँ। आज (16 अगस्त) अवकाश रहेगा।" },
+        { id: "vbu_2027_29", date: "2027-08-17", endDate: "2027-08-17", days: "01 Day", theme: "rakshabandhan", photo: FESTIVAL_PHOTOS.rakhi, title: "RAKSHA BANDHAN", subtitle: "Celebrating the Eternal Bond of Love & Trust!", message: "रक्षाबंधन के पवित्र पर्व की हार्दिक शुभकामनाएँ! आज (17 अगस्त) अवकाश रहेगा।" },
+        { id: "vbu_2027_30", date: "2027-08-25", endDate: "2027-08-25", days: "01 Day", theme: "saraswati", photo: FESTIVAL_PHOTOS.janmashtami, title: "JANMASHTAMI", subtitle: "Jai Shri Krishna! Wishing Joy & Prosperity!", message: "श्री कृष्ण जन्माष्टमी की हार्दिक शुभकामनाएँ। आज (25 अगस्त) अवकाश रहेगा।" },
+        { id: "vbu_2027_31", date: "2027-09-04", endDate: "2027-09-04", days: "01 Day", theme: "durgapuja", photo: FESTIVAL_PHOTOS.ganesh, title: "GANESH CHATURTHI", subtitle: "Ganpati Bappa Morya!", message: "गणेश चतुर्थी की हार्दिक शुभकामनाएँ। आज (4 सितंबर) अवकाश रहेगा।" },
+        { id: "vbu_2027_32", date: "2027-09-11", endDate: "2027-09-12", days: "02 Days (1 Sunday)", theme: "saraswati", photo: FESTIVAL_PHOTOS.sarhul, title: "KARMA PUJA", subtitle: "Warm Wishes on the Sacred Festival of Karma Puja!", message: "करमा पूजा की हार्दिक शुभकामनाएँ! 11 से 12 सितंबर 2027 तक (2 दिन) अवकाश रहेगा।" },
+        { id: "vbu_2027_33", date: "2027-09-14", endDate: "2027-09-14", days: "01 Day", theme: "durgapuja", photo: FESTIVAL_PHOTOS.ramnavami, title: "ANANT CHATURDASHI", subtitle: "Warm Wishes on Anant Chaturdashi!", message: "अनंत चतुर्दशी की हार्दिक शुभकामनाएँ। आज (14 सितंबर) अवकाश रहेगा।" },
+        { id: "vbu_2027_34", date: "2027-09-17", endDate: "2027-09-17", days: "01 Day", theme: "exam", photo: FESTIVAL_PHOTOS.vishwakarma, title: "VISHWAKARMA PUJA", subtitle: "Honoring Innovation, Engineering & Craftsmanship!", message: "विश्वकर्मा पूजा की हार्दिक शुभकामनाएँ। आज (17 सितंबर) अवकाश रहेगा।" },
+        { id: "vbu_2027_35", date: "2027-09-30", endDate: "2027-09-30", days: "01 Day", theme: "durgapuja", photo: FESTIVAL_PHOTOS.durga, title: "MAHALAYA", subtitle: "Subho Mahalaya! Welcoming Maa Durga!", message: "महालया की हार्दिक शुभकामनाएँ। आज (30 सितंबर) अवकाश रहेगा।" },
+        { id: "vbu_2027_36", date: "2027-10-01", endDate: "2027-10-01", days: "01 Day", theme: "durgapuja", photo: FESTIVAL_PHOTOS.durga, title: "KALASH STHAPANA", subtitle: "Shubh Navratri Begins!", message: "कलश स्थापना एवं शारदीय नवरात्र की हार्दिक शुभकामनाएँ। आज (1 अक्टूबर) अवकाश रहेगा।" },
+        { id: "vbu_2027_37", date: "2027-10-02", endDate: "2027-10-02", days: "01 Day", theme: "independence", photo: FESTIVAL_PHOTOS.gandhi, title: "GANDHI JAYANTI", subtitle: "Honoring Mahatma Gandhi's Legacy of Truth & Peace!", message: "राष्ट्रपिता महात्मा गांधी जयंती पर सादर नमन। आज (2 अक्टूबर) अवकाश रहेगा।" },
+        { id: "vbu_2027_38", date: "2027-10-04", endDate: "2027-10-09", days: "06 Days", theme: "durgapuja", photo: FESTIVAL_PHOTOS.durga, title: "DUSSEHRA VACATION", subtitle: "Shubh Durga Puja & Vijayadashami!", message: "दशहरा अवकाश: 4 अक्टूबर से 9 अक्टूबर 2027 तक (कुल 6 दिन) विश्वविद्यालय एवं कॉलेज बंद रहेंगे।" },
+        { id: "vbu_2027_39", date: "2027-10-27", endDate: "2027-11-07", days: "12 Days (2 Sundays)", theme: "diwali", photo: FESTIVAL_PHOTOS.diwali, title: "DEEPAWALI & CHHATH PUJA", subtitle: "Autumn Vacation • Shubh Deepawali & Chhath Puja!", message: "दीपावली एवं छठ पूजा अवकाश: 27 अक्टूबर से 7 नवंबर 2027 तक (कुल 12 दिन, 2 रविवार सहित) बंद रहेगा।" },
+        { id: "vbu_2027_40", date: "2027-11-14", endDate: "2027-11-14", days: "01 Day (Sunday)", theme: "saraswati", photo: FESTIVAL_PHOTOS.gurunanak, title: "GURU NANAK JAYANTI", subtitle: "Warm Wishes on Gurpurab!", message: "गुरु नानक जयंती की हार्दिक शुभकामनाएँ। (14 नवंबर - रविवार)।" },
+        { id: "vbu_2027_41", date: "2027-11-15", endDate: "2027-11-15", days: "01 Day", theme: "independence", photo: FESTIVAL_PHOTOS.birsa, title: "BIRSA MUNDA JAYANTI / JHARKHAND DIWAS", subtitle: "Happy Jharkhand State Foundation Day!", message: "भगवान बिरसा मुंडा जयंती एवं झारखंड स्थापना दिवस की हार्दिक शुभकामनाएँ! आज (15 नवंबर) अवकाश रहेगा।" },
+        { id: "vbu_2027_42", date: "2027-12-25", endDate: "2027-12-31", days: "07 Days (1 Sunday)", theme: "christmas", photo: FESTIVAL_PHOTOS.christmas, title: "CHRISTMAS / WINTER VACATION", subtitle: "Merry Christmas & Happy Winter Holidays!", message: "शीतकालीन अवकाश: 25 दिसंबर से 31 दिसंबर 2027 तक (कुल 7 दिन, 1 रविवार सहित) विश्वविद्यालय बंद रहेगा।" }
+    ];
+
     let celState = {
         enabled: true,
-        events: [
-            {
-                id: "ev_ny_2027",
-                date: "2027-01-01",
-                theme: "newyear",
-                title: "2027",
-                subtitle: "Happy New Year 2027!",
-                message: "Naya saal aap sabhi BCA students ke liye safalta aur khushiyan lekar aaye!"
-            }
-        ]
+        events: [...VBU_OFFICIAL_HOLIDAYS_2027],
+        hiddenHolidayIds: []
     };
 
     const THEMES = {
-        newyear: {
-            badge: "✨ HAPPY NEW YEAR CELEBRATION ✨",
-            bg: "radial-gradient(circle at center, #1e1b4b 0%, #020617 100%)",
-            titleColor: "#ffd700",
-            effect: "fireworks",
-            defaultTitle: "2027",
-            defaultSub: "Wishing You a Prosperous & Successful New Year!",
-            defaultMsg: "नया साल आपके और आपके परिवार के लिए नई उम्मीदें, उत्तम स्वास्थ्य और शैक्षणिक सफलता लेकर आए।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><polygon points="60,8 74,42 110,44 82,68 92,104 60,84 28,104 38,68 10,44 46,42" fill="#ffd700" stroke="#fff" stroke-width="2"/><circle cx="60" cy="60" r="14" fill="#00f7ff"/></svg>`
-        },
-        exam: {
-            badge: "🎓 BEST OF LUCK • EXAM DAY SPECIAL",
-            bg: "radial-gradient(circle at center, #0f172a 0%, #030712 100%)",
-            titleColor: "#00ff88",
-            effect: "fireworks",
-            defaultTitle: "C LANGUAGE",
-            defaultSub: "Best Wishes for Your Examination Success!",
-            defaultMsg: "आपकी मेहनत और तैयारी अवश्य सफल होगी। पूरे आत्मविश्वास के साथ परीक्षा दें, हार्दिक शुभकामनाएँ!",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><rect x="18" y="24" width="84" height="58" rx="8" fill="#1e293b" stroke="#00ff88" stroke-width="4"/><path d="M44 44 L32 53 L44 62 M76 44 L88 53 L76 62 M65 40 L55 66" stroke="#00f7ff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M10 88 H110 L102 98 H18 Z" fill="#00ff88"/></svg>`
-        },
-        diwali: {
-            badge: "🪔 SHUBH DEEPAWALI • FESTIVAL OF LIGHTS",
-            bg: "radial-gradient(circle at center, #451a03 0%, #090302 100%)",
-            titleColor: "#fbbf24",
-            effect: "fireworks",
-            defaultTitle: "HAPPY DIWALI",
-            defaultSub: "Wishing You a Bright & Joyous Deepawali!",
-            defaultMsg: "दीपों का यह पावन पर्व आपके जीवन में सुख, शांति, समृद्धि और उज्ज्वल भविष्य का प्रकाश लेकर आए।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><path d="M60 14 C75 36 82 52 60 66 C38 52 45 36 60 14 Z" fill="#fde047" stroke="#f97316" stroke-width="3"/><path d="M18 68 Q60 112 102 68 Q82 78 60 78 Q38 78 18 68 Z" fill="#d97706" stroke="#ffd700" stroke-width="3"/></svg>`
-        },
-        holi: {
-            badge: "🎨 HAPPY HOLI • FESTIVAL OF COLORS",
-            bg: "radial-gradient(circle at center, #3b0764 0%, #0f172a 100%)",
-            titleColor: "#f472b6",
-            effect: "confetti",
-            defaultTitle: "HAPPY HOLI",
-            defaultSub: "Wishing You a Vibrant & Joyful Holi!",
-            defaultMsg: "रंगों का यह त्योहार आपके जीवन में खुशहाली, नई ऊर्जा और सफलता के अनेक रंग भर दे।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><circle cx="46" cy="48" r="24" fill="#ec4899"/><circle cx="76" cy="54" r="22" fill="#06b6d4"/><circle cx="60" cy="76" r="22" fill="#facc15"/><circle cx="60" cy="56" r="14" fill="#22c55e"/></svg>`
-        },
-        saraswati: {
-            badge: "🌼 BASANT PANCHAMI • SARASWATI PUJA",
-            bg: "radial-gradient(circle at center, #422006 0%, #1c1917 100%)",
-            titleColor: "#fde047",
-            effect: "flowers",
-            defaultTitle: "SARASWATI PUJA",
-            defaultSub: "Warm Wishes on Basant Panchami!",
-            defaultMsg: "माँ सरस्वती आप सभी विद्यार्थियों को ज्ञान, विवेक और हर परीक्षा में उत्कृष्ट सफलता का आशीर्वाद प्रदान करें।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><path d="M60 22 C74 42 74 68 60 88 C46 68 46 42 60 22 Z" fill="#f472b6"/><path d="M60 88 C32 82 22 60 24 38 C42 48 54 66 60 88 Z" fill="#fb7185"/><path d="M60 88 C88 82 98 60 96 38 C78 48 66 66 60 88 Z" fill="#fb7185"/><ellipse cx="60" cy="94" rx="40" ry="10" fill="#22c55e"/></svg>`
-        },
-        independence: {
-            badge: "🇮🇳 PROUD TO BE INDIAN • JAI HIND",
-            bg: "radial-gradient(circle at center, #0c4a6e 0%, #020617 100%)",
-            titleColor: "#ff9933",
-            effect: "tricolor",
-            defaultTitle: "JAI HIND",
-            defaultSub: "Saluting the Spirit of Our Great Nation!",
-            defaultMsg: "देश के गौरवशाली भविष्य और आप सभी विद्यार्थियों को इस राष्ट्रीय पर्व की हार्दिक शुभकामनाएँ।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><rect x="16" y="26" width="88" height="22" rx="4" fill="#ff9933"/><rect x="16" y="48" width="88" height="22" fill="#ffffff"/><rect x="16" y="70" width="88" height="22" rx="4" fill="#138808"/><circle cx="60" cy="59" r="9" fill="none" stroke="#000080" stroke-width="2.5"/></svg>`
-        },
-        eid: {
-            badge: "🌙 EID MUBARAK • PEACE & JOY",
-            bg: "radial-gradient(circle at center, #064e3b 0%, #020617 100%)",
-            titleColor: "#ffd700",
-            effect: "fireworks",
-            defaultTitle: "EID MUBARAK",
-            defaultSub: "Wishing You Peace, Happiness & Prosperity!",
-            defaultMsg: "ईद का यह मुबारक अवसर आपके जीवन में खुशियाँ, भाईचारा और कामयाबी लेकर आए।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><path d="M72 22 A36 36 0 1 0 88 86 A28 28 0 1 1 72 22 Z" fill="#ffd700"/><polygon points="84,32 88,42 98,42 90,48 93,58 84,52 75,58 78,48 70,42 80,42" fill="#ffffff"/></svg>`
-        },
-		chhath: {
-            badge: "🌅 CHHATH PUJA • MAHA PARV",
-            bg: "radial-gradient(circle at center, #7c2d12 0%, #0c0a09 100%)",
-            titleColor: "#fbbf24",
-            effect: "flowers",
-            defaultTitle: "CHHATH PUJA",
-            defaultSub: "Warm Wishes on the Auspicious Occasion of Chhath Puja!",
-            defaultMsg: "छठ मैया और सूर्य देव आपके जीवन में सुख, शांति, उत्तम स्वास्थ्य और अपार सफलता प्रदान करें।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
-                    <circle cx="60" cy="58" r="24" fill="#fbbf24" stroke="#f97316" stroke-width="4"/>
-                    <path d="M12 78 Q60 66 108 78 L108 98 L12 98 Z" fill="#0284c7" opacity="0.85"/>
-                  </svg>`
-        },
-		durgapuja: {
-            badge: "🔱 SHUBH DURGA PUJA • JAI MATA DI",
-            bg: "radial-gradient(circle at center, #7f1d1d 0%, #1c0505 100%)",
-            titleColor: "#ffd700",
-            effect: "flowers",
-            defaultTitle: "DURGA PUJA",
-            defaultSub: "Wishing You Strength, Peace & Divine Blessings!",
-            defaultMsg: "माँ दुर्गा की असीम कृपा से आपके जीवन में सुख, समृद्धि, उत्तम स्वास्थ्य और हर कार्य में सफलता प्राप्त हो।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
-                    <path d="M60 12 L60 106" stroke="#ffd700" stroke-width="6" stroke-linecap="round"/>
-                    <path d="M36 28 Q36 62 60 62 Q84 62 84 28" fill="none" stroke="#ffd700" stroke-width="6" stroke-linecap="round"/>
-                    <polygon points="60,6 52,22 68,22" fill="#ffd700"/>
-                    <circle cx="60" cy="40" r="7" fill="#ff3838"/>
-                  </svg>`
-        },
-        makarsankranti: {
-            badge: "🪁 HAPPY MAKAR SANKRANTI • UTTARAYAN",
-            bg: "radial-gradient(circle at center, #0c4a6e 0%, #020617 100%)",
-            titleColor: "#fde047",
-            effect: "confetti",
-            defaultTitle: "MAKAR SANKRANTI",
-            defaultSub: "Warm Wishes for New Beginnings & Endless Growth!",
-            defaultMsg: "मकर संक्रांति का यह पावन पर्व आपके जीवन में नई ऊर्जा, उत्साह, खुशियाँ और प्रगति की ऊँची उड़ान लेकर आए।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
-                    <polygon points="60,12 100,52 60,92 20,52" fill="#f97316" stroke="#fde047" stroke-width="4"/>
-                    <line x1="60" y1="12" x2="60" y2="92" stroke="#ffffff" stroke-width="2.5"/>
-                    <path d="M20 52 Q60 36 100 52" fill="none" stroke="#ffffff" stroke-width="2.5"/>
-                    <polygon points="60,92 50,108 70,108" fill="#ec4899"/>
-                  </svg>`
-        },
-        teachersday: {
-            badge: "📚 HAPPY TEACHERS' DAY • GRATITUDE & RESPECT",
-            bg: "radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%)",
-            titleColor: "#38bdf8",
-            effect: "fireworks",
-            defaultTitle: "TEACHERS' DAY",
-            defaultSub: "Honoring the Mentors Who Shape Our Future!",
-            defaultMsg: "शिक्षक दिवस के इस पावन अवसर पर सभी आदरणीय गुरुजनों को सादर नमन, जिनके मार्गदर्शन से हमारा भविष्य उज्ज्वल बनता है।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
-                    <path d="M18 36 Q38 28 60 38 Q82 28 102 36 L102 86 Q82 76 60 86 Q38 76 18 86 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
-                    <line x1="60" y1="38" x2="60" y2="86" stroke="#ffd700" stroke-width="3.5"/>
-                    <circle cx="60" cy="22" r="8" fill="#ffd700"/>
-                  </svg>`
-        },
-        rakshabandhan: {
-            badge: "🧵 HAPPY RAKSHABANDHAN • BOND OF LOVE",
-            bg: "radial-gradient(circle at center, #4a044e 0%, #0f172a 100%)",
-            titleColor: "#f472b6",
-            effect: "confetti",
-            defaultTitle: "RAKSHABANDHAN",
-            defaultSub: "Celebrating the Eternal Bond of Love & Trust!",
-            defaultMsg: "रक्षाबंधन का यह पवित्र पर्व भाई-बहन के अटूट प्रेम, विश्वास और जीवन भर साथ निभाने की खुशियाँ लेकर आए।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120">
-                    <line x1="10" y1="60" x2="110" y2="60" stroke="#ffd700" stroke-width="7" stroke-linecap="round"/>
-                    <circle cx="60" cy="60" r="24" fill="#ec4899" stroke="#ffd700" stroke-width="4"/>
-                    <circle cx="60" cy="60" r="12" fill="#fde047" stroke="#ffffff" stroke-width="2"/>
-                    <circle cx="60" cy="60" r="5" fill="#dc2626"/>
-                  </svg>`
-        },
-        christmas: {
-            badge: "🎄 MERRY CHRISTMAS & JOY",
-            bg: "radial-gradient(circle at center, #7f1d1d 0%, #020617 100%)",
-            titleColor: "#4ade80",
-            effect: "snow",
-            defaultTitle: "MERRY CHRISTMAS",
-            defaultSub: "Warm Greetings & Season's Best Wishes!",
-            defaultMsg: "क्रिसमस का यह पावन पर्व आपके जीवन में आनंद, प्रेम और नई सफलताएँ लेकर आए।",
-            svg: `<svg viewBox="0 0 120 120" width="120" height="120"><polygon points="60,18 28,62 92,62" fill="#16a34a"/><polygon points="60,42 22,90 98,90" fill="#15803d"/><rect x="52" y="90" width="16" height="16" fill="#78350f"/><circle cx="60" cy="18" r="6" fill="#ffd700"/></svg>`
-        }
+        newyear: { badge: "✨ HAPPY NEW YEAR CELEBRATION ✨", bg: "radial-gradient(circle at center, #1e1b4b 0%, #020617 100%)", titleColor: "#ffd700", effect: "fireworks", icon: "🎉", photo: FESTIVAL_PHOTOS.newyear },
+        exam: { badge: "🎓 BEST OF LUCK • EXAM DAY SPECIAL", bg: "radial-gradient(circle at center, #0f172a 0%, #030712 100%)", titleColor: "#00ff88", effect: "fireworks", icon: "💻", photo: FESTIVAL_PHOTOS.exam },
+        diwali: { badge: "🪔 SHUBH DEEPAWALI • CHHATH PUJA", bg: "radial-gradient(circle at center, #451a03 0%, #090302 100%)", titleColor: "#fbbf24", effect: "fireworks", icon: "🪔", photo: FESTIVAL_PHOTOS.diwali },
+        holi: { badge: "🎨 HAPPY HOLI • FESTIVAL OF COLORS", bg: "radial-gradient(circle at center, #3b0764 0%, #0f172a 100%)", titleColor: "#f472b6", effect: "confetti", icon: "🎨", photo: FESTIVAL_PHOTOS.holi },
+        saraswati: { badge: "🌼 VBU OFFICIAL HOLIDAY • SPECIAL DAY", bg: "radial-gradient(circle at center, #422006 0%, #1c1917 100%)", titleColor: "#fde047", effect: "flowers", icon: "🌼", photo: FESTIVAL_PHOTOS.saraswati },
+        independence: { badge: "🇮🇳 PROUD TO BE INDIAN • JAI HIND", bg: "radial-gradient(circle at center, #0c4a6e 0%, #020617 100%)", titleColor: "#ff9933", effect: "tricolor", icon: "🇮🇳", photo: FESTIVAL_PHOTOS.republic },
+        eid: { badge: "🌙 EID / MUHARRAM • PEACE & BLESSINGS", bg: "radial-gradient(circle at center, #064e3b 0%, #020617 100%)", titleColor: "#ffd700", effect: "fireworks", icon: "🌙", photo: FESTIVAL_PHOTOS.eid },
+        chhath: { badge: "🌅 CHHATH PUJA • MAHA PARV", bg: "radial-gradient(circle at center, #7c2d12 0%, #0c0a09 100%)", titleColor: "#fbbf24", effect: "flowers", icon: "🌅", photo: FESTIVAL_PHOTOS.chhath },
+        durgapuja: { badge: "🔱 SHUBH DURGA PUJA / FESTIVE SPECIAL", bg: "radial-gradient(circle at center, #7f1d1d 0%, #1c0505 100%)", titleColor: "#ffd700", effect: "flowers", icon: "🔱", photo: FESTIVAL_PHOTOS.durga },
+        makarsankranti: { badge: "🪁 HAPPY MAKAR SANKRANTI / VACATION", bg: "radial-gradient(circle at center, #0c4a6e 0%, #020617 100%)", titleColor: "#fde047", effect: "confetti", icon: "🪁", photo: FESTIVAL_PHOTOS.makarsankranti },
+        teachersday: { badge: "📚 SPECIAL OBSERVANCE • VBU HOLIDAY", bg: "radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%)", titleColor: "#38bdf8", effect: "fireworks", icon: "📚", photo: FESTIVAL_PHOTOS.ravidas },
+        rakshabandhan: { badge: "🧵 HAPPY RAKSHABANDHAN • BOND OF LOVE", bg: "radial-gradient(circle at center, #4a044e 0%, #0f172a 100%)", titleColor: "#f472b6", effect: "confetti", icon: "🧵", photo: FESTIVAL_PHOTOS.rakhi },
+        christmas: { badge: "🎄 MERRY CHRISTMAS & WINTER VACATION", bg: "radial-gradient(circle at center, #7f1d1d 0%, #020617 100%)", titleColor: "#4ade80", effect: "snow", icon: "🎄", photo: FESTIVAL_PHOTOS.christmas }
+    };
+
+    const BANNER_THEMES = {
+        newyear: { icon: "🎉", bg: "linear-gradient(90deg, #0f172a, #1e1b4b, #0f172a)", border: "2px solid #ffd700", labelColor: "#fde047", timerColor: "#00f7ff", timerBg: "rgba(255,215,0,0.15)" },
+        exam: { icon: "💻", bg: "linear-gradient(90deg, #022c22, #064e3b, #0f172a)", border: "2px solid #00ff88", labelColor: "#6ee7b7", timerColor: "#00ff88", timerBg: "rgba(0,255,136,0.12)" },
+        diwali: { icon: "🪔", bg: "linear-gradient(90deg, #451a03, #78350f, #451a03)", border: "2px solid #fbbf24", labelColor: "#fde68a", timerColor: "#fbbf24", timerBg: "rgba(251,191,36,0.18)" },
+        holi: { icon: "🎨", bg: "linear-gradient(90deg, #4a044e, #831843, #1e1b4b)", border: "2px solid #f472b6", labelColor: "#fbcfe8", timerColor: "#38bdf8", timerBg: "rgba(244,114,182,0.18)" },
+        saraswati: { icon: "🌼", bg: "linear-gradient(90deg, #422006, #713f12, #422006)", border: "2px solid #fde047", labelColor: "#fef08a", timerColor: "#fb923c", timerBg: "rgba(253,224,71,0.16)" },
+        independence: { icon: "🇮🇳", bg: "linear-gradient(90deg, #ff9933 0%, #0f172a 50%, #138808 100%)", border: "2px solid #ffffff", labelColor: "#ffffff", timerColor: "#fde047", timerBg: "rgba(15,23,42,0.65)" },
+        eid: { icon: "🌙", bg: "linear-gradient(90deg, #064e3b, #065f46, #022c22)", border: "2px solid #ffd700", labelColor: "#fde047", timerColor: "#6ee7b7", timerBg: "rgba(255,215,0,0.14)" },
+        chhath: { icon: "🌅", bg: "linear-gradient(90deg, #7c2d12, #0c4a6e, #7c2d12)", border: "2px solid #fbbf24", labelColor: "#fde68a", timerColor: "#fbbf24", timerBg: "rgba(251,191,36,0.16)" },
+        durgapuja: { icon: "🔱", bg: "linear-gradient(90deg, #7f1d1d, #450a0a, #7f1d1d)", border: "2px solid #ffd700", labelColor: "#fde047", timerColor: "#ffffff", timerBg: "rgba(255,215,0,0.18)" },
+        makarsankranti: { icon: "🪁", bg: "linear-gradient(90deg, #0c4a6e, #0284c7, #0c4a6e)", border: "2px solid #fde047", labelColor: "#fef08a", timerColor: "#ffffff", timerBg: "rgba(253,224,71,0.18)" },
+        teachersday: { icon: "📚", bg: "linear-gradient(90deg, #1e1b4b, #312e81, #0f172a)", border: "2px solid #38bdf8", labelColor: "#bae6fd", timerColor: "#ffd700", timerBg: "rgba(56,189,248,0.16)" },
+        rakshabandhan: { icon: "🧵", bg: "linear-gradient(90deg, #4a044e, #701a75, #4a044e)", border: "2px solid #f472b6", labelColor: "#fbcfe8", timerColor: "#fde047", timerBg: "rgba(244,114,182,0.18)" },
+        christmas: { icon: "🎄", bg: "linear-gradient(90deg, #7f1d1d, #14532d, #7f1d1d)", border: "2px solid #4ade80", labelColor: "#bbf7d0", timerColor: "#ffd700", timerBg: "rgba(74,222,128,0.16)" }
     };
 
     function getTodayISO() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function pad(n) { return String(Math.max(0, Math.floor(n))).padStart(2, "0"); }
+
+    function setStatus(msg, color) {
+        const st = document.getElementById("erpCelSaveStatus");
+        if (st) {
+            st.style.color = color || "#059669";
+            st.innerText = msg;
+        }
     }
 
     function startCanvasEffect(effectType) {
@@ -2799,44 +2779,11 @@ window.openWhatsAppChannelDirect = function (e) {
         const ctx = canvas.getContext("2d");
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
-
         const particles = [];
         let colors = ["#ffd700", "#ff3838", "#00f7ff", "#00ff88", "#ff00aa", "#ff9f1a", "#ffffff"];
         if (effectType === "tricolor") colors = ["#ff9933", "#ffffff", "#138808"];
         if (effectType === "snow") colors = ["#ffffff", "#e0f2fe", "#bae6fd"];
         if (effectType === "flowers") colors = ["#f59e0b", "#fde047", "#fb7185", "#fb923c"];
-
-        function spawnFirework() {
-            const x = Math.random() * canvas.width;
-            const y = Math.random() * (canvas.height * 0.55) + 40;
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            for (let i = 0; i < 42; i++) {
-                const angle = (Math.PI * 2 * i) / 42;
-                const speed = Math.random() * 4.5 + 1.5;
-                particles.push({
-                    x, y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    alpha: 1,
-                    color,
-                    size: Math.random() * 3 + 1.5,
-                    gravity: 0.06
-                });
-            }
-        }
-
-        function spawnFalling() {
-            particles.push({
-                x: Math.random() * canvas.width,
-                y: -20,
-                vx: (Math.random() - 0.5) * 2,
-                vy: effectType === "snow" ? Math.random() * 2 + 1 : Math.random() * 3 + 1.8,
-                alpha: 1,
-                color: colors[Math.floor(Math.random() * colors.length)],
-                size: effectType === "flowers" ? Math.random() * 7 + 5 : Math.random() * 5 + 3.5,
-                rot: Math.random() * Math.PI
-            });
-        }
 
         let tick = 0;
         function animate() {
@@ -2844,33 +2791,31 @@ window.openWhatsAppChannelDirect = function (e) {
             if (effectType === "fireworks") {
                 ctx.fillStyle = "rgba(2, 6, 23, 0.22)";
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
-                if (tick % 30 === 0 || tick === 1) spawnFirework();
+                if (tick % 30 === 0 || tick === 1) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * (canvas.height * 0.55) + 40;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    for (let i = 0; i < 42; i++) {
+                        const a = (Math.PI * 2 * i) / 42;
+                        const s = Math.random() * 4.5 + 1.5;
+                        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, alpha: 1, color, size: Math.random() * 3 + 1.5, gravity: 0.06 });
+                    }
+                }
             } else {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                if (tick % 3 === 0) spawnFalling();
+                if (tick % 3 === 0) particles.push({ x: Math.random() * canvas.width, y: -20, vx: (Math.random() - 0.5) * 2, vy: effectType === "snow" ? 1.5 : 2.5, alpha: 1, color: colors[Math.floor(Math.random() * colors.length)], size: effectType === "flowers" ? 7 : 5, rot: Math.random() * Math.PI });
             }
-
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                if (effectType === "fireworks") {
-                    p.vy += p.gravity;
-                    p.alpha -= 0.015;
-                } else if (p.y > canvas.height + 20) {
-                    p.alpha = 0;
-                }
+                p.x += p.vx; p.y += p.vy;
+                if (effectType === "fireworks") { p.vy += p.gravity; p.alpha -= 0.015; }
+                else if (p.y > canvas.height + 20) p.alpha = 0;
                 if (p.alpha <= 0) { particles.splice(i, 1); continue; }
-
-                ctx.save();
-                ctx.globalAlpha = p.alpha;
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
+                ctx.save(); ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color; ctx.beginPath();
                 if (effectType === "flowers") ctx.ellipse(p.x, p.y, p.size, p.size * 0.55, p.rot || 0, 0, Math.PI * 2);
                 else if (effectType === "confetti" || effectType === "tricolor") ctx.rect(p.x, p.y, p.size, p.size * 0.55);
                 else ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
+                ctx.fill(); ctx.restore();
             }
             animFrameId = requestAnimationFrame(animate);
         }
@@ -2883,9 +2828,9 @@ window.openWhatsAppChannelDirect = function (e) {
         const titleEl = document.getElementById("erpCelTitle");
         const subEl = document.getElementById("erpCelSubtitle");
         const msgEl = document.getElementById("erpCelMessage");
-        if (titleEl) titleEl.value = t.defaultTitle;
-        if (subEl) subEl.value = t.defaultSub;
-        if (msgEl) msgEl.value = t.defaultMsg;
+        if (titleEl) titleEl.value = key.toUpperCase();
+        if (subEl) subEl.value = t.badge.replace(/[✨🎓🪔🎨🌼🇮🇳🌙🌅🔱🪁📚🧵🎄]/g, "").trim();
+        if (msgEl) msgEl.value = "हार्दिक शुभकामनाएँ!";
     };
 
     window.closeBszCelebration = function () {
@@ -2897,102 +2842,131 @@ window.openWhatsAppChannelDirect = function (e) {
     window.showBszCelebration = function (ev) {
         const overlay = document.getElementById("bszCelebrationOverlay");
         if (!overlay || !ev) return;
-
         const theme = THEMES[ev.theme] || THEMES.newyear;
         const studentName = localStorage.getItem("student_tracked_name") || "Student";
+        const photoUrl = ev.photo || theme.photo || FESTIVAL_PHOTOS.newyear;
 
         overlay.style.background = theme.bg;
-        document.getElementById("bszCelAutoArt").innerHTML = theme.svg;
-        document.getElementById("bszCelBadge").innerText = theme.badge;
+
+        const artBox = document.getElementById("bszCelAutoArt");
+        if (artBox) {
+            artBox.style.width = "230px";
+            artBox.style.height = "210px";
+            artBox.innerHTML = `
+                <img src="${photoUrl}" alt="${ev.title || 'Festival'}"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                     style="width:100%; height:100%; object-fit:cover; border-radius:20px; border:3px solid ${theme.titleColor}; box-shadow:0 15px 40px rgba(0,0,0,0.7); background:#0f172a;">
+                <div style="display:none; width:100%; height:100%; border-radius:20px; border:3px solid ${theme.titleColor}; background:rgba(15,23,42,0.9); align-items:center; justify-content:center; font-size:5rem;">
+                    ${theme.icon}
+                </div>
+            `;
+        }
+
+        const dateRangeText = ev.endDate && ev.endDate !== ev.date ? ` (${ev.date} to ${ev.endDate})` : ` (${ev.date || ""})`;
+        document.getElementById("bszCelBadge").innerText = `${theme.badge}${ev.days ? " • " + ev.days : ""}`;
 
         const titleEl = document.getElementById("bszCelTitle");
-        titleEl.innerText = ev.title || theme.defaultTitle;
+        titleEl.innerText = ev.title || "VBU HOLIDAY";
         titleEl.style.color = theme.titleColor;
 
-        document.getElementById("bszCelSubtitle").innerText = `${ev.subtitle || theme.defaultSub}${studentName !== "Student" ? " — " + studentName : ""}`;
-        document.getElementById("bszCelMessage").innerText = ev.message || theme.defaultMsg;
+        document.getElementById("bszCelSubtitle").innerText = `${ev.subtitle || ""}${studentName !== "Student" ? " — " + studentName : ""}`;
+        document.getElementById("bszCelMessage").innerText = `${ev.message || ""}${dateRangeText}`;
 
         overlay.style.display = "flex";
         startCanvasEffect(theme.effect);
 
-        // 8 second baad auto-close (student chahe to Skip button se pehle band kare)
-        setTimeout(() => {
-            if (overlay.style.display === "flex") window.closeBszCelebration();
-        }, 8000);
+        if (typeof window.playBszFireworkSound === "function") {
+            window.playBszFireworkSound();
+        }
+        setTimeout(() => { if (overlay.style.display === "flex") window.closeBszCelebration(); }, 9000);
     };
 
-    // Admin list render helper
     function renderEventsListUI() {
         const box = document.getElementById("erpCelEventsList");
         if (!box) return;
 
-        const list = Array.isArray(celState.events) ? celState.events : [];
-        if (list.length === 0) {
-            box.innerHTML = `<p style="color:#64748b; margin:0;">Abhi koi festival ya exam date add nahi hai.</p>`;
+        celState.events.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+        if (celState.events.length === 0) {
+            box.innerHTML = `<p style="color:#64748b; margin:0;">Abhi koi event saved nahi hai. Upar se exam ya festival add karein.</p>`;
             return;
         }
 
-        // Date ke hisab se sort karo
-        list.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-
-        box.innerHTML = list.map((ev, idx) => `
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#fff; border:1px solid #cbd5e1; border-left:4px solid #1e2a78; border-radius:8px; padding:8px 10px;">
-                <div style="text-align:left; min-width:0;">
-                    <strong style="color:#0f172a;">📅 ${ev.date} — ${ev.title}</strong>
-                    <div style="font-size:1rem; color:#475569;">${ev.theme.toUpperCase()} • ${ev.subtitle || ""}</div>
+        box.innerHTML = celState.events.map((ev) => {
+            const themeObj = THEMES[ev.theme] || THEMES.newyear;
+            const thumbUrl = ev.photo || themeObj.photo || FESTIVAL_PHOTOS.newyear;
+            return `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff; border:1px solid #cbd5e1; border-left:4px solid ${ev.theme === "exam" ? "#059669" : "#1e2a78"}; border-radius:10px; padding:8px 10px;">
+                    <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                        <img src="${thumbUrl}" alt="${ev.title}"
+                             onerror="this.src='Gallary/logo4.png';"
+                             style="width:54px; height:54px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; flex-shrink:0; background:#f1f5f9;">
+                        <div style="text-align:left; min-width:0;">
+                            <strong style="color:#0f172a; display:block; font-size:1.08rem; line-height:1.3;">📅 ${ev.date}${ev.endDate && ev.endDate !== ev.date ? " → " + ev.endDate : ""} — ${ev.title}</strong>
+                            <div style="font-size:0.95rem; color:#475569;">
+								${(ev.theme || "exam").toUpperCase()} ${ev.days ? "• " + ev.days : ""} • 
+								<strong style="color:${ev.targetSem && ev.targetSem !== 'ALL' ? '#059669' : '#1e2a78'};">
+									${ev.targetSem && ev.targetSem !== "ALL" ? ev.targetSem + " Only" : "All Semesters"}
+								</strong>
+							</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                        <button type="button" onclick="previewSavedCelebration('${ev.id}')" style="background:#f59e0b; color:#000; border:none; border-radius:6px; padding:5px 9px; font-weight:700; cursor:pointer;" title="Preview">👁️</button>
+                        <button type="button" onclick="deleteCelebrationEvent('${ev.id}')" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:5px 9px; font-weight:700; cursor:pointer;" title="Delete">🗑️</button>
+                    </div>
                 </div>
-                <div style="display:flex; gap:5px; flex-shrink:0;">
-                    <button type="button" onclick="previewSavedCelebration(${idx})" style="background:#f59e0b; color:#000; border:none; border-radius:6px; padding:4px 8px; font-weight:700; cursor:pointer;" title="Test Live">👁️</button>
-                    <button type="button" onclick="deleteCelebrationEvent(${idx})" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-weight:700; cursor:pointer;" title="Delete">🗑️</button>
-                </div>
-            </div>
-        `).join("");
+            `;
+        }).join("");
     }
 
     window.addCelebrationEventToList = function () {
         const dateVal = document.getElementById("erpCelEventDate")?.value || "";
-        const themeVal = document.getElementById("erpCelTheme")?.value || "newyear";
+        const themeVal = document.getElementById("erpCelTheme")?.value || "exam";
+        const targetSemVal = document.getElementById("erpCelTargetSem")?.value || (themeVal === "exam" ? "Semester 4" : "ALL");
         const titleVal = (document.getElementById("erpCelTitle")?.value || "").trim();
         const subVal = (document.getElementById("erpCelSubtitle")?.value || "").trim();
         const msgVal = (document.getElementById("erpCelMessage")?.value || "").trim();
+        if (!dateVal || !titleVal) { alert("⚠️ Date aur Title dono bharna zaroori hai!"); return; }
 
-        if (!dateVal || !titleVal) {
-            alert("⚠️ Date aur 3D Big Text (jaise 2027 ya C LANGUAGE) dono bharna zaroori hai!");
-            return;
-        }
-
-        if (!Array.isArray(celState.events)) celState.events = [];
+        const themeObj = THEMES[themeVal] || THEMES.exam;
         celState.events.push({
-            id: "ev_" + Date.now(),
+            id: "ev_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
             date: dateVal,
+            endDate: dateVal,
+            days: themeVal === "exam" ? "EXAM DAY" : "01 Day",
             theme: themeVal,
+            targetSem: targetSemVal,
+            photo: themeObj.photo || FESTIVAL_PHOTOS.exam,
             title: titleVal,
             subtitle: subVal,
             message: msgVal
         });
-
         renderEventsListUI();
-        const st = document.getElementById("erpCelSaveStatus");
-        if (st) {
-            st.style.color = "#1e2a78";
-            st.innerText = "➕ List me add ho gaya! Ab neeche 'Save All Changes Live' dabayein.";
+        setStatus("➕ Add ho gaya! Neeche 'Save All Changes Live' dabayein.", "#1e2a78");
+    };
+
+    window.deleteCelebrationEvent = function (id) {
+        const isOfficial = VBU_OFFICIAL_HOLIDAYS_2027.some(h => h.id === id);
+        if (isOfficial && !celState.hiddenHolidayIds.includes(id)) {
+            celState.hiddenHolidayIds.push(id);
         }
-    };
-
-    window.deleteCelebrationEvent = function (idx) {
-        if (!Array.isArray(celState.events)) return;
-        celState.events.splice(idx, 1);
+        celState.events = celState.events.filter(ev => ev.id !== id);
         renderEventsListUI();
+        setStatus("🗑️ Delete ho gaya! Ab 'Save All Changes Live' button dabayein.", "#d97706");
     };
 
-    window.previewSavedCelebration = function (idx) {
-        const ev = celState.events && celState.events[idx];
+    window.previewSavedCelebration = function (id) {
+        const ev = celState.events.find(item => item.id === id);
         if (ev) window.showBszCelebration(ev);
     };
 
     window.previewCurrentCelebrationForm = function () {
+        const themeKey = document.getElementById("erpCelTheme")?.value || "newyear";
+        const themeObj = THEMES[themeKey] || THEMES.newyear;
         window.showBszCelebration({
-            theme: document.getElementById("erpCelTheme")?.value || "newyear",
+            theme: themeKey,
+            photo: themeObj.photo,
             title: (document.getElementById("erpCelTitle")?.value || "2027").trim(),
             subtitle: (document.getElementById("erpCelSubtitle")?.value || "Happy New Year!").trim(),
             message: (document.getElementById("erpCelMessage")?.value || "Testing 3D Celebration!").trim()
@@ -3001,60 +2975,148 @@ window.openWhatsAppChannelDirect = function (e) {
 
     window.saveCelebrationScheduleToFirebase = async function () {
         celState.enabled = Boolean(document.getElementById("erpCelEnabled")?.checked);
-        const st = document.getElementById("erpCelSaveStatus");
+        setStatus("⏳ Firebase me save ho raha hai...", "#1e2a78");
+
+        const customEventsOnly = celState.events.filter(ev => !String(ev.id || "").startsWith("vbu_2027_"));
+        const payload = {
+            enabled: celState.enabled,
+            events: customEventsOnly,
+            hiddenHolidayIds: celState.hiddenHolidayIds,
+            updatedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        };
 
         try {
-            await fetch(FB_CEL_URL, {
+            const res = await fetch(FB_CEL_URL, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(celState)
+                body: JSON.stringify(payload)
             });
-            if (st) {
-                st.style.color = "#059669";
-                st.innerText = celState.enabled
-                    ? "✅ Pura Schedule SAVE & LIVE ho gaya! (Har refresh par dikhega)"
-                    : "🛑 System OFF kar diya gaya.";
+            if (!res.ok) {
+                throw new Error("HTTP " + res.status);
             }
+            setupCountdown(celState.events);
+            setStatus("✅ SAVED & LIVE! (Saari holidays + exams updated)", "#059669");
         } catch (e) {
-            if (st) {
-                st.style.color = "#dc2626";
-                st.innerText = "❌ Save failed! Internet check karein.";
-            }
+            setStatus("❌ Save failed! Internet ya Firebase rules check karein.", "#dc2626");
         }
     };
 
-    async function loadAndTriggerCelebration() {
+    function setupCountdown(eventsList) {
+        const bar = document.getElementById("bszLiveCountdownBar");
+        const iconEl = document.getElementById("bszCdIcon");
+        const labelEl = document.getElementById("bszCdLabel");
+        const timerEl = document.getElementById("bszCdTimer");
+        if (!bar || !labelEl || !timerEl) return;
+
+        const nowMs = Date.now();
+        const upcoming = eventsList
+            .map(ev => ({ ...ev, targetMs: new Date(`${ev.date}T00:00:00`).getTime() }))
+            .filter(ev => !isNaN(ev.targetMs) && ev.targetMs > nowMs)
+            .sort((a, b) => a.targetMs - b.targetMs)[0];
+
+        if (!upcoming) {
+            bar.style.display = "none";
+            document.title = ORIGINAL_TITLE;
+            if (countdownTimerId) clearInterval(countdownTimerId);
+            return;
+        }
+
+        const t = BANNER_THEMES[upcoming.theme] || BANNER_THEMES.newyear;
+        bar.style.background = t.bg;
+        bar.style.borderBottom = t.border;
+        if (iconEl) iconEl.innerText = t.icon;
+        labelEl.style.color = t.labelColor;
+        timerEl.style.color = t.timerColor;
+        timerEl.style.borderColor = t.timerColor;
+        timerEl.style.background = t.timerBg;
+        bar.style.display = "block";
+        labelEl.innerText = `${upcoming.title}${upcoming.days ? " (" + upcoming.days + ")" : ""} starts in:`;
+
+        function tick() {
+            const diff = upcoming.targetMs - Date.now();
+            if (diff <= 0) {
+                timerEl.innerText = "🎉 LIVE TODAY!";
+                document.title = `${t.icon} ${upcoming.title} | BCA Study Zone`;
+                clearInterval(countdownTimerId);
+                return;
+            }
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff / 3600000) % 24);
+            const m = Math.floor((diff / 60000) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+            timerEl.innerText = d > 0 ? `${d}d ${pad(h)}h : ${pad(m)}m : ${pad(s)}s` : `${pad(h)}h : ${pad(m)}m : ${pad(s)}s`;
+            document.title = d === 0 ? `(${pad(h)}:${pad(m)}:${pad(s)}) BCA Study Zone – VBU Notes` : ORIGINAL_TITLE;
+        }
+        tick();
+        if (countdownTimerId) clearInterval(countdownTimerId);
+        countdownTimerId = setInterval(tick, 1000);
+    }
+
+    async function init() {
+        let fbEnabled = true;
+        let fbCustomEvents = [];
+        let fbHiddenIds = [];
+
         try {
             const res = await fetch(FB_CEL_URL, { cache: "no-store" });
             const data = await res.json();
             if (data && typeof data === "object") {
-                celState = {
-                    enabled: Boolean(data.enabled),
-                    events: Array.isArray(data.events) ? data.events : []
-                };
+                fbEnabled = data.enabled !== false;
+                fbCustomEvents = Array.isArray(data.events) ? data.events : [];
+                fbHiddenIds = Array.isArray(data.hiddenHolidayIds) ? data.hiddenHolidayIds : [];
             }
         } catch (e) {}
 
-        // Admin panel me UI sync karo
+        const visibleHolidays = VBU_OFFICIAL_HOLIDAYS_2027.filter(h => !fbHiddenIds.includes(h.id));
+
+        const customClean = fbCustomEvents
+            .filter(ev => ev && ev.date && ev.title && !String(ev.id || "").startsWith("vbu_2027_"))
+            .map((ev, i) => ({
+                ...ev,
+                id: ev.id || `ev_${ev.date}_${i}_${(ev.title || "").replace(/[^a-zA-Z0-9]/g, "")}`,
+                // ✅ Agar purane exam event me targetSem nahi hai to auto "Semester 4" maan lega
+                targetSem: ev.targetSem || (ev.theme === "exam" ? "Semester 4" : "ALL")
+            }));
+
+        const merged = [...visibleHolidays];
+        customClean.forEach(cEv => {
+            const dup = merged.some(h => h.date === cEv.date && h.title.trim().toUpperCase() === cEv.title.trim().toUpperCase());
+            if (!dup) merged.push(cEv);
+        });
+
+        celState = {
+            enabled: fbEnabled,
+            events: merged,
+            hiddenHolidayIds: fbHiddenIds
+        };
+
         const chk = document.getElementById("erpCelEnabled");
         if (chk) chk.checked = Boolean(celState.enabled);
         renderEventsListUI();
 
-        // Aaj ki date check karo (NO sessionStorage — har refresh par dikhega!)
         if (!celState.enabled) return;
         const today = getTodayISO();
-        const todaysEvent = (celState.events || []).find(ev => ev.date === today);
+        const studentSem = (localStorage.getItem("student_tracked_sem") || "").trim();
 
-        if (todaysEvent) {
-            window.showBszCelebration(todaysEvent);
-        }
+        // ✅ Sirf wahi events dikhao jo ALL semesters ke liye hon YA is student ke semester ke hon
+        const visibleForThisStudent = (celState.events || []).filter(ev => {
+            if (!ev.targetSem || ev.targetSem === "ALL") return true;
+            return studentSem === ev.targetSem;
+        });
+
+        const todaysMatches = visibleForThisStudent.filter(ev => {
+            const start = ev.date || "";
+            const end = ev.endDate || start;
+            return today >= start && today <= end;
+        });
+        const activeToday = todaysMatches.find(ev => ev.theme === "exam") || todaysMatches[0];
+
+        if (activeToday) window.showBszCelebration(activeToday);
+        setupCountdown(visibleForThisStudent);
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-        setTimeout(loadAndTriggerCelebration, 1000);
-    });
+    document.addEventListener("DOMContentLoaded", () => setTimeout(init, 900));
 })();
-
 
 // =========================================================================
 // 🔊 AUTO FIREWORK SOUND ENGINE (NO MP3 NEEDED) + LIVE COUNTDOWN TIMER
@@ -3153,78 +3215,4 @@ window.toggleBszCelSound = function () {
             return origClose.apply(this, arguments);
         };
     }
-})();
-
-// ⏳ Live Countdown Timer (Firebase Schedule se Agle Event ko auto-detect karega)
-(function startBszLiveCountdown() {
-    const FB_CEL_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/celebrationSchedule.json";
-    let countdownTimerId = null;
-
-    function pad(n) {
-        return String(Math.max(0, Math.floor(n))).padStart(2, "0");
-    }
-
-    async function initCountdown() {
-        const bar = document.getElementById("bszLiveCountdownBar");
-        const labelEl = document.getElementById("bszCdLabel");
-        const timerEl = document.getElementById("bszCdTimer");
-        if (!bar || !labelEl || !timerEl) return;
-
-        let events = [];
-        try {
-            const res = await fetch(FB_CEL_URL, { cache: "no-store" });
-            const data = await res.json();
-            if (data && data.enabled === false) {
-                bar.style.display = "none";
-                return;
-            }
-            if (data && Array.isArray(data.events)) events = data.events;
-        } catch (e) {}
-
-        // Default agar Firebase me abhi koi event save na ho (New Year 2027)
-        if (events.length === 0) {
-            events = [{ date: "2027-01-01", title: "NEW YEAR 2027" }];
-        }
-
-        const now = new Date();
-        // Aane wala sabse kareebi event dhundho
-        const upcoming = events
-            .map(ev => ({
-                ...ev,
-                targetMs: new Date(`${ev.date}T00:00:00`).getTime()
-            }))
-            .filter(ev => !isNaN(ev.targetMs) && ev.targetMs > now.getTime())
-            .sort((a, b) => a.targetMs - b.targetMs)[0];
-
-        if (!upcoming) {
-            bar.style.display = "none";
-            return;
-        }
-
-        bar.style.display = "block";
-        labelEl.innerText = `⏳ ${upcoming.title} starts in:`;
-
-        function tick() {
-            const diff = upcoming.targetMs - Date.now();
-            if (diff <= 0) {
-                timerEl.innerText = "🎉 CELEBRATION LIVE!";
-                clearInterval(countdownTimerId);
-                return;
-            }
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const mins = Math.floor((diff / (1000 * 60)) % 60);
-            const secs = Math.floor((diff / 1000) % 60);
-
-            timerEl.innerText = days > 0
-                ? `${days}d ${pad(hrs)}h : ${pad(mins)}m : ${pad(secs)}s`
-                : `${pad(hrs)}h : ${pad(mins)}m : ${pad(secs)}s`;
-        }
-
-        tick();
-        if (countdownTimerId) clearInterval(countdownTimerId);
-        countdownTimerId = setInterval(tick, 1000);
-    }
-
-    document.addEventListener("DOMContentLoaded", initCountdown);
 })();
