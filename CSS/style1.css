@@ -1663,3 +1663,16 @@
     border-radius: 50% !important;
     display: block !important;
 }
+
+
+/* Desktop par topbar wala duplicate Logout chhupane ke liye */
+.erp-topbar-actions .erp-btn-danger {
+    display: none;
+}
+
+/* Mobile par dikhane ke liye */
+@media (max-width: 900px) {
+    .erp-topbar-actions .erp-btn-danger {
+        display: inline-flex;
+    }
+}
