@@ -1055,8 +1055,7 @@ const coachingAdsList = [
 ];
 
 const FIREBASE_AD_SETTINGS_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/coachingAdSettings.json";
-const FIREBASE_ADMIN_AUTH_URL = "https://bca-study-zone-4458d-default-rtdb.asia-southeast1.firebasedatabase.app/ownerAdminAuth.json";
-const OWNER_RECOVERY_EMAIL = "subham";
+
 
 function showCoachingAdPopup() {
     fetch(FIREBASE_AD_SETTINGS_URL)
@@ -1112,34 +1111,119 @@ function closeCoachingAd() {
     }
 }
 
+// =========================================================================
+// 🔐 SECURE FIREBASE EMAIL/PASSWORD ADMIN LOGIN
+// =========================================================================
+const BSZ_FIREBASE_WEB_API_KEY = "AIzaSyDRTSLdyL1B3WAuTmJpnFYWOwG9JRs7Xeg";
+
 function openAdminControlPanel() {
-    fetch(FIREBASE_ADMIN_AUTH_URL)
-        .then(res => res.json())
-        .then(authData => {
-            const currentMasterPin = (authData && authData.pin) ? authData.pin : "1234";
-            const enteredPin = prompt("🔑 Enter Owner Admin Password:\n(अगर पासवर्ड भूल गए हैं तो 'forget' लिखें)");
-
-            if (enteredPin === null) return;
-
-            if (enteredPin.trim().toLowerCase() === "forget" || enteredPin.trim().toLowerCase() === "forgot") {
-                handleForgotPasswordProcess();
-                return;
+    // Agar admin pehle se is session mein logged in hai to seedha ERP kholo
+    if (sessionStorage.getItem("bsz_admin_id_token")) {
+        const adminModal = document.getElementById("adminAdControlModal");
+        if (adminModal) {
+            fetchAdminAdStatusFromFirebase();
+            adminModal.style.display = "flex";
+            if (typeof window.loadLiveStudentsList === "function") {
+                window.loadLiveStudentsList();
             }
+        }
+        return;
+    }
 
-            if (enteredPin === currentMasterPin) {
-                const adminModal = document.getElementById("adminAdControlModal");
-                if (adminModal) {
-                    fetchAdminAdStatusFromFirebase();
-                    adminModal.style.display = "flex";
-					window.loadLiveStudentsList();
-                }
-            } else {
-                alert("❌ Incorrect Password!\n\nअगर आप पासवर्ड भूल गए हैं तो पासवर्ड बॉक्स में 'forget' लिखें।");
-            }
-        })
-        .catch(() => {
-            alert("⚠️ Connection error! Please verify your internet settings.");
+    // Warna Email/Password Login Modal dikhao
+    const loginModal = document.getElementById("erpAdminLoginModal");
+    const errBox = document.getElementById("erpLoginErrorMsg");
+    if (errBox) errBox.style.display = "none";
+    if (loginModal) {
+        loginModal.style.display = "flex";
+        setTimeout(() => document.getElementById("erpLoginEmail")?.focus(), 100);
+    }
+}
+
+function closeErpAdminLoginModal() {
+    const loginModal = document.getElementById("erpAdminLoginModal");
+    if (loginModal) loginModal.style.display = "none";
+}
+
+function toggleErpPasswordEye() {
+    const passInput = document.getElementById("erpLoginPassword");
+    const eyeIcon = document.getElementById("erpPassEyeIcon");
+    if (!passInput || !eyeIcon) return;
+
+    if (passInput.type === "password") {
+        passInput.type = "text";
+        eyeIcon.className = "fas fa-eye-slash";
+    } else {
+        passInput.type = "password";
+        eyeIcon.className = "fas fa-eye";
+    }
+}
+
+async function submitErpAdminLogin(event) {
+    event.preventDefault();
+
+    const email = (document.getElementById("erpLoginEmail")?.value || "").trim();
+    const password = document.getElementById("erpLoginPassword")?.value || "";
+    const btn = document.getElementById("erpLoginSubmitBtn");
+    const errBox = document.getElementById("erpLoginErrorMsg");
+
+    if (errBox) errBox.style.display = "none";
+    if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Verifying...";
+    }
+
+    try {
+        const authUrl = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${BSZ_FIREBASE_WEB_API_KEY}`;
+        const res = await fetch(authUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: email,
+                password: password,
+                returnSecureToken: true
+            })
         });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.idToken) {
+            throw new Error("Invalid email or password.");
+        }
+
+        // Login successful — token sirf current tab session mein save hoga
+        sessionStorage.setItem("bsz_admin_id_token", data.idToken);
+        sessionStorage.setItem("bsz_admin_email", data.email);
+
+        closeErpAdminLoginModal();
+        document.getElementById("erpLoginPassword").value = "";
+
+        const adminModal = document.getElementById("adminAdControlModal");
+        if (adminModal) {
+            fetchAdminAdStatusFromFirebase();
+            adminModal.style.display = "flex";
+            if (typeof window.loadLiveStudentsList === "function") {
+                window.loadLiveStudentsList();
+            }
+        }
+    } catch (err) {
+        if (errBox) {
+            errBox.innerText = "❌ Galat Email ya Password! Dobara check karein.";
+            errBox.style.display = "block";
+        }
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerText = "Secure Login →";
+        }
+    }
+}
+
+// Optional: ERP Close karte waqt Logout karne ke liye
+function logoutErpAdmin() {
+    sessionStorage.removeItem("bsz_admin_id_token");
+    sessionStorage.removeItem("bsz_admin_email");
+    closeAdminControlPanel();
 }
 
 function closeAdminControlPanel() {
@@ -1149,59 +1233,79 @@ function closeAdminControlPanel() {
     }
 }
 
-function changeAdminPasswordOnline() {
-    fetch(FIREBASE_ADMIN_AUTH_URL)
-        .then(res => res.json())
-        .then(authData => {
-            const currentMasterPin = (authData && authData.pin) ? authData.pin : "1234";
-            const oldPinInput = prompt("🔑 पुराना Password डालें:");
+// =========================================================================
+// 🔑 FIREBASE EMAIL ADMIN PASSWORD CHANGE (DIRECT FROM ERP)
+// =========================================================================
+async function changeAdminPasswordOnline() {
+    const idToken = sessionStorage.getItem("bsz_admin_id_token");
+    const adminEmail = sessionStorage.getItem("bsz_admin_email") || "Admin";
 
-            if (oldPinInput === currentMasterPin) {
-                const newPinInput = prompt("✨ नया 4-Digit Password लिखें:");
-                if (newPinInput && newPinInput.trim().length >= 4) {
-                    fetch(FIREBASE_ADMIN_AUTH_URL, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            pin: newPinInput.trim(),
-                            updatedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-                        })
-                    })
-                    .then(() => {
-                        alert("🎉 Congratulations!\n\nआपका नया Password सफलतापूर्वक अपडेट हो गया है: " + newPinInput.trim());
-                    });
-                } else {
-                    alert("❌ पासवर्ड कम से कम 4 अंकों का होना चाहिए!");
-                }
-            } else if (oldPinInput !== null) {
-                alert("❌ पुराना पासवर्ड गलत है!");
-            }
+    if (!idToken) {
+        alert("⚠️ Pehle ERP Admin me login karein!");
+        return;
+    }
+
+    const newPassword = prompt(`🔑 Change Password for: ${adminEmail}\n\nNaya Password likhein (Kam se kam 6 characters):`);
+    if (newPassword === null) return;
+
+    if (newPassword.trim().length < 6) {
+        alert("❌ Firebase ke liye password kam se kam 6 characters ka hona chahiye!");
+        return;
+    }
+
+    try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:update?key=${BSZ_FIREBASE_WEB_API_KEY}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                idToken: idToken,
+                password: newPassword.trim(),
+                returnSecureToken: true
+            })
         });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            if (data.error && data.error.message === "CREDENTIAL_TOO_OLD_LOGIN_AGAIN") {
+                alert("⚠️ Security ke liye ek baar Logout karke dobara Login karein, phir password change karein.");
+                logoutErpAdmin();
+                return;
+            }
+            throw new Error(data.error?.message || "Password update failed");
+        }
+
+        // Naya token save karo taaki session chalta rahe
+        sessionStorage.setItem("bsz_admin_id_token", data.idToken);
+        alert("🎉 Password Successfully Change ho gaya!\n\nAgli baar login karte waqt naya password use karein.");
+    } catch (err) {
+        alert("❌ Error: Password change nahi ho saka. Internet check karein ya dobara login karein.");
+    }
 }
 
-function handleForgotPasswordProcess() {
-    const recoveryKeyInput = prompt("🛡️ Password Recovery Verification:\n\nअपना सीक्रेट ओनर रिकवरी कोड (Username/Key) लिखें:");
+// =========================================================================
+// 📧 FORGOT PASSWORD (EMAIL PAR RESET LINK BHEJNE KE LIYE)
+// =========================================================================
+async function sendErpPasswordResetEmail() {
+    const email = (document.getElementById("erpLoginEmail")?.value || "").trim()
+        || prompt("📧 Apna registered Admin Email likhein jisme reset link bhejna hai:");
 
-    if (recoveryKeyInput && recoveryKeyInput.trim().toLowerCase() === OWNER_RECOVERY_EMAIL.toLowerCase()) {
-        const resetNewPin = prompt("✅ Verification Successful!\n\nअपना नया Admin Password सेट करें (Min 4 Digits):");
+    if (!email) return;
 
-        if (resetNewPin && resetNewPin.trim().length >= 4) {
-            fetch(FIREBASE_ADMIN_AUTH_URL, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    pin: resetNewPin.trim(),
-                    updatedAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-                })
+    try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${BSZ_FIREBASE_WEB_API_KEY}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                requestType: "PASSWORD_RESET",
+                email: email.trim()
             })
-            .then(() => {
-                alert("🎉 Password Successfully Reset!\n\nआपका नया पासवर्ड है: " + resetNewPin.trim() + "\n\nअब आप इस नए पासवर्ड से लॉगिन कर सकते हैं।");
-            });
-        } else {
-            alert("❌ अमान्य पासवर्ड! पासवर्ड कम से कम 4 अंकों का होना चाहिए।");
-        }
-    } else if (recoveryKeyInput !== null) {
-        alert("❌ अमान्य सिक्योरिटी की (Security Key)! रिकवरी रद्द की गई।");
+        });
+
+        if (!res.ok) throw new Error("Failed");
+        alert(`✅ Password reset link bhej diya gaya hai!\n\nApna Email inbox (${email.trim()}) aur Spam folder check karein.`);
+    } catch (err) {
+        alert("❌ Email sahi se dalein ya internet connection check karein.");
     }
 }
 
